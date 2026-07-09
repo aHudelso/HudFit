@@ -1,12 +1,54 @@
 const setList = document.getElementById("set-list");
 
+const screenButtons =
+    document.querySelectorAll("[data-screen]");
+
 const addSetButton =
     document.getElementById("add-set-button");
+
+const submitWorkoutButton =
+    document.getElementById("submit-workout-button");
 
 const totalVolumeDisplay =
     document.getElementById("total-volume");
 
+const loggedWorkout =
+    document.getElementById("logged-workout");
+
+const loggedSetTable =
+    document.getElementById("logged-set-table");
+
+const weightEntry =
+    document.getElementById("weight-entry");
+
+const saveWeightButton =
+    document.getElementById("save-weight-button");
+
+const previousWeightDisplay =
+    document.getElementById("previous-weight");
+
+const currentWeightDisplay =
+    document.getElementById("current-weight");
+
 let sets = [];
+
+let currentWeight = null;
+
+
+function showScreen(screenId) {
+
+    const screens =
+        document.querySelectorAll(".screen");
+
+    screens.forEach(screen => {
+
+        screen.classList.remove("active-screen");
+    });
+
+    document
+        .getElementById(screenId)
+        .classList.add("active-screen");
+}
 
 
 function addSet() {
@@ -32,7 +74,10 @@ function displaySets() {
         setRow.innerHTML = `
             <p>Set ${index + 1}</p>
 
+            <label for="weight-${index}">Weight</label>
+
             <input
+                id="weight-${index}"
                 type="number"
                 placeholder="Weight"
                 value="${set.weight}"
@@ -40,7 +85,10 @@ function displaySets() {
                 class="weight-input"
             >
 
+            <label for="reps-${index}">Reps</label>
+
             <input
+                id="reps-${index}"
                 type="number"
                 placeholder="Reps"
                 value="${set.reps}"
@@ -151,9 +199,82 @@ function calculateVolume() {
 }
 
 
+function submitWorkout() {
+
+    loggedSetTable.innerHTML = "";
+
+    sets.forEach((set, index) => {
+
+        const setVolume =
+            set.weight * set.reps;
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${set.weight} lb</td>
+            <td>${set.reps}</td>
+            <td>${setVolume} lb</td>
+        `;
+
+        loggedSetTable.appendChild(row);
+    });
+
+    loggedWorkout.classList.remove("hidden");
+}
+
+
+function updateWeight() {
+
+    const newWeight =
+        Number(weightEntry.value);
+
+    if (!newWeight) {
+
+        return;
+    }
+
+    if (currentWeight !== null) {
+
+        previousWeightDisplay.textContent =
+            `${currentWeight} lb`;
+    }
+
+    currentWeight = newWeight;
+
+    currentWeightDisplay.textContent =
+        `${currentWeight} lb`;
+
+    weightEntry.value = "";
+}
+
+
+screenButtons.forEach(button => {
+
+    button.addEventListener(
+        "click",
+        event => {
+
+            showScreen(event.target.dataset.screen);
+        }
+    );
+});
+
+
 addSetButton.addEventListener(
     "click",
     addSet
+);
+
+submitWorkoutButton.addEventListener(
+    "click",
+    submitWorkout
+);
+
+saveWeightButton.addEventListener(
+    "click",
+    updateWeight
 );
 
 

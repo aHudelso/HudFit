@@ -12,7 +12,7 @@ body {
 
 
 main {
-    max-width: 500px;
+    max-width: 620px;
 
     margin: auto;
 
@@ -21,6 +21,31 @@ main {
     background-color: white;
 
     border-radius: 12px;
+}
+
+
+.screen {
+    display: none;
+}
+
+
+.active-screen {
+    display: block;
+}
+
+
+.subtitle {
+    margin-top: -8px;
+
+    color: #555555;
+}
+
+
+.menu-buttons,
+.action-row {
+    display: grid;
+
+    gap: 10px;
 }
 
 
@@ -37,6 +62,15 @@ input {
 }
 
 
+label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    font-weight: bold;
+}
+
+
 button {
     margin-bottom: 10px;
 
@@ -45,6 +79,29 @@ button {
     font-size: 16px;
 
     cursor: pointer;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    color: white;
+
+    background-color: #1f6feb;
+}
+
+
+button:hover {
+    background-color: #195fc8;
+}
+
+
+.home-button {
+    background-color: #444444;
+}
+
+
+.home-button:hover {
+    background-color: #333333;
 }
 
 
@@ -56,4 +113,58 @@ button {
     border: 1px solid #cccccc;
 
     border-radius: 8px;
+}
+
+
+.hidden {
+    display: none;
+}
+
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    margin-top: 10px;
+}
+
+
+th,
+td {
+    padding: 10px;
+
+    text-align: left;
+
+    border-bottom: 1px solid #dddddd;
+}
+
+
+th {
+    background-color: #f7f7f7;
+}
+
+
+.report-grid {
+    display: grid;
+
+    gap: 12px;
+}
+
+
+.report-grid div {
+    padding: 14px;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 8px;
+}
+
+
+.metric-label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #555555;
 }
