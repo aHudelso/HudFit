@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Makes the page scale properly on iPhones -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Workout Logger</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main>
+        <h1>Workout Logger</h1>
+
+        <label for="exercise">Exercise</label>
+
+        <input
+            id="exercise"
+            type="text"
+            placeholder="Search for an exercise"
+        >
+
+        <h2>Sets</h2>
+
+        <div id="set-list"></div>
+
+        <button id="add-set-button">
+            Add Set
+        </button>
+
+        <h2>
+            Total Volume:
+            <span id="total-volume">0</span> lb
+        </h2>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
