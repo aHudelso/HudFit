@@ -6,7 +6,12 @@ The HudFit app installs and replaces this file, `.claude/commands/` and `.hudfit
 
 ## Commands
 
-If the user sends `/sync` or just "sync", follow `.claude/commands/sync.md`, even if it isn't recognized as a command. More commands arrive with later versions of the app.
+| The user sends | Follow |
+|---|---|
+| `/sync` or "sync" | `.claude/commands/sync.md` |
+| `/plan-session` or "planning session" | `.claude/commands/plan-session.md` |
+
+Follow these even if they aren't recognized as commands. More arrive with later versions of the app.
 
 ## Rules that always apply
 

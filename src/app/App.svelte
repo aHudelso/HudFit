@@ -5,17 +5,22 @@
   import More from '../modules/more/More.svelte';
   import Settings from '../modules/more/Settings.svelte';
   import Today from '../modules/today/Today.svelte';
+  import AboutMe from '../modules/goals/AboutMe.svelte';
+  import Goals from '../modules/goals/Goals.svelte';
+  import Questionnaire from '../modules/goals/Questionnaire.svelte';
   import ComingSoon from './ComingSoon.svelte';
   import Setup from './Setup.svelte';
   import { app } from './state.svelte.ts';
   import { update } from './update.svelte.ts';
 
-  interface Page { title: string; view: Component<any>; props?: Record<string, unknown>; tab: string }
+  interface Page { title: string; view: Component<any>; props?: Record<string, unknown>; tab: string; parent?: string }
   const pages: Record<string, Page> = {
     today: { title: 'Today', view: Today, tab: 'today' },
     workout: { title: 'Workout', view: ComingSoon, props: { phase: 3, text: 'Your lifting notebook: sets, reps, weights and effort, even with no signal.' }, tab: 'workout' },
     nutrition: { title: 'Nutrition', view: ComingSoon, props: { phase: 5, text: 'Describe what you ate, and see your calories, protein, carbs and fat.' }, tab: 'nutrition' },
-    goals: { title: 'Goals', view: ComingSoon, props: { phase: 2, text: 'Your goals in order, and an About me page that Claude keeps up to date.' }, tab: 'goals' },
+    goals: { title: 'Goals', view: Goals, tab: 'goals' },
+    about: { title: 'About me', view: AboutMe, tab: 'goals' },
+    questionnaire: { title: 'Tell Claude about you', view: Questionnaire, tab: 'goals', parent: 'about' },
     more: { title: 'More', view: More, tab: 'more' },
     inbox: { title: 'Claude inbox', view: Inbox, tab: 'more' },
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
@@ -37,7 +42,7 @@
   const id = $derived(app.connected || helping ? (route in pages ? route : 'today') : 'setup');
   const page = $derived(pages[id]);
   const View = $derived(page.view);
-  const back = $derived(helping || (page.tab === 'more' && id !== 'more' && app.connected));
+  const back = $derived(helping ? 'setup' : !app.connected ? '' : (page.parent ?? (page.tab === 'more' && id !== 'more' ? 'more' : '')));
 
   function onHash() {
     route = read();
@@ -49,7 +54,7 @@
 
 {#if app.ready}
   <header>
-    {#if back}<a class="back" href={app.connected ? '#/more' : '#/setup'} aria-label="Back">‹</a>{/if}
+    {#if back}<a class="back" href="#/{back}" aria-label="Back">‹</a>{/if}
     <h1>{id === 'setup' && !app.connected ? 'HudFit' : page.title}</h1>
   </header>
   <main class:tabbed={app.connected}>

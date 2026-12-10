@@ -1,6 +1,7 @@
 <script lang="ts">
   import StatusChip from '../../app/StatusChip.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
+  import { PHASES } from '../../core/goals.ts';
   import { ago, daysUntil, localDate } from '../../core/dates.ts';
 
   interface Note { id: string; createdAt: string; kind: string; text: string; showUntil?: string }
@@ -34,6 +35,11 @@
 <p class="muted">{heading}</p>
 <StatusChip />
 
+<a class="card phase" href="#/goals">
+  <span class="muted">Phase</span>
+  <b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set yet'}</b>
+</a>
+
 {#if app.problem}
   <div class="card warn">
     <p>{app.problem}</p>
@@ -53,6 +59,20 @@
     <button class="quiet" onclick={updateKit} disabled={updating || app.busy}>{updating ? 'Updating…' : 'Update them'}</button>
     {#if updateError}<p class="error">{updateError}</p>{/if}
   </div>
+{/if}
+
+{#if !app.entries('update').length && !app.handledUpdates.size}
+  <section class="card">
+    <h2>Help Claude get to know you</h2>
+    <p class="muted">A short questionnaire, so your plans fit your life. Skip anything you like.</p>
+    <a class="button primary" href="#/questionnaire">Start</a>
+  </section>
+{:else if app.questions.length}
+  <section class="card">
+    <h2>Claude has {app.questions.length === 1 ? 'a question' : `${app.questions.length} questions`}</h2>
+    <p>{app.questions[0].text}</p>
+    <a class="button quiet" href="#/about">Answer</a>
+  </section>
 {/if}
 
 <section class="card">
@@ -75,9 +95,11 @@
     <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>
   {:else}
     <a class="button primary" href={claudeLink('/sync')} target="_blank" rel="noopener">Sync</a>
+    {#if !app.kitOutdated}<a class="button quiet" href={claudeLink('/plan-session')} target="_blank" rel="noopener">Start a planning session</a>{/if}
   {/if}
 </section>
 
 <style>
+  .phase { display: flex; justify-content: space-between; color: var(--ink); text-decoration: none; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

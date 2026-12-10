@@ -2,7 +2,7 @@
 
 HudFit is a lifestyle and fitness web app for iPhone, with Claude as the coach behind it. You log workouts and meals on your phone, even offline. Claude reads those logs during a sync and writes back your plans, targets and replies.
 
-> **Status: Phase 1 (foundation).** The app installs, connects to your data, and lets you message Claude. Workouts, meals and the rest come in later phases.
+> **Status: Phase 2.** Set goals, tell Claude about yourself, and hold planning sessions. Workouts, meals and the rest come in later phases.
 
 ## How it works
 

@@ -3,10 +3,11 @@ import { GitHubError, type GitHub, type TreeEntry } from './github.ts';
 import { ulid } from './ids.ts';
 
 /** Log types the app can save so far, and the folder each one goes in. */
-const FOLDERS = { inbox: 'inbox' } as const;
+const FOLDERS = { inbox: 'inbox', update: 'updates', weighin: 'weighins' } as const;
 export type LogType = keyof typeof FOLDERS;
 
-export const logPath = (type: LogType, e: { id: string; date: string }) => `logs/${FOLDERS[type]}/${e.date.slice(0, 7)}/${e.id}.json`;
+export const logFolder = (type: LogType) => `logs/${FOLDERS[type]}/`;
+export const logPath = (type: LogType, e: { id: string; date: string }) => `${logFolder(type)}${e.date.slice(0, 7)}/${e.id}.json`;
 
 /** Saves a log on the phone and queues it for upload, together, so neither can be lost. */
 export async function saveLog(db: Db, type: LogType, entry: LogEntry): Promise<void> {
@@ -16,6 +17,13 @@ export async function saveLog(db: Db, type: LogType, entry: LogEntry): Promise<v
     tx.objectStore('outbox').put({ path: logPath(type, entry), text: JSON.stringify(entry, null, 2) + '\n', rev: ulid() }),
     tx.done,
   ]);
+}
+
+/** Saves one of the phone's own files, such as goals.json, and queues it for upload. */
+export async function saveFile(db: Db, path: string, text: string): Promise<void> {
+  const tx = db.transaction(['files', 'outbox'], 'readwrite');
+  // An empty sha means "changed here", so the file is compared again after it uploads.
+  await Promise.all([tx.objectStore('files').put({ path, sha: '', text }), tx.objectStore('outbox').put({ path, text, rev: ulid() }), tx.done]);
 }
 
 /** Uploads everything in the outbox as one commit. Returns the new commit, if any. */
@@ -36,7 +44,7 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
 export function wanted(path: string): boolean {
   if (path === '.hudfit/kit.json') return true;
   if (path.startsWith('.') || path.includes('/.') || !/\.(json|md)$/.test(path)) return false;
-  if (path.startsWith('logs/')) return path.startsWith('logs/inbox/');
+  if (path.startsWith('logs/')) return path.startsWith('logs/inbox/') || path.startsWith('logs/updates/');
   return !path.startsWith('processed/') && path !== 'README.md' && path !== 'CLAUDE.md';
 }
 
@@ -57,9 +65,11 @@ export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<
   );
 
   const keep = new Set(remote.map((e) => e.path));
-  const tx = db.transaction(['files', 'kv'], 'readwrite');
-  for (const e of changed) tx.objectStore('files').put({ path: e.path, sha: e.sha, text: texts.get(e.path)! });
-  for (const path of local.keys()) if (!keep.has(path)) tx.objectStore('files').delete(path);
+  const tx = db.transaction(['files', 'kv', 'outbox'], 'readwrite');
+  // Anything still waiting to upload is newer than the repo's copy, so leave it alone.
+  const waiting = new Set(await tx.objectStore('outbox').getAllKeys());
+  for (const e of changed) if (!waiting.has(e.path)) tx.objectStore('files').put({ path: e.path, sha: e.sha, text: texts.get(e.path)! });
+  for (const path of local.keys()) if (!keep.has(path) && !waiting.has(path)) tx.objectStore('files').delete(path);
   tx.objectStore('kv').put(head, 'pulledCommit');
   await tx.done;
   return true;

@@ -92,18 +92,29 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 |---|---|
 | `/morning` | **Coming soon.** After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
 | `/sync-food` | **Coming soon.** After logging meals the app didn't recognize. Fast. |
-| `/sync` | Daily, or whenever you want everything updated. For now, it replies to your inbox messages. |
-| `/plan-session` | **Coming soon.** When you have time to talk through your ideas and plans. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, looks at your goals, and replies to your inbox messages. |
+| `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 
 **Coming soon:** the evening Garmin update, which runs by itself at 9:00 pm.
 
 ### Each part of the app
-- **Today:** messages from Claude and the Sync button. *Coming soon: your plan, food summary and recovery data.*
+- **Today:** your phase, messages and questions from Claude, and the buttons to sync or start a planning session. *Coming soon: your plan, food summary and recovery data.*
 - **Workout** *(coming soon)*: tap a set to confirm or change it, **[+]** to add one, and the note icon to add a comment. Give each exercise an RPE, then rate how strong you felt at the end.
 - **Nutrition** *(coming soon)*: describe what you ate. Foods the app knows count right away. Others show as "pending" until the next `/sync-food`.
-- **Goals** *(coming soon)*: drag your goals into priority order. Use **About me** to tell Claude about changes in your life.
+- **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
+- **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
 - **Settings** (under More): test your connection, or replace your token.
+
+### How your bio works
+1. Save an update in **About me**, or answer the questionnaire.
+2. It waits under **Added to your bio at the next sync**.
+3. At the next `/sync`, Claude rewrites your bio to include it.
+
+You can't edit the bio directly. If something's wrong or out of date, save a correction as an update. **Newer updates win.**
+
+### Choosing a phase
+Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to stay about the same. If you don't choose one, Claude will suggest one. Claude never changes your phase or goals for you.
 
 ## Troubleshooting
 
@@ -113,6 +124,8 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | Claude synced, but nothing changed in the app | Tap the status to download again. If that doesn't help, ask that Claude session whether it pushed to `main`. |
 | The app says the token is invalid or expired | Make a new token in GitHub, then go to **Settings → Use a new token**. |
 | HudFit asks to connect again | Open it from your home screen, not Safari. They have separate storage. |
+| My update isn't in my bio | Make sure it has uploaded, then run `/sync`. |
+| `/plan-session` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
 | A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |

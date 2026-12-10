@@ -3,9 +3,12 @@ import { localDate, localIso } from '../core/dates.ts';
 import { openDb, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
-import { pull, push, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
+import { readGoals, type GoalsFile } from '../core/goals.ts';
+import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
+
+export interface Question { id: string; text: string; why?: string; askedAt: string; status: string }
 
 /** Everything the screens share. */
 class AppState {
@@ -25,6 +28,15 @@ class AppState {
 
   connected = $derived(!!this.conn?.token);
   repoName = $derived(this.conn ? `${this.conn.owner}/${this.conn.repo}` : '');
+  goals = $derived(readGoals(this.files['goals.json']));
+  /** IDs of personal updates Claude has already worked into the bio. */
+  handledUpdates = $derived(new Set(this.json<{ handledLogs?: { updates?: string[] } }>('sync-state.json')?.handledLogs?.updates ?? []));
+  /** Claude's questions that haven't been answered, here or at a sync. */
+  questions = $derived.by(() => {
+    const answered = new Set(this.entries('update').map((u) => u.questionId));
+    const all = this.json<{ questions?: Question[] }>('profile/questions.json')?.questions ?? [];
+    return all.filter((q) => q.status === 'open' && !answered.has(q.id));
+  });
   kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
 
   private db!: Db;
@@ -67,11 +79,11 @@ class AppState {
     }
   }
 
-  /** Inbox messages from this phone and from the repo, newest first. */
+  /** Entries of one kind, from this phone and from the repo, newest first. */
   entries(type: LogType): LogEntry[] {
     const all = new Map<string, LogEntry>();
     for (const path of Object.keys(this.files)) {
-      if (!path.startsWith(`logs/${type}/`)) continue;
+      if (!path.startsWith(logFolder(type))) continue;
       const entry = this.json<LogEntry>(path);
       if (entry?.id) all.set(entry.id, entry);
     }
@@ -83,6 +95,13 @@ class AppState {
   async log(type: LogType, fields: Record<string, unknown>): Promise<void> {
     const now = new Date();
     await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields });
+    await this.reload();
+    void this.sync();
+  }
+
+  /** Changes goals.json, starting from its latest contents. */
+  async updateGoals(change: (g: GoalsFile) => GoalsFile): Promise<void> {
+    await saveFile(this.db, 'goals.json', JSON.stringify(change(this.goals), null, 2) + '\n');
     await this.reload();
     void this.sync();
   }

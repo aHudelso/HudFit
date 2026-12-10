@@ -2,7 +2,7 @@
 
 HudFit is an iPhone web app for fitness and lifestyle coaching. The phone records logs, and Claude Code does the thinking during syncs. `PROGRAMMING_PLAN.md` is the full design. Read the relevant section before building a feature.
 
-**Current phase: Phase 1 is built and waiting for the user's iPhone test (`setup_instructions.md`).** Keep this line up to date.
+**Current phase: Phase 2 is built and waiting for the user's test. Phase 3 (workout notebook) is next.** Keep this line up to date.
 
 This repo is for **building the app**. Coaching and syncs happen in each user's private `hudfit-data` repo, following `kit/CLAUDE.md`, never here.
 
