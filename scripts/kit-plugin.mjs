@@ -1,5 +1,5 @@
 // Builds the "kit": the files HudFit installs in a user's private data repo so
-// Claude can sync there (instructions, commands, schemas, validator).
+// Claude can sync there (instructions, commands, schemas, validator, training numbers).
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -28,13 +28,14 @@ export async function buildKit() {
   const files = readTree(join(ROOT, 'kit'));
   for (const [name, text] of Object.entries(schemas)) files[`.hudfit/schemas/${name}`] = text;
   files['.hudfit/science.md'] = readText(join(ROOT, 'docs/science.md'));
-  const bundled = await build({
-    entryPoints: [join(ROOT, 'scripts/validate-src.mjs')],
+  const bundle = async (entry) => (await build({
+    entryPoints: [join(ROOT, 'scripts', entry)],
     bundle: true, write: false, minify: true, charset: 'ascii', platform: 'node', format: 'esm', target: 'node20',
     define: { __SCHEMAS__: JSON.stringify(schemas) },
     banner: { js: "// Built by HudFit. Don't edit: the app replaces this file." },
-  });
-  files['.hudfit/validate.mjs'] = bundled.outputFiles[0].text;
+  })).outputFiles[0].text;
+  files['.hudfit/validate.mjs'] = await bundle('validate-src.mjs');
+  files['.hudfit/training.mjs'] = await bundle('training-src.ts');
   const version = createHash('sha256').update(JSON.stringify(Object.entries(files).sort())).digest('hex').slice(0, 12);
   files['.hudfit/kit.json'] = JSON.stringify({ version }, null, 2) + '\n';
   return { version, files };

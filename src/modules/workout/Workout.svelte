@@ -2,7 +2,9 @@
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { localDate } from '../../core/dates.ts';
-  import { doneSets, draftFromLog, draftFromPlan, history, isDone, minutes, newDraft, totalVolume, upcoming, type Draft, type PlanSession } from '../../core/workout.ts';
+  import { nextSets } from '../../core/progression.ts';
+  import { STATUS } from '../../core/training.ts';
+  import { doneSets, draftFromLog, draftFromPlan, history, isDone, minutes, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
 
   const today = $derived(localDate(new Date(app.now)));
   const all = $derived(app.workouts);
@@ -21,7 +23,9 @@
       error = "HudFit couldn't start a workout on this phone. Please try again.";
     }
   }
-  const startPlanned = (s: PlanSession) => start(draftFromPlan(s, app.defaultRest, (id) => history(all, app.library, id)[0]?.exercise));
+  const next = (x: PlanExercise) => nextSets(x, history(all, app.library, x.exerciseId), plan);
+  const startPlanned = (s: PlanSession) => start(draftFromPlan(s, app.defaultRest, next));
+  const ended = $derived(!!plan.endDate && plan.endDate < today);
   const day = (d: string) => (d === today ? 'Today' : new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
 </script>
 
@@ -40,26 +44,51 @@
 {/if}
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-{#if sessions.length}
+{#if sessions.length || ended || !plan.sessions.length}
   <section class="card">
     <h2>Your plan</h2>
-    {#if plan.whyThisFits}<p class="muted">{plan.whyThisFits}</p>{/if}
+    {#if ended}
+      <p class="warn">This plan has ended. Sync with Claude to get a new one.</p>
+    {:else if !plan.sessions.length}
+      <p class="muted">No plan yet. Claude writes one when you sync.</p>
+    {/if}
+    {#if plan.deload && !ended}<p class="warn">This is a lighter week, so your body can recover.</p>{/if}
+    {#if plan.whyThisFits && sessions.length}<p class="muted">{plan.whyThisFits}</p>{/if}
     {#each sessions as s (s.id + s.date)}
       {@const done = isDone(s, all)}
       <div class="session">
         <div>
-          <b>{s.title}</b>{#if done}<span class="done"> ✓ Done</span>{/if}
+          <b>{s.title}</b>{#if done}<span class="done">{' '}✓ Done</span>{/if}
           <p class="muted small">{s.date < today ? 'Missed · ' : ''}{day(s.date)}{s.run ? ` · ${s.run.minutes} min ${s.run.style}` : s.minutes ? ` · ${s.minutes} min` : ''}</p>
           {#if s.adjusted}<p class="small">{s.adjusted}</p>{/if}
           {#if s.note}<p class="small">{s.note}</p>{/if}
           {#if s.run?.instructions}<p class="small">{s.run.instructions}</p>{/if}
-          {#if s.exercises?.length}<p class="muted small">{s.exercises.map((x) => x.name).join(', ')}</p>{/if}
         </div>
         {#if s.kind === 'lift' && !done && !app.draft}<button class={s.date <= today ? 'primary' : 'quiet'} onclick={() => startPlanned(s)}>Start</button>{/if}
+        {#if s.exercises?.length && !done}
+          <details>
+            <summary>{s.exercises.length} {s.exercises.length === 1 ? 'exercise' : 'exercises'}</summary>
+            <dl>
+              {#each s.exercises as x, i (i)}
+                {@const n = next(x)}
+                <dt>{x.name}{#if x.targetRpe}<span class="muted small">{' '}· RPE {x.targetRpe}</span>{/if}</dt>
+                <dd class="muted small">
+                  {n.sets.filter((p) => !p.warmup).map((p) => (p.weightLb === null ? `${p.reps} reps` : setText(p))).join(', ')}
+                  {#if n.why}<br />{n.why}{/if}
+                </dd>
+              {/each}
+            </dl>
+          </details>
+        {/if}
       </div>
     {/each}
   </section>
 {/if}
+
+<a class="card status" href="#/training">
+  <span><b>Training</b><br /><span class="muted small">Sets per muscle and weekly volume</span></span>
+  <span class="accent">{STATUS[app.trainingStatus.status]?.[0] ?? ''} ›</span>
+</a>
 
 <section class="card">
   <h2>History</h2>
@@ -78,6 +107,13 @@
 <style>
   .session { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; overflow-wrap: anywhere; }
   .done { color: var(--good); }
+  .warn { color: var(--warn); }
+  details { grid-column: 1 / -1; }
+  summary { color: var(--accent); min-height: 32px; font-size: 14px; }
+  dl { margin: 0; display: grid; gap: 2px; }
+  dd { margin: 0 0 8px; }
+  .status { grid-template-columns: minmax(0, 1fr) auto; align-items: center; color: var(--ink); text-decoration: none; }
+  .accent { color: var(--accent); }
   .past { display: grid; border-top: 1px solid var(--line); padding-top: 12px; color: var(--ink); text-decoration: none; grid-template-columns: minmax(0, 1fr); }
   .names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

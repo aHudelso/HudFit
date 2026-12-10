@@ -36,6 +36,7 @@ Two writers never edit the same file, so syncs can't conflict.
 
 - `.hudfit/schemas/README.md` lists every file and its rules. Each schema includes an example.
 - Get a new ID with `node .hudfit/validate.mjs --ulid`. Never make one up.
+- **Training numbers:** run `node .hudfit/training.mjs`. It works out sets per muscle, trends, records, next weights and signs of fatigue from the workout logs. Use its numbers instead of adding them up yourself.
 - Check your work with `node .hudfit/validate.mjs`. **Never commit while it reports errors.** Warnings are about the phone's files: mention them in your report.
 - The user's timezone is in `settings.json`. Use local dates from each log's `date` field, not UTC.
 
@@ -55,7 +56,7 @@ Don't open a pull request. Never force-push or rewrite history. If you aren't ab
 - Follow `.hudfit/science.md`. Say so when the user's own data is the reason to do something different.
 - **Every plan says why it fits this user**, in a sentence.
 - Read every note on every set. Pain is a reason to change the exercise, and to suggest a professional if it's sharp, worsening or keeps coming back.
-- A day rated low on "how strong" doesn't lower future weights.
+- A day rated low on "how strong" doesn't lower future weights. `training.mjs` already ignores days rated 1 or 2.
 - Judge body weight by the trend, never one reading.
 - **Don't guess silently.** Mark estimates with their confidence. Ask through `profile/questions.json` when something important is missing.
 - If outside data is unavailable, say so and continue. Never invent numbers.

@@ -4,7 +4,8 @@ import { openDb, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
-import { current, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest } from '../core/workout.ts';
+import { current, workouts, type Draft, type LibraryExercise, type Rest, type WorkoutPlan } from '../core/workout.ts';
+import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
 import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
 
@@ -35,9 +36,10 @@ class AppState {
   workouts = $derived(workouts(this.entries('workout')));
   library = $derived(mergeLibrary(this.json<{ exercises?: LibraryExercise[] }>('libraries/exercises.json')?.exercises ?? []));
   workoutPlan = $derived.by(() => {
-    const p = this.json<{ sessions?: PlanSession[]; whyThisFits?: string }>('plans/workout-plan.json');
-    return { sessions: p?.sessions ?? [], whyThisFits: p?.whyThisFits };
+    const p = this.json<WorkoutPlan>('plans/workout-plan.json');
+    return { ...p, sessions: p?.sessions ?? [] };
   });
+  trainingStatus = $derived(this.json<{ status: Status; reason?: string; updatedAt?: string; deloadSuggested?: boolean }>('coach/training-status.json') ?? { status: 'not-enough-data' as Status });
   defaultRest = $derived<Rest>(this.json<{ defaultRest?: Rest }>('settings.json')?.defaultRest ?? 'medium');
   goals = $derived(readGoals(this.files['goals.json']));
   /** IDs of personal updates Claude has already worked into the bio. */

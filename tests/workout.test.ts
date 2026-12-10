@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { LogEntry } from '../src/core/db.ts';
 import { logPath, wanted } from '../src/core/sync.ts';
 import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
+import { nextSets } from '../src/core/progression.ts';
 import { builtIn, mergeLibrary, search } from '../src/modules/workout/library.ts';
 
 const ajv = new Ajv({ strict: false });
@@ -102,7 +103,7 @@ describe('numbers', () => {
 describe('starting a workout', () => {
   const session: PlanSession = { id: 'push-a', date: '2030-01-16', kind: 'lift', title: 'Push', exercises: [{ exerciseId: 'dip', name: 'Dip', sets: [{ reps: 5, weightLb: null, warmup: true }, { reps: 8, weightLb: null }, { reps: 8, weightLb: 40 }] }] };
   it("fills in the plan, with last time's weight where the plan has none", () => {
-    const d = draftFromPlan(session, 'long', () => ({ name: 'Dip', sets: [{ reps: 8, weightLb: 25 }] }));
+    const d = draftFromPlan(session, 'long', (x) => nextSets(x, [{ workout: { date: '2030-01-10' } as Workout, exercise: { name: 'Dip', sets: [{ reps: 8, weightLb: 25 }] } }], {}));
     expect(d.exercises[0].sets.map((s) => s.weightLb)).toEqual([null, 25, 40]);
     expect(d.exercises[0].sets.some((s) => s.done)).toBe(false);
     expect([d.plannedSessionId, d.rest]).toEqual(['push-a', 'long']);

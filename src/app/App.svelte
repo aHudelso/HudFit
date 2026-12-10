@@ -11,6 +11,7 @@
   import ExerciseHistory from '../modules/workout/ExerciseHistory.svelte';
   import Notebook from '../modules/workout/Notebook.svelte';
   import PastWorkout from '../modules/workout/PastWorkout.svelte';
+  import Training from '../modules/workout/Training.svelte';
   import Workout from '../modules/workout/Workout.svelte';
   import ComingSoon from './ComingSoon.svelte';
   import Setup from './Setup.svelte';
@@ -23,6 +24,7 @@
     workout: { title: 'Workout', view: Workout, tab: 'workout' },
     log: { title: 'Log workout', view: Notebook, tab: 'workout', parent: 'workout' },
     past: { title: 'Past workout', view: PastWorkout, tab: 'workout', parent: 'workout' },
+    training: { title: 'Training', view: Training, tab: 'workout', parent: 'workout' },
     exercise: { title: 'Exercise history', view: ExerciseHistory, tab: 'workout', parent: 'workout' },
     nutrition: { title: 'Nutrition', view: ComingSoon, props: { phase: 5, text: 'Describe what you ate, and see your calories, protein, carbs and fat.' }, tab: 'nutrition' },
     goals: { title: 'Goals', view: Goals, tab: 'goals' },

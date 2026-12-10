@@ -2,6 +2,7 @@
   import StatusChip from '../../app/StatusChip.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
+  import { STATUS } from '../../core/training.ts';
   import { isDone } from '../../core/workout.ts';
   import { ago, daysUntil, localDate } from '../../core/dates.ts';
 
@@ -41,6 +42,12 @@
   <span class="muted">Phase</span>
   <b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set yet'}</b>
 </a>
+{#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
+  <a class="card phase" href="#/training">
+    <span class="muted">Training</span>
+    <b>{STATUS[app.trainingStatus.status][0]}</b>
+  </a>
+{/if}
 
 {#if app.draft}
   <section class="card">

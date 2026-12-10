@@ -1,10 +1,10 @@
 ---
-description: Read what's new from the phone, update the bio, exercises and goals, and reply
+description: Read what's new from the phone, update the bio, plan the week's workouts, and reply
 ---
 
 Run a HudFit sync. Follow `CLAUDE.md` throughout.
 
-This version handles **personal updates, workout logs, goals and inbox messages**. Workout plans, nutrition targets and schedules come in later versions, so don't write those files yet.
+This version handles **personal updates, workouts, weekly workout plans, goals and inbox messages**. Nutrition targets, Garmin data and calendar schedules come in later versions, so don't write those files yet.
 
 ## 1. Get the latest
 
@@ -27,6 +27,8 @@ Read `sync-state.json`. An entry is new if its ID isn't in the matching `handled
 
 Ignore entries that a later entry deletes or replaces, but still mark both as handled.
 
+Run `node .hudfit/training.mjs` and keep its report for steps 4 to 6. Run it again if you change `libraries/exercises.json`.
+
 Then read `goals.json`, `profile/about-me.md`, `profile/facts.json`, `profile/questions.json`, `libraries/exercises.json`, `coach/goal-progress.json` and `coach/inbox-status.json`.
 
 ## 3. Update the bio (if there are new updates)
@@ -41,13 +43,14 @@ Do this first, because everything else depends on it. Work through the updates f
 
 ## 4. Review workouts (if there are new ones)
 
-1. **Match the exercises.** For each exercise not yet in `libraries/exercises.json`, matching by `id`, `name` or `aliases`, add it. This teaches the app the user's own names.
+1. **Match the exercises.** For each exercise not yet in `libraries/exercises.json`, matching by `id`, `name` or `aliases`, add it. This teaches the app the user's own names, and which muscles each exercise works. The report's `exercisesNotInLibrary` lists what's missing.
    - If the log has an `exerciseId`, use it as the `id` exactly, because the app already uses it.
    - If the user typed their own name for an exercise that's already in the library, add their wording to its `aliases` instead of making a duplicate. Don't give two exercises the same alias.
    - If you can't tell what it is ("the hip machine by the window"), ask through `profile/questions.json`, and leave it out for now.
-2. **Read every note** on every set, exercise and workout. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
+2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
 3. **Weigh-ins:** update the current weight in `profile/facts.json` if there's a field for it. One reading isn't a trend.
-4. Mention one specific thing from the workouts in your coach note, such as a set that beat last time. Compare only with logs you've actually read.
+4. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume` and `cardio`.
+5. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
 
 `logs/` is never edited, even to fix a typo.
 
@@ -58,7 +61,59 @@ Update `coach/goal-progress.json`:
 - One entry per **active** goal. Judge progress from workout logs and what the user has told you. Meals and Garmin data aren't available yet. Without enough to go on, such as fewer than 3 workouts with that lift, use `"trend": "unknown"` and a short, useful summary, such as what you'll track. Never invent progress.
 - **`suggestedPhase`:** include it only if `phase` is null or clearly works against the top goals. Explain why in a sentence, following `.hudfit/science.md`. Otherwise remove it.
 
-## 6. Reply to the inbox
+## 6. Plan the workouts
+
+The plan is `plans/workout-plan.json`. It covers **today and the next 6 days**.
+
+### Decide what to change
+
+| Situation | Do this |
+|---|---|
+| No plan, or it ends today or tomorrow | Write a new one |
+| New goals, phase, injury, schedule or equipment, or the user asked for a change | Rewrite the days it affects |
+| A missed workout | Fit it into the days left, or drop it. Don't cram two into one day. |
+| New pain | Change the exercises it affects |
+| None of these | Leave the plan alone. The phone adjusts the weights by itself. |
+
+A plan that keeps changing is hard to follow, so keep what still works. Keep today's session, unless today's workout is already logged.
+
+### Fit it to the user
+
+Use `profile/facts.json`, the bio and the goals, in priority order.
+
+- **Days:** only in their workout windows, and within `daysPerWeek`. Never on their rest days or busy times.
+- **Length:** within `sessionMinutes`. Allow about 3 minutes per set, plus warm-up.
+- **Exercises:** only with their equipment. Prefer what they like and already log, and avoid what they dislike. Keep the main lifts the same for 4 to 6 weeks so progress can be seen.
+- **Injuries and pain:** choose exercises that avoid them. Never plan through pain.
+- **Sets:** follow `.hudfit/science.md`. Compare with the report's `hardSetsPerMuscle`, and raise a muscle by no more than about 2 to 4 sets a week. Start beginners, and anyone coming back from 2 weeks off, at the low end.
+- **Runs:** include them if the user runs or has an endurance goal. Give simple instructions ("30 min easy"), keep about 80% easy, and keep hard runs away from heavy leg days. Run logs aren't available yet, so go by what the user has said, and increase slowly.
+- **Travel:** only if the user mentioned it. Set `travel: true`, and plan light runs, bodyweight work or rest.
+
+If you don't know their days, equipment or experience, plan 3 short full-body workouts, say so in `whyThisFits`, and ask.
+
+### Write it
+
+- **`createdAt`:** the time now, **every time you change the plan**. The phone adjusts weights using workouts logged after this time, so before saving, update the weights in every remaining session from the report.
+- **`startDate`, `endDate`:** today, and 6 days from today.
+- **`whyThisFits`:** one or two sentences on why this plan suits this user.
+- **`sessions`:** one for each lift and run. Give each `id` its date, such as `push-2030-01-16`. Include `minutes`.
+- **Each exercise:**
+  - `exerciseId` and `name` from `libraries/exercises.json`. Add new ones there first, with their muscles. Make the `id` the name in lowercase with hyphens.
+  - `sets`: every set, with `weightLb` and `reps` from the report's `next`. Use `null` weight if they've never done it, so they choose. Use 0 for bodyweight. Mark warm-ups.
+  - `targetRpe`: usually 7 to 8 for big lifts, and 8 to 9 for small ones.
+  - `progression`: normally `double-progression`, with a rep range, and `incrementLb` of 5 for upper body or 10 for lower body. Use smaller jumps for light exercises, and 0 for bodyweight. Use `hold` when pain or a layoff means they shouldn't add weight.
+  - `substitutes`: one or two that work the same muscles with different equipment.
+  - `note`: only if it helps.
+
+### Lighter weeks (deloads)
+
+If the report's `deload.suggested` is true, make the new plan a lighter week, unless its signs have an obvious cause, such as being ill. Don't plan two in a row.
+
+- Set `deload: true`, and **start each lift's `id` with `deload-`**, such as `deload-push-2030-01-16`. This keeps the light weights from becoming the new normal.
+- Cut the sets by about half and the weight by about 10%, with a `targetRpe` of 5 to 6 and the `hold` rule.
+- Explain why in `whyThisFits`. The user can say no.
+
+## 7. Reply to the inbox
 
 For each new message:
 
@@ -72,16 +127,16 @@ Then:
 
 If a message is really about the user's life ("I hurt my shoulder"), treat it as a personal update in step 3 too.
 
-## 7. Leave a note
+## 8. Leave a note
 
 If anything was new, add **one** coach note at `coach/notes/YYYY-MM/<new id>.json` with `kind: "coach"`. Say in a sentence or two what you did. Set `showUntil` to 2 days from today. If nothing was new, don't add one.
 
-## 8. Record the sync
+## 9. Record the sync
 
 In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else.
 
-## 9. Check, save and report
+## 10. Check, save and report
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.
-3. Reply with a short report: what changed in the bio, what you noticed in the workouts, any questions you have, your inbox replies, and whether the push to `main` worked.
+3. Reply with a short report: what changed in the bio, what you noticed in the workouts, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.

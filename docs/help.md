@@ -92,14 +92,14 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 |---|---|
 | `/morning` | **Coming soon.** After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
 | `/sync-food` | **Coming soon.** After logging meals the app didn't recognize. Fast. |
-| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts, looks at your goals, and replies to your inbox messages. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts, plans your week, looks at your goals, and replies to your inbox messages. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 
 **Coming soon:** the evening Garmin update, which runs by itself at 9:00 pm.
 
 ### Each part of the app
 - **Today:** your phase, messages and questions from Claude, and the buttons to sync or start a planning session. *Coming soon: your plan, food summary and recovery data.*
-- **Workout:** log your lifting, and look back at past workouts. *Coming soon: a weekly plan from Claude.*
+- **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status and the sets you've done for each muscle.
 - **Nutrition** *(coming soon)*: describe what you ate. Foods the app knows count right away. Others show as "pending" until the next `/sync-food`.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
@@ -107,9 +107,9 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 - **Settings** (under More): test your connection, or replace your token.
 
 ### How to log a workout
-1. On **Workout**, tap **Start empty** or **Repeat** your last workout.
-2. Tap **Add an exercise**. Search for it, or type your own name for it. Claude will learn your name for it at the next sync.
-3. If you've done it before, last time's sets are filled in with **dashed outlines**. They're only suggestions until you confirm them.
+1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
+2. To add something, tap **Add an exercise**. Search for it, or type your own name for it. Claude will learn your name for it at the next sync.
+3. Your planned sets, or the ones from last time, are filled in with **dashed outlines**. They're only suggestions until you confirm them.
 4. Tap a set, enter your reps and weight, and tap **Set done**. It turns **blue**. Tap **+** to add another set.
 5. Pick the exercise's **RPE** after its last set.
 6. Tap **Finish**, rate how strong you felt, and tap **Save workout**.
@@ -117,12 +117,31 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 Good to know:
 - **It works with no signal,** and the workout in progress is saved if the app closes.
 - **Dashed sets aren't saved.** Only blue ones are.
+- **Machine taken?** In a planned workout, tap the exercise's name to swap it.
 - **Dumbbells:** enter the weight of one dumbbell.
 - **Bodyweight:** leave the weight blank. It shows as **BW**.
 - **Notes:** each set has a note box. Tap an exercise's name to add a note to the whole exercise, or to remove it. An orange dot means a set has a note.
 - **Warm-ups:** check the warm-up box so the set isn't counted in your volume.
 - **Made a mistake?** Open the workout under **History** and tap **Correct this workout**.
 - Tap an exercise's name in a past workout to see its history and estimated 1RM.
+
+### How your weekly plan works
+Claude plans about a week of workouts when you sync, using your goals, schedule, equipment and past workouts. It keeps the plan steady and only changes it for a reason.
+
+- **To change it,** tell Claude in the **inbox** or **About me** ("no leg day this Friday"), then sync. Or talk it through in a planning session.
+- **Missed a workout?** It's marked **Missed**, and you can still start it. Claude rearranges the week at your next sync.
+- **Plan ended?** Sync to get a new one.
+
+### How HudFit picks your weights
+- **You go up** once every set reaches the top of its rep range without feeling harder than planned: usually 5 lb for upper body and 10 lb for lower body. Reps then start again at the bottom of the range.
+- **Otherwise, the weight stays the same,** and you aim for one more rep.
+- **Off days don't count.** Workouts you rate 1 or 2 for strength never change your weights.
+- This works with no signal. You can always enter a different weight.
+
+It depends on your **RPE** ratings, so try to fill them in.
+
+### Lighter weeks
+Claude may plan a lighter week (a **deload**) when you show two or more signs of fatigue: effort creeping up, several low strength ratings, lifts getting weaker, or 8 weeks of steady training. If you don't want one, tell Claude.
 
 ### How your bio works
 1. Save an update in **About me**, or answer the questionnaire.
@@ -145,6 +164,8 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | My update isn't in my bio | Make sure it has uploaded, then run `/sync`. |
 | `/plan-session` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
 | Some sets are missing from a workout | Only confirmed (blue) sets are saved. Open the workout under **History** and tap **Correct this workout**. |
+| There's no workout plan | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then sync. |
+| My sets don't show up under **Training** | Claude needs to learn the exercise first. Sync, then look again. Sets below RPE 7 don't count. |
 | A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |

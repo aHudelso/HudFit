@@ -10,13 +10,16 @@ export interface Workout extends LogEntry {
   plannedSessionId?: string; rest?: Rest; strengthRating?: number; note?: string;
 }
 
-export interface LibraryExercise { id: string; name: string; aliases?: string[] }
+export interface LibraryExercise { id: string; name: string; aliases?: string[]; primary?: string[]; secondary?: string[]; region?: 'upper' | 'lower' | 'full' }
 
-export interface PlanExercise { exerciseId: string; name: string; sets: { reps: number; weightLb: number | null; warmup?: boolean }[]; targetRpe?: number; note?: string; substitutes?: { exerciseId: string; name: string }[] }
+export interface Progression { rule: 'double-progression' | 'hold'; repMin: number; repMax: number; incrementLb: number }
+export interface PlanExercise { exerciseId: string; name: string; sets: { reps: number; weightLb: number | null; warmup?: boolean }[]; targetRpe?: number; progression?: Progression; note?: string; substitutes?: { exerciseId: string; name: string }[] }
 export interface PlanSession {
   id: string; date: string; kind: 'lift' | 'run' | 'recovery' | 'rest'; title: string; minutes?: number; adjusted?: string; note?: string;
   exercises?: PlanExercise[]; run?: { minutes: number; style: string; instructions?: string };
 }
+
+export interface WorkoutPlan { createdAt?: string; startDate?: string; endDate?: string; whyThisFits?: string; deload?: boolean; travel?: boolean; sessions: PlanSession[] }
 
 /** A workout being logged right now. Only sets marked `done` are saved to the log. */
 export interface DraftSet { reps: number | null; weightLb: number | null; warmup: boolean; note: string; done: boolean }
@@ -96,16 +99,16 @@ export function draftExercise(x: { name: string; exerciseId?: string }, last?: E
   return { key: ulid(), name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}), note: '', sets: (last?.sets ?? []).map((s) => toDraftSet(s)) };
 }
 
-export function draftFromPlan(s: PlanSession, rest: Rest, last: (id: string) => ExerciseLog | undefined): Draft {
+export function draftFromPlan(s: PlanSession, rest: Rest, next: (x: PlanExercise) => { sets: PlanExercise['sets']; why?: string }): Draft {
   return {
     ...newDraft(rest),
     plannedSessionId: s.id,
     exercises: (s.exercises ?? []).map((x) => {
-      const usual = last(x.exerciseId)?.sets.find((p) => !p.warmup)?.weightLb ?? null;
+      const { sets, why } = next(x);
       return {
         ...draftExercise(x),
-        sets: x.sets.map((p) => toDraftSet({ ...p, weightLb: p.weightLb ?? (p.warmup ? null : usual) })),
-        targetRpe: x.targetRpe, planNote: x.note, substitutes: x.substitutes,
+        sets: sets.map((p) => toDraftSet(p)),
+        targetRpe: x.targetRpe, planNote: [why, x.note].filter(Boolean).join(' ') || undefined, substitutes: x.substitutes,
       };
     }),
   };
