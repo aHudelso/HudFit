@@ -6,7 +6,7 @@ import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
 import { indexFoods, type Food } from '../core/food.ts';
 import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from '../core/garmin.ts';
-import { activeTargets, favoriteFoods, habits, needsCare, suggestTargets, viewMeal, worthChanging, type Body, type ChosenTargets, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../core/nutrition.ts';
+import { activeTargets, favoriteFoods, careReason, habits, isLocked, suggestTargets, viewMeal, worthChanging, type Body, type ChosenTargets, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
@@ -93,10 +93,11 @@ class AppState {
     }, this.today);
   });
   claudeTargets = $derived(this.json<Targets>('plans/nutrition-targets.json'));
-  private setTargets = $derived(activeTargets(this.claudeTargets, this.settings?.nutritionTargets));
+  private setTargets = $derived(activeTargets(this.claudeTargets, this.settings?.nutritionTargets, this.facts));
   /** Targets worked out on the phone from the latest numbers. They're only offered, unless nothing else is set. */
-  suggestion = $derived.by((): ReturnType<typeof suggestTargets> | { care: true } => {
-    if (this.claudeTargets?.locked || needsCare(this.facts)) return { care: true };
+  suggestion = $derived.by((): ReturnType<typeof suggestTargets> | { care: string | null } => {
+    const care = careReason(this.facts);
+    if (care || isLocked(this.claudeTargets, this.facts)) return { care };
     const { trend, measured, perWeek } = this.habits;
     return suggestTargets(this.facts, trend?.nowLb ?? null, this.goals.phase, perWeek, this.today, measured, trend?.perWeekLb ?? null);
   });
@@ -105,7 +106,9 @@ class AppState {
   /** A suggestion that's different enough to offer instead of the current targets. */
   newTargets = $derived.by(() => {
     const now = this.setTargets.targets, s = this.suggestion;
-    return now && 'trainingDay' in s && worthChanging(now, s, this.today, this.goals.phaseSince) ? s : null;
+    // Targets with a lock that no longer applies can be replaced right away.
+    const since = this.claudeTargets?.locked && this.setTargets.from === 'claude' ? undefined : now?.updatedAt;
+    return now && 'trainingDay' in s && worthChanging({ ...now, updatedAt: since }, s, this.today, this.goals.phaseSince) ? s : null;
   });
   foodUnit = $derived(this.settings?.foodUnit ?? 'g');
   today = $derived(localDate(new Date(this.now)));

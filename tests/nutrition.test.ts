@@ -6,7 +6,7 @@ import kit from 'virtual:kit';
 import template from 'virtual:data-template';
 import { describe, expect, it } from 'vitest';
 import { amountFor, amountText, closeGap, indexFoods, isExcluded, makeItem, normalize, recognize, search, units, weightText, type Food, type Macros } from '../src/core/food.ts';
-import { activeTargets, dayTotals, favoriteFoods, isTrainingDay, needsCare, nextMeal, nutritionReport, suggestTargets, targetFor, viewMeal, weightTrend, worthChanging, type Favorite, type Meal, type Measured, type NutritionData, type Processed, type Weighin } from '../src/core/nutrition.ts';
+import { activeTargets, dayTotals, favoriteFoods, careReason, isLocked, isTrainingDay, nextMeal, nutritionReport, suggestTargets, targetFor, viewMeal, weightTrend, takesGlp1, worthChanging, type Facts, type Favorite, type Meal, type Measured, type NutritionData, type Processed, type Weighin } from '../src/core/nutrition.ts';
 import type { PlanSession, Workout } from '../src/core/workout.ts';
 import { reference } from '../src/data/reference.ts';
 
@@ -269,10 +269,43 @@ describe('targets', () => {
     expect(worthChanging(set(400, 3), s, TODAY)).toBe(true);
   });
   it("won't guess when a health condition makes it risky", () => {
-    expect(needsCare({ health: { conditions: [{ name: 'Type 2 diabetes' }] } })).toBe(true);
-    expect(needsCare({ health: { medications: [{ name: 'Insulin glargine' }] } })).toBe(true);
-    expect(needsCare({ health: { conditions: [{ name: 'Seasonal allergies' }], medications: [{ name: 'Cetirizine' }] } })).toBe(false);
-    expect(needsCare({})).toBe(false);
+    const condition = (name: string, note?: string) => careReason({ health: { conditions: [{ name, note }] } });
+    expect(condition('Type 2 diabetes')).toBe('Type 2 diabetes');
+    expect(condition('Made-up thing', 'History of an eating disorder')).toBe('Made-up thing');
+    expect(careReason({ health: { medications: [{ name: 'Insulin glargine' }] } })).toBe('Insulin glargine');
+    for (const x of ['Seasonal allergies', 'Prediabetes', 'Pre-diabetes', 'Insulin resistance', 'Family history of diabetes']) expect(condition(x), x).toBeNull();
+    expect(careReason({})).toBeNull();
+  });
+  it('suggests targets to people taking a GLP-1 medicine', () => {
+    const taking = (name: string): Facts => ({ body, health: { medications: [{ name, note: 'Weekly, for weight loss' }] } });
+    for (const x of ['Tirzepatide', 'trizepetide', 'Trizepatide 5 mg', 'Zepbound', 'Mounjaro', 'semaglutide', 'GLP-1 shot']) {
+      expect(takesGlp1(taking(x)), x).toBe(true);
+      expect(careReason(taking(x)), x).toBeNull();
+    }
+    expect(takesGlp1(taking('Cetirizine'))).toBe(false);
+
+    const s = suggestTargets(taking('Tirzepatide'), 180, 'cutting', 4, TODAY);
+    if ('missing' in s) throw new Error('missing');
+    expect(s.trainingDay.proteinG).toBe(130); // 1.6 g per kg
+    expect(s.restDay.kcal).toBeGreaterThanOrEqual(1780);
+    expect(s.restDay.kcal).toBeLessThan(s.maintenanceKcal);
+    const small = suggestTargets({ ...taking('Tirzepatide'), body: { heightIn: 63, birthDate: '1960-01-01', sex: 'male' } }, 130, 'cutting', 1, TODAY);
+    if ('missing' in small) throw new Error('missing');
+    expect(small.restDay.kcal).toBeLessThanOrEqual(small.maintenanceKcal + 10);
+  });
+  it('ignores an old lock that was only for a GLP-1 medicine', () => {
+    const t = { trainingDay: m(2000), restDay: m(1800), locked: true, updatedAt: `${back(0)}T12:00:00Z` };
+    const glp1: Facts = { health: { medications: [{ name: 'Tirzepatide' }] } };
+    expect(isLocked(t, glp1)).toBe(false);
+    expect(isLocked({ ...t, whyThisFits: 'You take tirzepatide, so this stays gentle.' }, {})).toBe(false);
+    expect(isLocked(t, {})).toBe(true);
+    expect(isLocked({ ...t, lockedReason: 'Made-up reason' }, glp1)).toBe(true);
+    expect(isLocked({ ...t, whyThisFits: 'You have kidney disease.' }, glp1)).toBe(true);
+    expect(isLocked(t, { health: { ...glp1.health, conditions: [{ name: 'Type 1 diabetes' }] } })).toBe(true);
+    expect(isLocked({ ...t, locked: false }, {})).toBe(false);
+    const chosen = { trainingDay: m(2200), restDay: m(2000), setAt: `${back(-1)}T12:00:00Z` };
+    expect(activeTargets(t, chosen, glp1).from).toBe('phone');
+    expect(activeTargets(t, chosen).from).toBe('claude');
   });
   it('splits what is left into a sensible next meal', () => {
     const target = { kcal: 2400, proteinG: 180, carbsG: 250, fatG: 75 };
@@ -337,7 +370,7 @@ describe('report for Claude', () => {
       const macros = { kcal: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
       put('settings.json', { ...settings, body: { heightIn: 70, birthDate: '2000-01-01', sex: 'male' }, nutritionTargets: { trainingDay: macros, restDay: macros, setAt: '2030-03-01T09:00:00-05:00' } });
       expect(JSON.parse(node('.hudfit/nutrition.mjs', '--full'))).toMatchObject({ suggestedTargets: { missing: ['weight'] }, currentTargets: { trainingDay: macros }, targetsSetBy: 'the user, in the app' });
-      put('plans/nutrition-targets.json', { schemaVersion: 1, trainingDay: macros, restDay: macros, locked: true });
+      put('plans/nutrition-targets.json', { schemaVersion: 1, trainingDay: macros, restDay: macros, locked: true, lockedReason: 'Made up' });
       const check = node('.hudfit/validate.mjs');
       expect(check).toContain('OK');
       expect(check).not.toContain('WARNING');

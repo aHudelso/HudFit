@@ -9,7 +9,7 @@ export interface Processed { logId: string; date: string; items: MealItem[]; not
 export interface Targets {
   trainingDay: Macros | null; restDay: Macros | null; whyThisFits?: string; updatedAt?: string;
   /** Claude's way of saying these are for health reasons, so the app shouldn't suggest others. */
-  locked?: boolean;
+  locked?: boolean; lockedReason?: string;
 }
 /** Suggested targets the user accepted in the app. */
 export interface ChosenTargets { trainingDay: Macros; restDay: Macros; setAt: string }
@@ -131,7 +131,9 @@ export function suggestTargets(
   const maintenance = real === null ? formula : formula * (1 - trust) + Math.max(formula * 0.8, Math.min(formula * 1.2, real)) * trust;
   const bmi = kg / (heightIn * 0.0254) ** 2;
 
-  const least = sex === 'male' ? 1500 : 1200;
+  // Appetite is low on a GLP-1 medicine, so keep intake high enough for good nutrition, and protein within reach (see docs/science.md).
+  const glp1 = takesGlp1(facts);
+  const least = Math.min(maintenance, sex === 'male' ? (glp1 ? 1800 : 1500) : 1200);
   let kcal = maintenance;
   if (phase === 'cutting' && bmi >= 18.5) kcal = Math.max(maintenance - Math.min((weightLb * 0.006 * 3500) / 7, maintenance * 0.22), least, resting * 0.95);
   if (phase === 'bulking') kcal = maintenance * 1.12;
@@ -140,7 +142,7 @@ export function suggestTargets(
 
   // At a high body weight, base protein on the goal weight.
   const proteinKg = bmi >= 30 && goalWeightLb && goalWeightLb < weightLb ? goalWeightLb / 2.20462 : kg;
-  const protein = proteinKg * (phase === 'cutting' ? 2 : 1.8);
+  const protein = proteinKg * (glp1 ? 1.6 : phase === 'cutting' ? 2 : 1.8);
 
   // Same protein and fat every day. Training days get about 50 g more carbs, with the same weekly total.
   const fat = Math.max((kcal * 0.27) / 9, proteinKg * 0.6);
@@ -175,14 +177,28 @@ export function habits(d: { meals: MealView[]; weighins: Weighin[]; workouts: Wo
   return { days, complete, avg, trend, measured, perWeek: Math.round(perWeek), mealsPerDay };
 }
 
+const onFile = (f: Facts) => [...(f.health?.conditions ?? []), ...(f.health?.medications ?? [])];
 /** Conditions and medicines where a formula could do harm, so only Claude or a professional should choose. */
-const NEEDS_CARE = /kidney|renal|dialysis|diabet|insulin|metformin|semaglutide|tirzepatide|ozempic|wegovy|mounjaro|zepbound|liraglutide|glp-?1|pregnan|breast ?feed|postpartum|eating disorder|disordered eating|anorexi|bulimi|binge|\bliver|cirrhosis|heart failure|phenylketonuria|\bpku\b|lithium|bariatric|gastric (bypass|sleeve)/i;
-export const needsCare = (f: Facts): boolean => [...(f.health?.conditions ?? []), ...(f.health?.medications ?? [])].some((x) => NEEDS_CARE.test(`${x.name} ${x.note ?? ''}`));
+const NEEDS_CARE = /kidney (disease|failure|problem|transplant)|\brenal|dialysis|diabet|insulin|pregnan|breast ?feed|postpartum|eating disorder|disordered eating|anorexi|bulimi|binge|\bliver (disease|failure)|cirrhosis|heart failure|phenylketonuria|\bpku\b|lithium|bariatric|gastric (bypass|sleeve)/i;
+const NOT_THESE = /pre[- ]?diabet\w*|insulin[- ]resistan\w*|\b(no|not|non)[- ]+\w*[- ]?diabet\w*|family history of [^.;,]*/gi;
+/** What in the bio rules out a suggestion, if anything. */
+export const careReason = (f: Facts): string | null => onFile(f).find((x) => NEEDS_CARE.test(`${x.name} ${x.note ?? ''}`.replace(NOT_THESE, '')))?.name ?? null;
+
+/** GLP-1 medicines for weight or blood sugar. They're fine to suggest targets with. The spellings allow for typos. */
+const GLP1 = /t[eir]{1,2}z[aei]p[ae]?t[ie]d|s[ei]m[ai]glutide|l[ie]raglutide|dulaglutide|retatrutide|orforglipron|ozempic|wegovy|rybelsus|mounjaro|zepbound|saxenda|victoza|trulicity|glp-?1/i;
+export const takesGlp1 = (f: Facts): boolean => GLP1.test(JSON.stringify(f.health ?? {}));
+
+/** Whether Claude's targets are off limits to change. Older locks don't give a reason, and may only have been for a GLP-1 medicine, which isn't one. */
+export const isLocked = (t: Targets | null, f: Facts): boolean => {
+  if (!t?.locked) return false;
+  const why = t.whyThisFits ?? '';
+  return !!t.lockedReason || !(takesGlp1(f) || GLP1.test(why)) || !!careReason(f) || NEEDS_CARE.test(why.replace(NOT_THESE, ''));
+};
 
 /** Whichever was set last: Claude's targets, or a suggestion the user accepted. */
-export function activeTargets(claude: Targets | null, chosen: ChosenTargets | null | undefined): { targets: Targets | null; from: 'claude' | 'phone' | null } {
+export function activeTargets(claude: Targets | null, chosen: ChosenTargets | null | undefined, facts: Facts = {}): { targets: Targets | null; from: 'claude' | 'phone' | null } {
   const set = !!(claude?.trainingDay || claude?.restDay);
-  if (claude?.locked || (set && !(chosen && Date.parse(chosen.setAt) > Date.parse(claude!.updatedAt ?? '2000-01-01')))) return { targets: claude, from: 'claude' };
+  if (isLocked(claude, facts) || (set && !(chosen && Date.parse(chosen.setAt) > Date.parse(claude!.updatedAt ?? '2000-01-01')))) return { targets: claude, from: 'claude' };
   return chosen ? { targets: { trainingDay: chosen.trainingDay, restDay: chosen.restDay, updatedAt: chosen.setAt }, from: 'phone' } : { targets: null, from: null };
 }
 
@@ -239,7 +255,7 @@ export function nutritionReport(d: NutritionData, today: string, full = false) {
   const seen = new Set(d.handled.meals ?? []);
   const originals = new Map(d.meals.map((m) => [m.id, m]));
   const training = isTrainingDay(today, d.workouts, d.sessions, today);
-  const now = activeTargets(d.targets, d.chosen);
+  const now = activeTargets(d.targets, d.chosen, d.facts);
   const target = targetFor(now.targets, training);
   const totals = dayTotals(on(today));
 

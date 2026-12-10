@@ -218,7 +218,8 @@ HudFit works out suggested targets by itself, even with no signal. They use your
 - **If you already have targets,** HudFit offers new ones only when something important changes, such as your phase or weight trend. Tap **Use these** or **Keep mine**.
 - **Claude can change them too,** at a full `/sync`. Whichever was set last is what you'll see.
 - **Training days get more carbs.** If you add a workout or skip one, the day's target changes to match.
-- **They're estimates, not medical advice.** With some conditions and medications, such as diabetes or kidney disease, HudFit won't suggest any, and Claude or your doctor should help instead.
+- **They're estimates, not medical advice.** With some conditions and medications, such as kidney disease or insulin, HudFit won't suggest any, and Claude or your doctor should help instead.
+- **GLP-1 medications,** such as tirzepatide or semaglutide, don't block suggestions. HudFit sets a more reachable protein target and keeps calories from going too low.
 
 ### Garmin: mornings and evenings
 To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).

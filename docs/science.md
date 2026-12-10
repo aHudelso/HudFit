@@ -91,9 +91,9 @@ Always checked against your medications and conditions first.
 **HudFit never gives prescription advice.** Claude plans around medications and refers questions to a doctor or pharmacist.
 
 ### GLP-1 medications
-**Guidance:** For anyone taking one, prioritize lifting 2–4 times a week, enough protein, smaller protein-rich meals, and fluids. Discuss nausea, trouble eating or rapid weight loss with the prescriber.
+**Guidance:** For anyone taking one, prioritize lifting 2–4 times a week, enough protein, smaller protein-rich meals, and fluids. HudFit suggests about **1.6 g of protein per kg**, the top of the 1.2–1.6 g range proposed for people losing weight on one, instead of the higher amounts above. It also won't suggest less than 1,200 kcal a day for women or 1,800 for men (or maintenance, if that's lower), because it's hard to get enough nutrients below that. Discuss nausea, trouble eating or rapid weight loss with the prescriber.
 
-**Evidence: moderate.** In a 140-person part of one semaglutide trial, people taking it lost about 19% of their fat mass and 10% of their lean mass. Because fat fell more, lean mass became a *larger* share of body weight. Expert groups advise resistance training and a suitable diet to protect muscle. The lifting frequency and meal size are practical. [20][21]
+**Evidence: moderate.** In a 140-person part of one semaglutide trial, people taking it lost about 19% of their fat mass and 10% of their lean mass. Because fat fell more, lean mass became a *larger* share of body weight. Expert groups advise resistance training and a suitable diet to protect muscle. The protein range is a proposal from an expert advisory. The lifting frequency and meal size are practical. [20][21]
 
 ## Sources
 

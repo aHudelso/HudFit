@@ -5,7 +5,7 @@
   import { localIso } from '../../core/dates.ts';
   import { PHASES } from '../../core/goals.ts';
   import { macroText, type Macros } from '../../core/food.ts';
-  import { whySuggested, type SuggestedTargets } from '../../core/nutrition.ts';
+  import { takesGlp1, whySuggested, type SuggestedTargets } from '../../core/nutrition.ts';
   import { keepTargets, offeredTargets, today } from './day.svelte.ts';
 
   let error = $state('');
@@ -22,6 +22,9 @@
   const need = (what: string) => missing.includes(what);
   const canAsk = $derived(missing.length > 0 && missing.every((m) => ['height', 'birth date', 'sex', 'weight'].includes(m)));
   const why = (s: SuggestedTargets) => whySuggested(s, app.goals.phase, app.habits.trend?.perWeekLb ?? null);
+  const glp1 = $derived(takesGlp1(app.facts));
+  /** HudFit's own numbers, for anyone who'd like to see them next to Claude's. */
+  const other = $derived(app.targetsFrom !== 'suggestion' && 'trainingDay' in app.suggestion && now?.trainingDay?.kcal !== app.suggestion.trainingDay.kcal ? app.suggestion : null);
   const healthOnFile = $derived(!!app.facts.health?.conditions?.length || !!app.facts.health?.medications?.length);
 
   async function run(task: () => Promise<void>) {
@@ -56,6 +59,13 @@
   }
 </script>
 
+{#snippet health()}
+  {#if glp1}
+    <p class="small muted">Your medication can lower your appetite, so eat protein first, and don't force the rest. Tell your prescriber if you can't keep food down or lose weight very fast.</p>
+  {:else if healthOnFile}
+    <p class="small muted">These don't consider your medications or health conditions. If you're not sure, ask Claude first.</p>
+  {/if}
+{/snippet}
 {#snippet rows(t: { trainingDay: Macros | null; restDay: Macros | null })}
   <dl>
     {#if t.trainingDay}<dt class="muted">Training day</dt><dd>{macroText(t.trainingDay)}</dd>{/if}
@@ -72,7 +82,7 @@
       <summary>Compare with your targets now</summary>
       {@render rows(now)}
     </details>
-    {#if healthOnFile}<p class="small muted">This doesn't consider your medications or health conditions. If you're not sure, ask Claude first.</p>{/if}
+    {@render health()}
     <button class="primary" disabled={saving} onclick={() => use(offer)}>Use these</button>
     <button class="quiet" disabled={saving} onclick={() => keepTargets(offer.trainingDay.kcal)}>Keep mine</button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -89,7 +99,16 @@
       <p class="muted"><Jargon text={why(app.suggestion)} /></p>
     {/if}
     {#if app.targetsFrom !== 'claude'}
-      <p class="small muted">{app.goals.phase ? `Your phase is ${PHASES[app.goals.phase].toLowerCase()}.` : 'To lose or gain weight, choose a phase under Goals.'} These are estimates, not medical advice.{healthOnFile ? ' They don\'t consider your medications or health conditions, so ask Claude if you\'re not sure.' : ''}</p>
+      <p class="small muted">{app.goals.phase ? `Your phase is ${PHASES[app.goals.phase].toLowerCase()}.` : 'To lose or gain weight, choose a phase under Goals.'} These are estimates, not medical advice.</p>
+    {/if}
+    {#if app.targetsFrom !== 'claude' || glp1}{@render health()}{/if}
+    {#if other}
+      <details>
+        <summary>See HudFit's suggestion</summary>
+        {@render rows(other)}
+        <p class="muted"><Jargon text={why(other)} /></p>
+        <button class="quiet" disabled={saving} onclick={() => use(other)}>Use these</button>
+      </details>
     {/if}
     {#if app.targetsFrom === 'phone' && (app.claudeTargets?.trainingDay || app.claudeTargets?.restDay)}<button class="quiet" disabled={saving} onclick={backToClaude}>Go back to Claude's targets</button>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -118,7 +137,7 @@
   <section class="card">
     <h2>Your targets</h2>
     {#if app.claudeTargets?.whyThisFits}<p class="muted"><Jargon text={app.claudeTargets.whyThisFits} /></p>{/if}
-    <p class="muted">{missing.length ? 'HudFit only suggests targets for adults.' : "Something in your health information affects what's safe for you to eat, so HudFit won't guess."} Please ask your doctor or a dietitian.</p>
+    <p class="muted">{missing.length ? 'HudFit only suggests targets for adults.' : 'care' in app.suggestion && app.suggestion.care ? `Your bio lists ${app.suggestion.care}, which affects what's safe for you to eat, so HudFit won't guess.` : 'Claude has turned off suggestions for health reasons.'} Please ask your doctor or a dietitian. If that's a mistake, tell Claude in <a href="#/about">About me</a>, then sync.</p>
   </section>
 {/if}
 
@@ -127,6 +146,7 @@
   dt { font-size: 14px; }
   dd { margin: 0; font-weight: 600; }
   dd + dt { margin-top: 8px; }
+  details[open] { display: grid; gap: 10px; }
   summary { color: var(--accent); min-height: 44px; display: flex; align-items: center; cursor: pointer; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 </style>
