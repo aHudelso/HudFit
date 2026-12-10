@@ -3,7 +3,7 @@ import { GitHubError, type GitHub, type TreeEntry } from './github.ts';
 import { ulid } from './ids.ts';
 
 /** Log types the app can save so far, and the folder each one goes in. */
-const FOLDERS = { inbox: 'inbox', update: 'updates', weighin: 'weighins' } as const;
+const FOLDERS = { inbox: 'inbox', update: 'updates', weighin: 'weighins', workout: 'workouts' } as const;
 export type LogType = keyof typeof FOLDERS;
 
 export const logFolder = (type: LogType) => `logs/${FOLDERS[type]}/`;
@@ -40,18 +40,22 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
   return commit;
 }
 
+/** Raise this when `wanted` changes, so phones fetch files they skipped before. */
+const WANTED_VERSION = 2;
+
 /** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
 export function wanted(path: string): boolean {
   if (path === '.hudfit/kit.json') return true;
   if (path.startsWith('.') || path.includes('/.') || !/\.(json|md)$/.test(path)) return false;
-  if (path.startsWith('logs/')) return path.startsWith('logs/inbox/') || path.startsWith('logs/updates/');
+  if (path.startsWith('logs/')) return /^logs\/(inbox|updates|workouts)\//.test(path);
   return !path.startsWith('processed/') && path !== 'README.md' && path !== 'CLAUDE.md';
 }
 
 /** Downloads whatever changed in the repo since last time. Returns true if anything did. */
 export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<boolean> {
   const head = commit ?? (await gh.headCommit());
-  if ((await db.get('kv', 'pulledCommit')) === head) return false;
+  const marker = `${head} v${WANTED_VERSION}`;
+  if ((await db.get('kv', 'pulledCommit')) === marker) return false;
   const remote = (await gh.list(head)).filter((e) => wanted(e.path));
   const local = new Map((await db.getAll('files')).map((f) => [f.path, f.sha]));
   const changed = remote.filter((e) => local.get(e.path) !== e.sha);
@@ -70,7 +74,7 @@ export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<
   const waiting = new Set(await tx.objectStore('outbox').getAllKeys());
   for (const e of changed) if (!waiting.has(e.path)) tx.objectStore('files').put({ path: e.path, sha: e.sha, text: texts.get(e.path)! });
   for (const path of local.keys()) if (!keep.has(path) && !waiting.has(path)) tx.objectStore('files').delete(path);
-  tx.objectStore('kv').put(head, 'pulledCommit');
+  tx.objectStore('kv').put(marker, 'pulledCommit');
   await tx.done;
   return true;
 }

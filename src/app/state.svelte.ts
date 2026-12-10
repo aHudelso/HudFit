@@ -4,6 +4,8 @@ import { openDb, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
+import { current, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest } from '../core/workout.ts';
+import { mergeLibrary } from '../modules/workout/library.ts';
 import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
@@ -28,6 +30,15 @@ class AppState {
 
   connected = $derived(!!this.conn?.token);
   repoName = $derived(this.conn ? `${this.conn.owner}/${this.conn.repo}` : '');
+  /** The workout being logged right now. */
+  draft = $state<Draft | null>(null);
+  workouts = $derived(workouts(this.entries('workout')));
+  library = $derived(mergeLibrary(this.json<{ exercises?: LibraryExercise[] }>('libraries/exercises.json')?.exercises ?? []));
+  workoutPlan = $derived.by(() => {
+    const p = this.json<{ sessions?: PlanSession[]; whyThisFits?: string }>('plans/workout-plan.json');
+    return { sessions: p?.sessions ?? [], whyThisFits: p?.whyThisFits };
+  });
+  defaultRest = $derived<Rest>(this.json<{ defaultRest?: Rest }>('settings.json')?.defaultRest ?? 'medium');
   goals = $derived(readGoals(this.files['goals.json']));
   /** IDs of personal updates Claude has already worked into the bio. */
   handledUpdates = $derived(new Set(this.json<{ handledLogs?: { updates?: string[] } }>('sync-state.json')?.handledLogs?.updates ?? []));
@@ -47,6 +58,7 @@ class AppState {
       this.db = await openDb();
       this.conn = ((await this.db.get('kv', 'connection')) as Connection | undefined) ?? null;
       this.lastSync = ((await this.db.get('kv', 'lastSync')) as string | undefined) ?? null;
+      this.draft = ((await this.db.get('kv', 'workoutDraft')) as Draft | undefined) ?? null;
       await this.reload();
     } catch {
       this.storageError = true;
@@ -88,7 +100,7 @@ class AppState {
       if (entry?.id) all.set(entry.id, entry);
     }
     for (const e of this.logs) if (e.type === type) all.set(e.id, e);
-    return [...all.values()].sort((a, b) => (a.id < b.id ? 1 : -1));
+    return current([...all.values()]).sort((a, b) => (a.id < b.id ? 1 : -1));
   }
 
   /** Saves an entry on the phone. It uploads by itself when there's a connection. */
@@ -97,6 +109,13 @@ class AppState {
     await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields });
     await this.reload();
     void this.sync();
+  }
+
+  /** Keeps the workout in progress on the phone. Pass null once it's finished or discarded. */
+  async saveDraft(draft: Draft | null, show = true): Promise<void> {
+    if (draft) await this.db.put('kv', draft, 'workoutDraft');
+    else await this.db.delete('kv', 'workoutDraft');
+    if (show) this.draft = draft;
   }
 
   /** Changes goals.json, starting from its latest contents. */

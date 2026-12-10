@@ -124,10 +124,10 @@ describe('uploading and downloading', () => {
     expect(await db.count('outbox')).toBe(1);
   });
   it('downloads changes and deletions, with accents and emoji intact', async () => {
-    server.write({ 'plans/schedule.json': 'café 💪', 'goals.json': 'a', 'logs/workouts/2030-01/x.json': 'skip' });
+    server.write({ 'plans/schedule.json': 'café 💪', 'goals.json': 'a', 'logs/meals/2030-01/x.json': 'skip' });
     expect(await pull(db, gh)).toBe(true);
     expect((await db.get('files', 'plans/schedule.json'))?.text).toBe('café 💪');
-    expect(await db.get('files', 'logs/workouts/2030-01/x.json')).toBeUndefined();
+    expect(await db.get('files', 'logs/meals/2030-01/x.json')).toBeUndefined();
     expect(await pull(db, gh)).toBe(false);
     server.write({ 'plans/schedule.json': null, 'goals.json': 'b' });
     await pull(db, gh);

@@ -2,12 +2,14 @@
   import StatusChip from '../../app/StatusChip.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
+  import { isDone } from '../../core/workout.ts';
   import { ago, daysUntil, localDate } from '../../core/dates.ts';
 
   interface Note { id: string; createdAt: string; kind: string; text: string; showUntil?: string }
 
   const today = $derived(localDate(new Date(app.now)));
   const heading = $derived(new Date(app.now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+  const session = $derived(app.workoutPlan.sessions.find((s) => s.date === today));
   const notes = $derived(
     Object.keys(app.files)
       .filter((p) => p.startsWith('coach/notes/'))
@@ -39,6 +41,18 @@
   <span class="muted">Phase</span>
   <b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set yet'}</b>
 </a>
+
+{#if app.draft}
+  <section class="card">
+    <h2>Workout in progress</h2>
+    <a class="button primary" href="#/log">Continue</a>
+  </section>
+{:else if session}
+  <a class="card phase" href="#/workout">
+    <span class="muted">Today's plan</span>
+    <b>{session.title}{isDone(session, app.workouts) ? ' ✓' : ''}</b>
+  </a>
+{/if}
 
 {#if app.problem}
   <div class="card warn">

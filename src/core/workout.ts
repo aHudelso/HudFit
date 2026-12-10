@@ -1,0 +1,159 @@
+import { localDate, localIso } from './dates.ts';
+import type { LogEntry } from './db.ts';
+import { ulid } from './ids.ts';
+
+export type Rest = 'short' | 'medium' | 'long';
+export interface SetLog { reps: number; weightLb: number; warmup?: boolean; note?: string }
+export interface ExerciseLog { name: string; exerciseId?: string; rpe?: number; note?: string; sets: SetLog[] }
+export interface Workout extends LogEntry {
+  startedAt: string; endedAt: string; exercises: ExerciseLog[];
+  plannedSessionId?: string; rest?: Rest; strengthRating?: number; note?: string;
+}
+
+export interface LibraryExercise { id: string; name: string; aliases?: string[] }
+
+export interface PlanExercise { exerciseId: string; name: string; sets: { reps: number; weightLb: number | null; warmup?: boolean }[]; targetRpe?: number; note?: string; substitutes?: { exerciseId: string; name: string }[] }
+export interface PlanSession {
+  id: string; date: string; kind: 'lift' | 'run' | 'recovery' | 'rest'; title: string; minutes?: number; adjusted?: string; note?: string;
+  exercises?: PlanExercise[]; run?: { minutes: number; style: string; instructions?: string };
+}
+
+/** A workout being logged right now. Only sets marked `done` are saved to the log. */
+export interface DraftSet { reps: number | null; weightLb: number | null; warmup: boolean; note: string; done: boolean }
+export interface DraftExercise { key: string; name: string; exerciseId?: string; rpe?: number; note: string; sets: DraftSet[]; targetRpe?: number; planNote?: string; substitutes?: { exerciseId: string; name: string }[] }
+export interface Draft {
+  id: string; startedAt: string; lastSetAt?: string; rest: Rest; exercises: DraftExercise[]; strengthRating?: number; note: string;
+  plannedSessionId?: string; weighed?: number;
+  /** Set when correcting a saved workout. */
+  replaces?: string; endedAt?: string;
+}
+
+/** Drops entries that a later one deleted or replaced. */
+export function current<T extends LogEntry>(entries: T[]): T[] {
+  const gone = new Set(entries.map((e) => e.replaces));
+  return entries.filter((e) => !e.deleted && !gone.has(e.id));
+}
+
+/** Finished workouts, newest first. Anything unreadable is skipped. */
+export function workouts(entries: LogEntry[]): Workout[] {
+  return (current(entries) as Workout[])
+    .filter((w) => w.startedAt && Array.isArray(w.exercises) && w.exercises.every((x) => x?.name && Array.isArray(x.sets)))
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+}
+
+const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/** Finds an exercise by its name, or by the user's own name for it. */
+export function findExercise(library: LibraryExercise[], name: string): LibraryExercise | undefined {
+  const n = norm(name);
+  return library.find((x) => norm(x.name) === n || x.aliases?.some((a) => norm(a) === n));
+}
+
+/** What an exercise is grouped by in history, so different names for the same one are counted together. */
+export function exerciseKey(library: LibraryExercise[], x: { name: string; exerciseId?: string }): string {
+  return x.exerciseId ?? findExercise(library, x.name)?.id ?? norm(x.name);
+}
+
+export interface Past { workout: Workout; exercise: ExerciseLog }
+export function history(all: Workout[], library: LibraryExercise[], key: string): Past[] {
+  return all.flatMap((workout) => workout.exercises.filter((x) => exerciseKey(library, x) === key).map((exercise) => ({ workout, exercise })));
+}
+
+type Countable = { reps: number | null; weightLb: number | null; warmup?: boolean; done?: boolean };
+/** Reps × weight, added up. Warm-ups and sets not done yet don't count. */
+export function volume(sets: Countable[]): number {
+  return sets.reduce((sum, s) => (s.warmup || s.done === false ? sum : sum + (s.reps ?? 0) * (s.weightLb ?? 0)), 0);
+}
+export const totalVolume = (exercises: { sets: Countable[] }[]) => exercises.reduce((sum, x) => sum + volume(x.sets), 0);
+
+/** Estimated one-rep max (Epley). Null when no set is heavy enough to estimate from. */
+export function est1rm(sets: SetLog[]): number | null {
+  const best = Math.max(0, ...sets.filter((s) => !s.warmup && s.reps >= 1 && s.reps <= 12).map((s) => (s.reps === 1 ? s.weightLb : s.weightLb * (1 + s.reps / 30))));
+  return best || null;
+}
+
+export function setText(s: { reps: number | null; weightLb: number | null }): string {
+  return `${s.reps ?? '?'}×${s.weightLb === null ? '?' : s.weightLb || 'BW'}`;
+}
+export const minutes = (w: { startedAt: string; endedAt: string }) => Math.max(0, Math.round((Date.parse(w.endedAt) - Date.parse(w.startedAt)) / 60_000));
+
+/** Reads a number the user typed. Null if it isn't one. */
+export function num(text: string): number | null {
+  const n = Number(text.trim().replace(',', '.'));
+  return text.trim() && Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+// --- Drafts ---
+
+export function newDraft(rest: Rest = 'medium'): Draft {
+  return { id: ulid(), startedAt: localIso(), rest, exercises: [], note: '' };
+}
+
+const toDraftSet = (s: { reps: number; weightLb: number | null; warmup?: boolean }, done = false): DraftSet => ({ reps: s.reps, weightLb: s.weightLb, warmup: !!s.warmup, note: '', done });
+
+/** An exercise with last time's sets filled in, ready to confirm. */
+export function draftExercise(x: { name: string; exerciseId?: string }, last?: ExerciseLog): DraftExercise {
+  return { key: ulid(), name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}), note: '', sets: (last?.sets ?? []).map((s) => toDraftSet(s)) };
+}
+
+export function draftFromPlan(s: PlanSession, rest: Rest, last: (id: string) => ExerciseLog | undefined): Draft {
+  return {
+    ...newDraft(rest),
+    plannedSessionId: s.id,
+    exercises: (s.exercises ?? []).map((x) => {
+      const usual = last(x.exerciseId)?.sets.find((p) => !p.warmup)?.weightLb ?? null;
+      return {
+        ...draftExercise(x),
+        sets: x.sets.map((p) => toDraftSet({ ...p, weightLb: p.weightLb ?? (p.warmup ? null : usual) })),
+        targetRpe: x.targetRpe, planNote: x.note, substitutes: x.substitutes,
+      };
+    }),
+  };
+}
+
+export function draftFromLog(w: Workout, rest: Rest): Draft {
+  return { ...newDraft(rest), exercises: w.exercises.map((x) => draftExercise(x, x)) };
+}
+
+/** Opens a saved workout for correcting. */
+export function draftToEdit(w: Workout): Draft {
+  return {
+    ...newDraft(w.rest), startedAt: w.startedAt, endedAt: w.endedAt, replaces: w.id, strengthRating: w.strengthRating, note: w.note ?? '', plannedSessionId: w.plannedSessionId,
+    exercises: w.exercises.map((x) => ({ ...draftExercise(x), rpe: x.rpe, note: x.note ?? '', sets: x.sets.map((s) => ({ ...toDraftSet(s, true), note: s.note ?? '' })) })),
+  };
+}
+
+export const doneSets = (d: Draft) => d.exercises.reduce((n, x) => n + x.sets.filter((s) => s.done).length, 0);
+export const undoneSets = (d: Draft) => d.exercises.reduce((n, x) => n + x.sets.filter((s) => !s.done).length, 0);
+
+/** Turns a draft into a finished log, leaving out sets that weren't done. */
+export function finish(d: Draft, now = new Date()): Record<string, unknown> {
+  // If Finish was tapped long after the last set, the workout really ended at that set.
+  const late = d.lastSetAt && now.getTime() - Date.parse(d.lastSetAt) > 30 * 60_000;
+  const exercises: ExerciseLog[] = d.exercises.flatMap((x) => {
+    const sets = x.sets.filter((s) => s.done && s.reps !== null).map((s) => ({
+      reps: s.reps!, weightLb: s.weightLb ?? 0, ...(s.warmup ? { warmup: true } : {}), ...(s.note.trim() ? { note: s.note.trim() } : {}),
+    }));
+    if (!sets.length) return [];
+    return [{ name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}), ...(x.rpe ? { rpe: x.rpe } : {}), ...(x.note.trim() ? { note: x.note.trim() } : {}), sets }];
+  });
+  return {
+    id: d.id, date: d.startedAt.slice(0, 10), startedAt: d.startedAt, endedAt: d.endedAt ?? (late ? d.lastSetAt : localIso(now)), exercises, rest: d.rest,
+    ...(d.strengthRating ? { strengthRating: d.strengthRating } : {}),
+    ...(d.note.trim() ? { note: d.note.trim() } : {}),
+    ...(d.plannedSessionId ? { plannedSessionId: d.plannedSessionId } : {}),
+    ...(d.replaces ? { replaces: d.replaces } : {}),
+  };
+}
+
+/** Whether a planned session has been logged. Session IDs can repeat from week to week, so the date has to be close too. */
+export function isDone(s: PlanSession, all: Workout[]): boolean {
+  return all.some((w) => w.plannedSessionId === s.id && Math.abs(Date.parse(w.date) - Date.parse(s.date)) < 5 * 86_400_000);
+}
+
+/** Planned sessions from today on, plus any lift missed earlier in the plan. */
+export function upcoming(sessions: PlanSession[], all: Workout[], today = localDate()): PlanSession[] {
+  return sessions
+    .filter((s) => s.date >= today || (s.kind === 'lift' && !isDone(s, all) && Date.parse(today) - Date.parse(s.date) < 7 * 86_400_000))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}

@@ -1,6 +1,6 @@
 # HudFit — Programming Plan
 
-> **Status: Phase 2 is built** and ready for you to test. Phase 1 is done.
+> **Status: Phase 3 is built** and ready for you to test. Phases 1 and 2 are done.
 >
 > **Revision 5 (2026-12-09).** Your Section 4 answers are worked in, the morning Garmin sync is now manual, and there is a new **Help module** (Section 5.7). Personal details were made generic because this file will be public.
 
@@ -416,8 +416,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 |---|---|---|
 | **0. Finalize** ✅ | Write `CLAUDE.md`, `docs/science.md` with sources, the schemas, and the data template. | Plan approved |
 | **1. Foundation** ✅ | **iPhone GitHub API test first.** Vite + TS + PWA shell (dark/blue), setup screen (repo + token, multi-user ready), IndexedDB, outbox, GitHub client, deploy workflow, `hudfit-data` from the template, cloud environment, `/sync` skeleton, branch handling, **`setup_instructions.md`**, basic **Help module**, Sync button test. | App installs on your iPhone. A test entry goes phone → repo → **cloud `/sync` started from your iPhone over cellular** → back to the phone. |
-| **2. Goals, About me, Inbox** (built, needs your test) | Goals + phase, personal updates, starter questionnaire, bio screen, facts, Claude's questions, Claude inbox + backlog, `/plan-session` | You write an update and an inbox item, sync, and see your bio plus Claude's reply |
-| **3. Workout notebook** | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
+| **2. Goals, About me, Inbox** ✅ | Goals + phase, personal updates, starter questionnaire, bio screen, facts, Claude's questions, Claude inbox + backlog, `/plan-session` | You write an update and an inbox item, sync, and see your bio plus Claude's reply |
+| **3. Workout notebook** (built, needs your test) | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
 | **4. Training intelligence** | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
 | **5. Nutrition** | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
 | **6. Garmin + Today** | **Garmin cloud-login test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
@@ -455,5 +455,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 2**: goals, the questionnaire, and a sync that writes your bio.
-2. Once that works, we start **Phase 3**: the workout notebook.
+1. You test **Phase 3**: log a full gym session, ideally in airplane mode.
+2. Once that works, we start **Phase 4**: weekly plans from Claude.

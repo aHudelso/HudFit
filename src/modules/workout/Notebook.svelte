@@ -1,0 +1,208 @@
+<script lang="ts">
+  import { app } from '../../app/state.svelte.ts';
+  import { localIso } from '../../core/dates.ts';
+  import { doneSets, draftExercise, exerciseKey, finish, history, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
+  import Picker from './Picker.svelte';
+  import SetEditor from './SetEditor.svelte';
+
+  const RPE: [number, string][] = [[10, "couldn't do more"], [9, '1 rep left'], [8, '2 reps left'], [7, '3 reps left'], [6, '4 reps left'], [5, 'medium'], [4, 'fairly easy'], [3, 'easy'], [2, 'very easy'], [1, 'like a warm-up']];
+  const STRENGTH = ['Weak', 'Below average', 'Normal', 'Strong', 'Very strong'];
+
+  const d = $derived(app.draft);
+  let open = $state<{ key: string; i: number } | null>(null);
+  let details = $state<string | null>(null);
+  let adding = $state(false);
+  let finishing = $state(false);
+  let saving = $state(false);
+  let error = $state('');
+  let weight = $state('');
+
+  // Save every change, so nothing is lost if the app closes.
+  $effect(() => {
+    if (!app.draft) return;
+    app.saveDraft($state.snapshot(app.draft), false).catch(() => (error = "This workout can't be saved on your phone right now. Keep the app open and try again."));
+  });
+
+  const lastTime = (x: { name: string; exerciseId?: string }) => history(app.workouts, app.library, exerciseKey(app.library, x)).find((p) => p.workout.id !== app.draft?.replaces);
+
+  function add(x: LibraryExercise | { name: string }) {
+    const item = 'id' in x ? { name: x.name, exerciseId: x.id } : { name: x.name };
+    app.draft!.exercises.push(draftExercise(item, lastTime(item)?.exercise));
+    adding = false;
+    const added = app.draft!.exercises.at(-1)!;
+    if (!added.sets.length) addSet(added);
+  }
+  function addSet(x: DraftExercise) {
+    const prev = x.sets.at(-1);
+    x.sets.push({ reps: prev?.reps ?? null, weightLb: prev?.weightLb ?? null, warmup: false, note: '', done: false });
+    open = { key: x.key, i: x.sets.length - 1 };
+  }
+  function saveSet(x: DraftExercise, i: number, s: DraftSet) {
+    x.sets[i] = { ...s, done: true };
+    app.draft!.lastSetAt = localIso();
+    open = null;
+  }
+  function removeSet(x: DraftExercise, i: number) {
+    x.sets.splice(i, 1);
+    open = null;
+  }
+  function removeExercise(x: DraftExercise) {
+    if (x.sets.some((s) => s.done) && !confirm(`Remove ${x.name} and its sets?`)) return;
+    app.draft!.exercises = app.draft!.exercises.filter((e) => e.key !== x.key);
+    open = null;
+  }
+  function swap(x: DraftExercise, to: { exerciseId: string; name: string }) {
+    const fresh = draftExercise(to);
+    const last = lastTime(fresh)?.exercise.sets.find((s) => !s.warmup);
+    const sets = x.sets.map((s) => ({ ...s, weightLb: s.warmup ? null : (last?.weightLb ?? null) }));
+    const i = app.draft!.exercises.findIndex((e) => e.key === x.key);
+    app.draft!.exercises[i] = { ...fresh, sets, targetRpe: x.targetRpe };
+    details = null;
+  }
+
+  const lb = $derived(num(weight));
+  async function weigh(e: SubmitEvent) {
+    e.preventDefault();
+    if (lb === null || lb < 50 || lb > 1000) return;
+    try {
+      await app.log('weighin', { weightLb: lb, workoutId: app.draft!.id });
+      app.draft!.weighed = lb;
+    } catch {
+      error = "Your weight couldn't be saved. Please try again.";
+    }
+  }
+  async function save() {
+    if (saving || !app.draft) return;
+    saving = true;
+    error = '';
+    const { id, replaces } = app.draft;
+    try {
+      await app.log('workout', finish($state.snapshot(app.draft)));
+      await app.saveDraft(null);
+      location.replace(`#/past/${id}`);
+    } catch {
+      error = `Your ${replaces ? 'changes' : 'workout'} couldn't be saved. Everything is still here, so please try again.`;
+    }
+    saving = false;
+  }
+  async function discard() {
+    if (!confirm(app.draft?.replaces ? 'Discard your changes?' : 'Discard this workout? Nothing in it will be saved.')) return;
+    await app.saveDraft(null);
+    location.replace('#/workout');
+  }
+</script>
+
+{#if d}
+  {#if d.replaces}
+    <p class="card">You're correcting a saved workout.</p>
+  {:else if d.weighed}
+    <p class="muted">Weighed in at {d.weighed} lb</p>
+  {:else}
+    <form class="card weigh" onsubmit={weigh}>
+      <label for="gym-weight">Gym scale weight <span class="muted">(optional)</span></label>
+      <input id="gym-weight" inputmode="decimal" bind:value={weight} placeholder="lb" autocomplete="off" />
+      <button class="quiet" disabled={lb === null || lb < 50 || lb > 1000}>Save</button>
+    </form>
+  {/if}
+
+  {#each d.exercises as x (x.key)}
+    {@const last = lastTime(x)}
+    <article class="card">
+      <div class="top">
+        <button class="name" aria-expanded={details === x.key} onclick={() => (details = details === x.key ? null : x.key)}>
+          <b>{x.name}</b>
+          {#if last}<span class="muted small">Last time: {last.exercise.sets.filter((s) => !s.warmup).map(setText).join(', ')}{last.exercise.rpe ? ` at RPE ${last.exercise.rpe}` : ''}</span>{/if}
+          {#if x.planNote}<span class="small">{x.planNote}</span>{/if}
+          {#if x.note && details !== x.key}<span class="small">{x.note}</span>{/if}
+        </button>
+        <select class="rpe" class:rated={x.rpe} aria-label="RPE for {x.name}" bind:value={x.rpe}>
+          <option value={undefined}>{x.targetRpe ? `Aim ${x.targetRpe}` : 'RPE'}</option>
+          {#if x.rpe && x.rpe % 1}<option value={x.rpe}>RPE {x.rpe}</option>{/if}
+          {#each RPE as [n, hint] (n)}<option value={n}>RPE {n}: {hint}</option>{/each}
+        </select>
+      </div>
+
+      {#if details === x.key}
+        <label>Note<input id="note-{x.key}" bind:value={x.note} placeholder="Machine setting, how it felt…" /></label>
+        {#each x.substitutes ?? [] as s (s.name)}<button class="quiet" onclick={() => swap(x, s)}>Swap for {s.name}</button>{/each}
+        <button class="danger" onclick={() => removeExercise(x)}>Remove exercise</button>
+      {/if}
+
+      <div class="sets">
+        {#each x.sets as s, i (i)}
+          {@const on = open?.key === x.key && open.i === i}
+          <button class="set" class:done={s.done} class:on aria-expanded={on} aria-label="Set {i + 1}: {setText(s)}{s.warmup ? ', warm-up' : ''}{s.done ? ', done' : ', not done yet'}{s.note ? ', has a note' : ''}" onclick={() => (open = on ? null : { key: x.key, i })}>
+            {#if s.warmup}<span class="small">W</span>{/if}{setText(s)}{#if s.note}<span class="dot" aria-hidden="true"></span>{/if}
+          </button>
+        {/each}
+        <button class="set plus" aria-label="Add a set of {x.name}" onclick={() => addSet(x)}>+</button>
+      </div>
+      {#if open?.key === x.key && x.sets[open.i]}
+        {@const i = open.i}
+        {#key i}
+          <SetEditor set={x.sets[i]} onsave={(s) => saveSet(x, i, s)} onremove={() => removeSet(x, i)} />
+        {/key}
+      {/if}
+      {#if volume(x.sets)}<p class="muted small">{volume(x.sets).toLocaleString()} lb</p>{/if}
+    </article>
+  {/each}
+
+  {#if adding}
+    <Picker onpick={add} oncancel={() => (adding = false)} />
+  {:else}
+    <button class={d.exercises.length ? 'quiet' : 'primary'} onclick={() => (adding = true)}>Add an exercise</button>
+  {/if}
+
+  <section class="card">
+    <div class="total"><span class="muted">Total volume</span><b>{totalVolume(d.exercises).toLocaleString()} lb</b></div>
+    <div class="total">
+      <span class="muted">Rest between sets</span>
+      <select class="rest" aria-label="Rest between sets" bind:value={d.rest}>
+        {#each ['short', 'medium', 'long'] as Rest[] as r (r)}<option value={r}>{r[0].toUpperCase() + r.slice(1)}</option>{/each}
+      </select>
+    </div>
+    {#if !finishing}
+      <button class="primary" disabled={!doneSets(d)} onclick={() => (finishing = true)}>Finish</button>
+      {#if !doneSets(d)}<p class="muted small">Tap a set to confirm it. Sets you've done turn blue.</p>{/if}
+    {:else}
+      <h2>How strong did you feel?</h2>
+      <div class="rating">
+        {#each STRENGTH as label, i (label)}
+          <button class:on={d.strengthRating === i + 1} aria-pressed={d.strengthRating === i + 1} aria-label="{i + 1}: {label}" onclick={() => (app.draft!.strengthRating = i + 1)}>{i + 1}</button>
+        {/each}
+      </div>
+      <p class="muted small">{d.strengthRating ? STRENGTH[d.strengthRating - 1] : '1 is weak, 5 is very strong'}</p>
+      <label>Workout note <textarea id="workout-note" rows="2" bind:value={d.note} placeholder="Optional"></textarea></label>
+      {#if undoneSets(d)}<p class="warn">{undoneSets(d)} {undoneSets(d) === 1 ? "set isn't" : "sets aren't"} confirmed and won't be saved.</p>{/if}
+      <button class="primary" disabled={saving || !doneSets(d)} onclick={save}>{d.replaces ? 'Save changes' : 'Save workout'}</button>
+      <button class="quiet" onclick={() => (finishing = false)}>Keep going</button>
+    {/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </section>
+  <button class="danger" onclick={discard}>{d.replaces ? 'Discard changes' : 'Discard workout'}</button>
+{:else}
+  <section class="card">
+    <p>There's no workout in progress.</p>
+    <a class="button primary" href="#/workout">Go to Workout</a>
+  </section>
+{/if}
+
+<style>
+  .weigh { grid-template-columns: minmax(0, 1fr) 84px auto; align-items: center; gap: 8px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; align-items: start; }
+  .name { background: none; padding: 0; display: grid; justify-items: start; justify-content: stretch; text-align: left; font-weight: 400; overflow-wrap: anywhere; min-height: 44px; }
+  .rpe { padding: 8px 10px; min-height: 44px; color: var(--muted); text-overflow: ellipsis; }
+  .rpe.rated { color: var(--ink); border-color: var(--accent); }
+  .sets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .set { min-width: 64px; padding: 0 12px; gap: 6px; background: transparent; border: 1px dashed #4a5d80; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .set.done { background: var(--accent-soft); border: 1px solid transparent; color: var(--ink); }
+  .set.on { outline: 2px solid var(--accent); }
+  .set.plus { min-width: 48px; border-style: solid; border-color: var(--line); color: var(--accent); font-size: 22px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .total { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rest { width: 120px; }
+  .rating { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .rating button { padding: 0; background: var(--bg); }
+  .rating button.on { background: var(--accent-strong); color: #fff; }
+  .warn { color: var(--warn); }
+</style>

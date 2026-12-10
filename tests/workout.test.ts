@@ -1,0 +1,137 @@
+import { readFileSync } from 'node:fs';
+import Ajv from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import { describe, expect, it } from 'vitest';
+import type { LogEntry } from '../src/core/db.ts';
+import { logPath, wanted } from '../src/core/sync.ts';
+import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
+import { builtIn, mergeLibrary, search } from '../src/modules/workout/library.ts';
+
+const ajv = new Ajv({ strict: false });
+addFormats(ajv);
+const schema = (n: string) => JSON.parse(readFileSync(`schemas/${n}.schema.json`, 'utf8'));
+ajv.addSchema(schema('common'));
+const checkWorkout = ajv.compile(schema('log-workout'));
+const valid = (data: unknown) => expect(checkWorkout(data), JSON.stringify(checkWorkout.errors)).toBe(true);
+/** Adds the fields app.log() adds. */
+const saved = (f: Record<string, unknown>) => ({ schemaVersion: 1, type: 'workout', loggedAt: '2030-01-15T19:00:00-05:00', ...f }) as unknown as Workout;
+
+function draft(): Draft {
+  return {
+    ...newDraft(), startedAt: '2030-01-15T17:00:00-05:00', strengthRating: 4,
+    exercises: [
+      { ...draftExercise({ name: 'Leg press', exerciseId: 'leg-press' }), rpe: 8.5, sets: [
+        { reps: 10, weightLb: 90, warmup: true, note: '', done: true },
+        { reps: 12, weightLb: 180, warmup: false, note: ' pinch ', done: true },
+        { reps: 8, weightLb: 200, warmup: false, note: '', done: false },
+      ] },
+      { ...draftExercise({ name: 'Hip machine' }), sets: [{ reps: 5, weightLb: 50, warmup: false, note: '', done: false }] },
+    ],
+  };
+}
+
+describe('finishing a workout', () => {
+  it('saves only confirmed sets, in a valid log', () => {
+    const w = saved(finish(draft()));
+    valid(w);
+    expect(w.exercises).toEqual([{ name: 'Leg press', exerciseId: 'leg-press', rpe: 8.5, sets: [{ reps: 10, weightLb: 90, warmup: true }, { reps: 12, weightLb: 180, note: 'pinch' }] }]);
+    expect(w.date).toBe('2030-01-15');
+    expect(logPath('workout', w)).toBe(`logs/workouts/2030-01/${w.id}.json`);
+  });
+  it('ends at the last set if Finish was tapped much later', () => {
+    const d = { ...draft(), lastSetAt: '2030-01-15T18:00:00-05:00' };
+    expect(finish(d, new Date('2030-01-16T12:00:00Z')).endedAt).toBe(d.lastSetAt);
+    const soon = finish(d, new Date('2030-01-15T23:10:00Z')).endedAt as string;
+    expect(Date.parse(soon)).toBe(Date.parse('2030-01-15T23:10:00Z'));
+  });
+  it('corrects a saved workout without changing its times', () => {
+    const w = saved(finish({ ...draft(), endedAt: '2030-01-15T18:00:00-05:00' }));
+    const again = saved(finish(draftToEdit(w)));
+    valid(again);
+    expect(again).toEqual({ ...w, id: again.id, replaces: w.id });
+    expect(again.id).not.toBe(w.id);
+  });
+  it('makes a valid deletion', () => valid(saved({ id: newDraft().id, date: '2030-01-15', replaces: newDraft().id, deleted: true })));
+});
+
+describe('workout history', () => {
+  const e = (id: string, more = {}) => ({ schemaVersion: 1, id, type: 'workout', loggedAt: '', date: '2030-01-15', startedAt: '2030-01-15T17:00:00Z', exercises: [], ...more }) as LogEntry;
+  it('follows corrections and deletions', () => {
+    expect(current([e('a'), e('b', { replaces: 'a' }), e('c', { replaces: 'b' })]).map((x) => x.id)).toEqual(['c']);
+    expect(current([e('a'), e('b', { replaces: 'a', deleted: true })])).toEqual([]);
+  });
+  it('sorts by when it happened, and skips broken logs', () => {
+    const list = [e('new', { startedAt: '2030-01-10T17:00:00Z' }), e('old', { startedAt: '2030-01-12T17:00:00Z' }), e('bad', { exercises: 'x' }), e('bad2', { exercises: [null] })];
+    expect(workouts(list).map((x) => x.id)).toEqual(['old', 'new']);
+  });
+  it('counts different names for the same exercise together', () => {
+    const lib = [{ id: 'hip-abduction', name: 'Hip abduction', aliases: ['Hip machine'] }];
+    const w = (id: string, x: object) => e(id, { exercises: [{ sets: [], ...x }] }) as Workout;
+    const all = [w('1', { name: ' hip  MACHINE' }), w('2', { name: 'Hip abduction', exerciseId: 'hip-abduction' }), w('3', { name: 'Other' })];
+    expect(history(all, lib, 'hip-abduction').map((p) => p.workout.id)).toEqual(['1', '2']);
+    expect(exerciseKey(lib, { name: 'Other ' })).toBe('other');
+  });
+  it('downloads workouts to the phone', () => {
+    expect(wanted('logs/workouts/2030-01/X.json')).toBe(true);
+    expect(wanted('logs/weighins/2030-01/X.json')).toBe(false);
+  });
+});
+
+describe('numbers', () => {
+  it('adds up volume without warm-ups or unfinished sets', () => {
+    expect(volume(draft().exercises[0].sets)).toBe(12 * 180);
+    expect(totalVolume(draft().exercises)).toBe(12 * 180);
+    expect(volume([{ reps: 10, weightLb: 0 }])).toBe(0);
+  });
+  it('estimates 1RM', () => {
+    expect(est1rm([{ reps: 10, weightLb: 50 }])).toBeCloseTo(66.7, 1);
+    expect(est1rm([{ reps: 1, weightLb: 100 }])).toBe(100);
+    expect(est1rm([{ reps: 20, weightLb: 50 }, { reps: 5, weightLb: 90, warmup: true }, { reps: 5, weightLb: 0 }])).toBeNull();
+  });
+  it('reads typed numbers', () => {
+    expect([num('12'), num(' 52,5 '), num('0')]).toEqual([12, 52.5, 0]);
+    expect([num(''), num('abc'), num('-5'), num('1e999')]).toEqual([null, null, null, null]);
+  });
+  it('shows sets', () => {
+    expect(setText({ reps: 10, weightLb: 52.5 })).toBe('10×52.5');
+    expect(setText({ reps: 10, weightLb: 0 })).toBe('10×BW');
+    expect(setText({ reps: 10, weightLb: null })).toBe('10×?');
+  });
+});
+
+describe('starting a workout', () => {
+  const session: PlanSession = { id: 'push-a', date: '2030-01-16', kind: 'lift', title: 'Push', exercises: [{ exerciseId: 'dip', name: 'Dip', sets: [{ reps: 5, weightLb: null, warmup: true }, { reps: 8, weightLb: null }, { reps: 8, weightLb: 40 }] }] };
+  it("fills in the plan, with last time's weight where the plan has none", () => {
+    const d = draftFromPlan(session, 'long', () => ({ name: 'Dip', sets: [{ reps: 8, weightLb: 25 }] }));
+    expect(d.exercises[0].sets.map((s) => s.weightLb)).toEqual([null, 25, 40]);
+    expect(d.exercises[0].sets.some((s) => s.done)).toBe(false);
+    expect([d.plannedSessionId, d.rest]).toEqual(['push-a', 'long']);
+  });
+  it('repeats a workout without copying its notes or confirming its sets', () => {
+    const d = draftFromLog(saved(finish(draft())), 'medium');
+    expect(d.exercises[0].sets[1]).toEqual({ reps: 12, weightLb: 180, warmup: false, note: '', done: false });
+    expect(d.replaces).toBeUndefined();
+  });
+  it('knows which planned sessions are done', () => {
+    const log = (date: string) => [{ plannedSessionId: 'push-a', date } as Workout];
+    expect(isDone(session, log('2030-01-17'))).toBe(true);
+    expect(isDone(session, log('2030-01-09'))).toBe(false);
+    expect(upcoming([session], [], '2030-01-18')).toHaveLength(1);
+    expect(upcoming([session], log('2030-01-17'), '2030-01-18')).toHaveLength(0);
+    expect(upcoming([session], [], '2030-01-30')).toHaveLength(0);
+  });
+});
+
+describe('exercise library', () => {
+  it('has unique, valid IDs', () => {
+    expect(new Set(builtIn.map((x) => x.id)).size).toBe(builtIn.length);
+    for (const x of builtIn) expect(x.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+  it("prefers the user's version, and puts recent exercises first", () => {
+    const lib = mergeLibrary([{ id: 'leg-press', name: 'Leg press', aliases: ['Machine 4'] }]);
+    expect(lib.filter((x) => x.id === 'leg-press')).toHaveLength(1);
+    expect(findExercise(lib, 'machine 4')?.id).toBe('leg-press');
+    expect(search(lib, 'press', ['overhead-press'])[0].id).toBe('overhead-press');
+    expect(search(lib, 'press dumb', []).map((x) => x.id)).toContain('incline-dumbbell-press');
+  });
+});

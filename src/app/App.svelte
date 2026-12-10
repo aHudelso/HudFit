@@ -8,6 +8,10 @@
   import AboutMe from '../modules/goals/AboutMe.svelte';
   import Goals from '../modules/goals/Goals.svelte';
   import Questionnaire from '../modules/goals/Questionnaire.svelte';
+  import ExerciseHistory from '../modules/workout/ExerciseHistory.svelte';
+  import Notebook from '../modules/workout/Notebook.svelte';
+  import PastWorkout from '../modules/workout/PastWorkout.svelte';
+  import Workout from '../modules/workout/Workout.svelte';
   import ComingSoon from './ComingSoon.svelte';
   import Setup from './Setup.svelte';
   import { app } from './state.svelte.ts';
@@ -16,7 +20,10 @@
   interface Page { title: string; view: Component<any>; props?: Record<string, unknown>; tab: string; parent?: string }
   const pages: Record<string, Page> = {
     today: { title: 'Today', view: Today, tab: 'today' },
-    workout: { title: 'Workout', view: ComingSoon, props: { phase: 3, text: 'Your lifting notebook: sets, reps, weights and effort, even with no signal.' }, tab: 'workout' },
+    workout: { title: 'Workout', view: Workout, tab: 'workout' },
+    log: { title: 'Log workout', view: Notebook, tab: 'workout', parent: 'workout' },
+    past: { title: 'Past workout', view: PastWorkout, tab: 'workout', parent: 'workout' },
+    exercise: { title: 'Exercise history', view: ExerciseHistory, tab: 'workout', parent: 'workout' },
     nutrition: { title: 'Nutrition', view: ComingSoon, props: { phase: 5, text: 'Describe what you ate, and see your calories, protein, carbs and fat.' }, tab: 'nutrition' },
     goals: { title: 'Goals', view: Goals, tab: 'goals' },
     about: { title: 'About me', view: AboutMe, tab: 'goals' },
@@ -36,8 +43,16 @@
     { id: 'more', label: 'More', icon: 'M5 12h.01M12 12h.01M19 12h.01' },
   ];
 
-  const read = () => location.hash.replace(/^#\/?/, '').split('/')[0];
-  let route = $state(read());
+  function decode(s: string): string {
+    try {
+      return decodeURIComponent(s);
+    } catch {
+      return s;
+    }
+  }
+  const parts = () => location.hash.replace(/^#\/?/, '').split('/');
+  let route = $state(parts()[0]);
+  let param = $state(decode(parts()[1] ?? ''));
   const helping = $derived(!app.connected && route === 'help');
   const id = $derived(app.connected || helping ? (route in pages ? route : 'today') : 'setup');
   const page = $derived(pages[id]);
@@ -45,7 +60,8 @@
   const back = $derived(helping ? 'setup' : !app.connected ? '' : (page.parent ?? (page.tab === 'more' && id !== 'more' ? 'more' : '')));
 
   function onHash() {
-    route = read();
+    route = parts()[0];
+    param = decode(parts()[1] ?? '');
     scrollTo(0, 0);
   }
 </script>
@@ -64,7 +80,7 @@
     {#if app.storageError}
       <p class="card warn">HudFit can't save on this device. Turn off Private Browsing, then reopen the app.</p>
     {:else}
-      {#key id}<View {...page.props} />{/key}
+      {#key `${id}/${param}`}<View {...page.props} {param} />{/key}
     {/if}
   </main>
   {#if app.connected}
