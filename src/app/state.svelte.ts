@@ -10,12 +10,13 @@ import { activeTargets, favoriteFoods, careReason, habits, isLocked, suggestTarg
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
+import { inboxThreads, type InboxStatus } from '../core/inbox.ts';
 import { streaks } from '../core/streaks.ts';
 import { zip } from '../core/zip.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
-import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
+import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
 
@@ -62,6 +63,8 @@ class AppState {
     const all = this.json<{ questions?: Question[] }>('profile/questions.json')?.questions ?? [];
     return all.filter((q) => q.status === 'open' && !answered.has(q.id));
   });
+  /** Conversations with Claude, newest first. */
+  inbox = $derived(inboxThreads(this.everyEntry('inbox'), this.json<{ items?: InboxStatus[] }>('coach/inbox-status.json')?.items ?? []));
   private allMeals = $derived(this.everyEntry('meal') as Meal[]);
   private processedMeals = $derived.by(() => {
     const found = Object.keys(this.files).filter((p) => p.startsWith('processed/meals/')).map((p) => this.json<Processed>(p));
@@ -177,7 +180,8 @@ class AppState {
   private async reload(): Promise<void> {
     this.files = Object.fromEntries((await this.db.getAll('files')).map((f) => [f.path, f.text]));
     this.logs = await this.db.getAll('logs');
-    this.pending = await this.db.count('outbox');
+    // Photos upload with the entry they belong to, so they aren't counted.
+    this.pending = (await this.db.getAllKeys('outbox')).filter((path) => !path.startsWith('logs/media/')).length;
   }
 
   /** Reads a JSON file from the data repo. Null if it's missing or broken. */
@@ -212,9 +216,9 @@ class AppState {
   }
 
   /** Saves an entry on the phone. It uploads by itself when there's a connection. */
-  async log(type: LogType, fields: Record<string, unknown>): Promise<void> {
+  async log(type: LogType, fields: Record<string, unknown>, photos: Photo[] = []): Promise<void> {
     const now = new Date();
-    await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields });
+    await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields }, photos);
     await this.reload();
     void this.sync();
   }

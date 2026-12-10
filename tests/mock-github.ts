@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 
 type Tree = Map<string, string>; // path -> blob sha
-const sha = (s: string) => createHash('sha1').update(s).digest('hex');
+const sha = (s: string | Buffer) => createHash('sha1').update(s).digest('hex');
 
 export class MockGitHub {
   isPrivate = true;
@@ -10,7 +10,7 @@ export class MockGitHub {
   offline = false;
   calls: string[] = [];
   beforeRefUpdate: (() => void) | null = null;
-  blobs = new Map<string, string>();
+  blobs = new Map<string, Buffer>();
   trees = new Map<string, Tree>();
   commits = new Map<string, { tree: string; message: string }>();
   head: string | null = null;
@@ -25,16 +25,16 @@ export class MockGitHub {
     this.commits.set(id, { tree, message });
     return id;
   }
-  private blob(text: string): string {
-    const id = sha(text);
-    this.blobs.set(id, text);
+  private blob(content: string | Buffer): string {
+    const id = sha(content);
+    this.blobs.set(id, Buffer.from(content));
     return id;
   }
   private headTree(): Tree {
     return this.head ? this.trees.get(this.commits.get(this.head)!.tree)! : new Map();
   }
   files(): Record<string, string> {
-    return Object.fromEntries([...this.headTree()].map(([p, b]) => [p, this.blobs.get(b)!]));
+    return Object.fromEntries([...this.headTree()].map(([p, b]) => [p, this.blobs.get(b)!.toString()]));
   }
   /** Simulates Claude pushing to the repo. Null deletes a file. */
   write(files: Record<string, string | null>, message = 'sync'): void {
@@ -68,10 +68,11 @@ export class MockGitHub {
       case 'GET ref': return reply(200, { object: { sha: this.head } });
       case 'GET commits': return reply(200, { tree: { sha: this.commits.get(id)!.tree } });
       case 'GET trees': return reply(200, { truncated: false, tree: [...this.trees.get(id)!].map(([p, b]) => ({ path: p, type: 'blob', sha: b })) });
-      case 'GET blobs': return reply(200, { content: Buffer.from(this.blobs.get(id)!).toString('base64').replace(/(.{60})/g, '$1\n') });
+      case 'GET blobs': return reply(200, { content: this.blobs.get(id)!.toString('base64').replace(/(.{60})/g, '$1\n') });
+      case 'POST blobs': return reply(201, { sha: this.blob(Buffer.from(body.content, body.encoding === 'base64' ? 'base64' : 'utf8')) });
       case 'POST trees': {
         const t: Tree = new Map(this.trees.get(body.base_tree)!);
-        for (const e of body.tree) t.set(e.path, this.blob(e.content));
+        for (const e of body.tree) t.set(e.path, e.sha ?? this.blob(e.content));
         return reply(201, { sha: this.addTree(t) });
       }
       case 'POST commits': return reply(201, { sha: this.addCommit(body.tree, body.message, body.parents[0]) });

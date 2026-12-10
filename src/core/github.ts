@@ -12,7 +12,8 @@ export class GitHubError extends Error {
 
 export interface RepoRef { owner: string; repo: string; token: string }
 export interface TreeEntry { path: string; type: string; sha: string }
-export interface NewFile { path: string; text: string }
+/** `text` is base64 for files that aren't text, such as photos. */
+export interface NewFile { path: string; text: string; base64?: boolean }
 
 // The pretend GitHub is only ever used by the dev server, never by a real build.
 const API: string = (import.meta.env?.DEV && import.meta.env.VITE_GITHUB_API) || 'https://api.github.com';
@@ -22,7 +23,7 @@ function toBase64(text: string): string {
   for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
   return btoa(bin);
 }
-const fromBase64 = (b64: string) => Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+export const fromBase64 = (b64: string) => Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0));
 
 /** Accepts "owner/repo" or a pasted github.com link. */
 export function parseRepo(input: string): { owner: string; repo: string } | null {
@@ -41,13 +42,13 @@ export class GitHub {
     this.fetch = fetchImpl;
   }
 
-  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private async call<T>(method: string, path: string, body?: unknown, timeout = 30_000): Promise<T> {
     let res: Response;
     try {
       res = await this.fetch(`${API}/repos/${this.ref.owner}/${this.ref.repo}${path}`, {
         method,
         cache: 'no-store',
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(timeout),
         headers: {
           Accept: 'application/vnd.github+json',
           Authorization: `Bearer ${this.ref.token}`,
@@ -115,12 +116,17 @@ export class GitHub {
    * changes: if Claude pushed at the same moment, it tries again on the new version.
    */
   async commit(files: NewFile[], message: string): Promise<string> {
+    // Photos upload on their own first, because a tree can only hold text.
+    const photos = new Map<string, string>();
+    for (const f of files) {
+      if (f.base64) photos.set(f.path, (await this.call<{ sha: string }>('POST', '/git/blobs', { content: f.text, encoding: 'base64' }, 120_000)).sha);
+    }
     for (let attempt = 1; ; attempt++) {
       const head = await this.headCommit();
       const base = await this.treeOf(head);
       const tree = await this.call<{ sha: string }>('POST', '/git/trees', {
         base_tree: base,
-        tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.text })),
+        tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', ...(f.base64 ? { sha: photos.get(f.path) } : { content: f.text }) })),
       });
       if (tree.sha === base) return head; // already uploaded by an earlier try
       const commit = await this.call<{ sha: string }>('POST', '/git/commits', { message, tree: tree.sha, parents: [head] });

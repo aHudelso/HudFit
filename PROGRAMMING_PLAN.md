@@ -350,7 +350,8 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
   | Your own rough estimate ("~600 kcal, 40 g protein"), optional | Instantly | Striped until Claude confirms |
   | Unrecognized free text | After `/sync-food` | Shown as "1 meal pending" |
 
-- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). To show Claude a photo, add it to your `/sync-food` message. Attaching photos in the app may come later. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
+- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). To show Claude a photo of a meal, add it to your `/sync-food` message. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
+- **Scan a nutrition label:** take a photo and enter the servings eaten. The phone reads the label itself (Tesseract, downloaded on first use, then works offline) and the user checks the numbers before saving. If it can't, Claude reads the photo at the next sync. Either way, the photo is saved in the private repo at `logs/media/`.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
 - **"Close the gap" suggestions** (offline): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
@@ -362,6 +363,8 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
 ### 5.5 Claude inbox (the Feedback module)
 - One text box and a **Submit** button that puts the message in the outbox for Claude. Optional tag: *Idea · Question · Bug · Lifestyle.*
 - At sync, Claude **acknowledges each item** with a short summary of possible answers, solutions or features. Questions get answered directly. Replies appear under each item in the app.
+- **Edit or delete** a message until Claude has replied. An edit is a new entry that replaces the old one.
+- **Reply** to Claude's answer to make it a thread. Each reply is a new entry that names the thread's first message. The sync reads the whole thread and answers the latest message, so small decisions don't have to wait for a planning session.
 - Each item goes into `coach/backlog.md` with a status (*new → summarized → discussed → planned → done / declined*).
 - `/plan-session` goes through open items **one at a time**, so nothing is forgotten.
 

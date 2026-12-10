@@ -59,6 +59,7 @@
       <button class="primary" onclick={() => save('eaten')} disabled={saving}>I ate this</button>
     </div>
   {:else}
+    <a class="button quiet" href="#/label/{date}">Scan a nutrition label</a>
     <div class="row">
       <a class="button quiet" href="#/add/{date}">Quick add</a>
       <a class="button quiet" href="#/portions">Portions</a>

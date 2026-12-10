@@ -38,8 +38,8 @@
   }
   const planIdea = (i: Idea) => save({ date, status: 'planned', description: i.title, ...(i.macros ? { estimate: i.macros } : {}), ...(i.eatingOut ? { eatingOut: true } : {}) });
   function ate({ meal, items }: MealView) {
-    const { description, estimate, eatingOut, tags, photos } = meal;
-    void save({ date: meal.date, status: 'eaten', replaces: meal.id, description, ...(items.length ? { items } : { estimate }), eatingOut, tags, photos });
+    const { description, estimate, eatingOut, tags, photos, label } = meal;
+    void save({ date: meal.date, status: 'eaten', replaces: meal.id, description, ...(items.length ? { items } : { estimate }), eatingOut, tags, photos, label });
   }
 </script>
 

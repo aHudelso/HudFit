@@ -43,13 +43,15 @@ For each meal in `mealsToCount`, write `processed/meals/YYYY-MM/<logId>.json`, u
 4. **`total`** is the sum of the items. Calories should roughly equal 4 × protein + 4 × carbs + 9 × fat.
 5. **`note`** (optional): what you assumed, in one short sentence, such as "Assumed 6 oz of chicken". The user sees it.
 
+**A scanned label:** if a meal has `label`, the user photographed the food's nutrition label. Open each path in `photos` and read the amounts for one serving, then multiply by `label.servings`, which is how many servings they ate. Use one item, with an amount of that many `portion`s named `serving`, and `high` confidence if you could read it clearly. If you can't read it, use `description` and your best guess, mark it `low`, and say so in `note`.
+
 If the user gave an estimate (`userEstimate`), use it as a hint, but itemize the meal yourself. If a photo comes with the message, use that too. If you can't tell what something was, make your best guess and mark it `low`. The user can correct it in the app.
 
 ## 3. Update the library
 
 The library is `libraries/foods.json`. The app uses it to count meals instantly, so it should hold what this user eats often.
 
-- **Favorites:** add each of `newFavorites`, with the given `id`, the alias as its `name`, and its total macros `per` 1 `portion` named `serving`. List the foods in `ingredients`. If its macros are null, count the meal first.
+- **Favorites:** add each of `newFavorites`, with the given `id`, the alias as its `name`, and the given `macros` `per` 1 `portion` named `serving`. List the foods in `ingredients`. If its macros are null, count the meal first.
 - **Repeats:** if the user logs something by the same name again ("my usual oatmeal"), add it, with their wording as an alias.
 - **Corrections:** if the user keeps fixing the same thing, update the library to match. Their amounts are right.
 

@@ -46,6 +46,10 @@
         "lifestyle"
       ]
     },
+    "replyTo": {
+      "$ref": "common.schema.json#/$defs/ulid",
+      "description": "ID of the first message in the conversation, when this is the user's reply to Claude's answer"
+    },
     "photos": {
       "type": "array",
       "items": {
@@ -93,6 +97,15 @@
       "date": "2030-01-15",
       "text": "Can I do abs every day?",
       "tag": "question"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000002",
+      "type": "inbox",
+      "loggedAt": "2030-01-16T08:00:00-05:00",
+      "date": "2030-01-16",
+      "text": "Great, add them to Tuesdays.",
+      "replyTo": "01J00000000000000000000001"
     }
   ]
 }

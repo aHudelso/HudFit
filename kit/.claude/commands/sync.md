@@ -192,15 +192,22 @@ If the report's `deload.suggested` is true, make the new plan a lighter week, un
 
 ## 8. Reply to the inbox
 
-For each new message:
+A message with a **`replyTo`** continues a conversation, and `replyTo` is the ID of its first message. Read the whole thread before answering: the first message, everything else with the same `replyTo` (search `logs/inbox/` for the ID), and your replies to them in `coach/inbox-status.json`.
+
+For each new message, or the newest one in each thread:
 
 - **Question:** answer it directly in a few sentences.
-- **Idea, bug or lifestyle change:** acknowledge it and briefly suggest solutions. Don't promise that anything will be built.
+- **Idea, bug or lifestyle change:** acknowledge it and briefly suggest solutions. Don't promise that anything will be built. If you need a decision, ask one clear question, because they can reply in the app.
+- **A reply:** answer it, and cover any earlier ones in the thread you haven't answered. If it settles something you suggested, such as a change to the plan, make the change in this sync and say so. If it's about the app itself, set the status to `planned`, and tell them to bring it to the Claude session where HudFit is built. Calendar changes still need an OK in chat.
+
+Write replies as plain text, because the app doesn't show formatting in them.
 
 Then:
 
-1. **`coach/inbox-status.json`:** add an item with the `inboxId`, `status`, `reply` and `updatedAt`. Use `done` if a question is fully answered, otherwise `summarized`. Keep all existing items.
-2. **`coach/backlog.md`:** for anything not `done`, add a line with the date, ID, summary and status. Keep it readable.
+1. **`coach/inbox-status.json`:** add an item with the `inboxId` of the message you answered, plus `status`, `reply` and `updatedAt`. Use `done` if it's fully settled, `planned` if you agreed on what to do, `declined` if they said no, and otherwise `summarized`. In a thread, give the first message's item the same `status` and `updatedAt`, but leave its `reply` as it was. Keep all existing items.
+2. **`coach/backlog.md`:** for anything not `done` or `declined`, add a line with the date, ID, summary and status. Keep one line per thread, with the first message's ID, and remove it once it's settled. Keep it readable.
+
+If a message replaces or deletes one you'd already answered, remove the old one's item and backlog line.
 
 If a message is really about the user's life ("I hurt my shoulder"), treat it as a personal update in step 3 too.
 

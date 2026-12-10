@@ -74,6 +74,26 @@
         "pattern": "^logs/media/.+\\.jpe?g$"
       },
       "description": "Paths of attached photos"
+    },
+    "label": {
+      "type": "object",
+      "description": "The meal is a packaged food whose nutrition label is in `photos`",
+      "properties": {
+        "servings": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How many of the label's servings the user ate. Ignored when `items` is present."
+        },
+        "servingSize": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One serving, as the label says it"
+        }
+      },
+      "required": [
+        "servings"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -155,6 +175,20 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000002",
+      "type": "meal",
+      "loggedAt": "2030-01-15T15:00:00-05:00",
+      "date": "2030-01-15",
+      "status": "eaten",
+      "photos": [
+        "logs/media/2030-01/01J00000000000000000000003.jpg"
+      ],
+      "label": {
+        "servings": 1.5
+      }
     }
   ]
 }

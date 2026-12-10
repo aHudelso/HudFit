@@ -4,7 +4,11 @@ import { add, scale, sumItems, ZERO, type Food, type Macros, type MealItem } fro
 import { slug } from './ids.ts';
 import { current, type PlanSession, type Workout } from './workout.ts';
 
-export interface Meal extends LogEntry { status: 'eaten' | 'planned'; description?: string; items?: MealItem[]; estimate?: Macros; eatingOut?: boolean; replaces?: string }
+export interface Meal extends LogEntry { status: 'eaten' | 'planned'; description?: string; items?: MealItem[]; estimate?: Macros; eatingOut?: boolean; replaces?: string;
+  photos?: string[];
+  /** Set when `photos` has the food's nutrition label. */
+  label?: { servings: number; servingSize?: string };
+}
 export interface Processed { logId: string; date: string; items: MealItem[]; note?: string; confidence?: string }
 export interface Targets {
   trainingDay: Macros | null; restDay: Macros | null; whyThisFits?: string; updatedAt?: string;
@@ -51,12 +55,18 @@ export function dayTotals(meals: MealView[]): DayTotals {
   return { solid, estimated, total: add(solid, estimated), pending: eaten.filter((m) => !m.macros).length };
 }
 
-export const mealName = (m: MealView) => m.meal.description ?? (m.items.map((i) => i.name).join(', ') || 'Meal');
+export const mealName = (m: MealView) => m.meal.description ?? (m.items.map((i) => i.name).join(', ') || (m.meal.label ? 'Scanned label' : 'Meal'));
 
 /** A meal's latest version. If it was deleted, the last version before that. */
 function latest(id: string, all: Meal[]): Meal | undefined {
   const next = all.find((m) => m.replaces === id && !m.deleted);
   return next ? latest(next.id, all) : all.find((m) => m.id === id);
+}
+
+/** What one of a favorite is worth: the whole meal, or one serving of a scanned label. */
+function favoriteMacros({ meal, items, macros }: MealView): Macros | null {
+  const servings = meal.label && items.length === 1 && items[0].amount?.unit === 'portion' ? items[0].amount.quantity : 1;
+  return macros && scale(macros, 1 / servings);
 }
 
 /** Meals the user saved as favorites, usable right away until Claude adds them to the library. `meals` includes replaced ones. */
@@ -66,9 +76,10 @@ export function favoriteFoods(favorites: Favorite[], meals: Meal[], processed: M
     const last = latest(f.mealId, meals);
     const meal = last && viewMeal(last, processed.get(last.id));
     const id = slug(f.alias);
-    if (!meal?.macros || !id || taken.has(id)) return [];
+    const macros = meal && favoriteMacros(meal);
+    if (!meal || !macros || !id || taken.has(id)) return [];
     taken.add(id);
-    return [{ source: 'library', id, name: f.alias, macros: meal.macros, per: { quantity: 1, unit: 'portion', portionName: 'serving' }, ingredients: meal.items.map((i) => i.name) }];
+    return [{ source: 'library', id, name: f.alias, macros, per: { quantity: 1, unit: 'portion', portionName: 'serving' }, ingredients: meal.items.map((i) => i.name) }];
   });
 }
 
@@ -267,6 +278,7 @@ export function nutritionReport(d: NutritionData, today: string, full = false) {
     mealsToCount: views.filter((v) => v.from === 'pending' || v.from === 'estimate').map(({ meal: m }) => ({
       logId: m.id, date: m.date, time: m.loggedAt.slice(11, 16), status: m.status, description: m.description,
       ...(m.eatingOut ? { eatingOut: true } : {}), ...(m.estimate ? { userEstimate: m.estimate } : {}),
+      ...(m.label ? { label: m.label } : {}), ...(m.photos?.length ? { photos: m.photos } : {}),
     })),
     /** Where the user changed the amounts or foods. */
     corrections: views.flatMap(({ meal: m }) => {
@@ -278,7 +290,7 @@ export function nutritionReport(d: NutritionData, today: string, full = false) {
     newFavorites: current(d.favorites).filter((f) => !d.handled.favorites?.includes(f.id)).map((f) => {
       const last = latest(f.mealId, d.meals);
       const v = last && viewMeal(last, byId.get(last.id));
-      return { id: slug(f.alias), alias: f.alias, items: v?.items ?? [], macros: v?.macros ?? null };
+      return { id: slug(f.alias), alias: f.alias, items: v?.items ?? [], macros: v ? favoriteMacros(v) : null };
     }),
     libraryIds: d.library.map((f) => f.id),
   };

@@ -1,5 +1,5 @@
 import type { Db } from './db.ts';
-import { GitHubError, type GitHub, type TreeEntry } from './github.ts';
+import { fromBase64, GitHubError, type GitHub, type TreeEntry } from './github.ts';
 import { logPath, type LogType } from './sync.ts';
 
 /** Files that are the user's own data, not instructions for Claude. */
@@ -31,6 +31,6 @@ export async function collectData(db: Db, gh: GitHub): Promise<{ files: Map<stri
     for (const f of local) if (isData(f.path)) found.set(f.path, encode(f.text));
     for (const log of await db.getAll('logs')) found.set(logPath(log.type as LogType, log), encode(JSON.stringify(log, null, 2) + '\n'));
   }
-  for (const item of await db.getAll('outbox')) found.set(item.path, encode(item.text));
+  for (const item of await db.getAll('outbox')) found.set(item.path, item.base64 ? fromBase64(item.text) : encode(item.text));
   return { files: new Map([...found].sort(([a], [b]) => (a < b ? -1 : 1))), complete };
 }

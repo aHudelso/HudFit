@@ -18,7 +18,7 @@ If nothing is open, offer to review their goals or their week.
 
 For each item:
 
-1. Summarize it in a sentence.
+1. Summarize it in a sentence. If the user has replied to you about it, read the whole thread (messages whose `replyTo` is its ID).
 2. Offer 2 or 3 options, and say which you recommend and why, using their goals and bio.
 3. **Wait for their answer.** Discuss as long as they like.
 4. Agree on an outcome, then move to the next.
@@ -35,7 +35,7 @@ Keep messages short, because they may be on a phone. They can stop at any time.
 
 ## 4. Save as you go
 
-After each item, update its `status` and `reply` in `coach/inbox-status.json`, and its line in `coach/backlog.md`. Remove finished items from the backlog. Use `discussed`, `planned`, `done` or `declined`.
+After each item, update its `status` and `reply` in `coach/inbox-status.json`, and its line in `coach/backlog.md`. Remove finished items from the backlog. Use `discussed`, `planned`, `done` or `declined`. If it's a thread, update the `status` on its first message and its newest one, and put the `reply` on the newest one only, so the conversation still reads in order.
 
 Commit and push to `main` every few items, in case the session ends suddenly.
 

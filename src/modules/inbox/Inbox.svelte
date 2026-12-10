@@ -1,10 +1,8 @@
 <script lang="ts">
-  import Jargon from '../../app/Jargon.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
-  import { ago } from '../../core/dates.ts';
+  import ThreadCard from './ThreadCard.svelte';
 
-  interface Reply { inboxId: string; status: string; reply?: string }
   const DRAFT = 'hudfit-inbox-draft';
   const tags = ['idea', 'question', 'bug', 'lifestyle'];
 
@@ -12,8 +10,6 @@
   let tag = $state('');
   let error = $state('');
   let saving = $state(false);
-  const items = $derived(app.entries('inbox'));
-  const replies = $derived(new Map((app.json<{ items: Reply[] }>('coach/inbox-status.json')?.items ?? []).map((r) => [r.inboxId, r])));
 
   // Keep half-written messages if the app closes.
   $effect(() => localStorage.setItem(DRAFT, text));
@@ -49,23 +45,10 @@
 </form>
 <StatusChip />
 
-{#each items as item (item.id)}
-  {@const reply = replies.get(item.id)}
-  <article class="card">
-    <p class="text">{item.text}</p>
-    <p class="muted small">{item.tag ? `${item.tag} · ` : ''}{ago(item.loggedAt, app.now)}{reply ? ` · ${reply.status}` : ''}</p>
-    {#if reply?.reply}
-      <p class="text reply"><b>Claude:</b> <Jargon text={reply.reply} /></p>
-    {:else if !reply}
-      <p class="muted small">Claude will reply at the next sync.</p>
-    {/if}
-  </article>
-{/each}
+{#each app.inbox as thread (thread.id)}<ThreadCard {thread} />{/each}
 
 <style>
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .tag { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 0 16px; font-weight: 500; }
   .tag.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
-  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .reply { background: var(--bg); border-radius: 10px; padding: 12px; }
 </style>

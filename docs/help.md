@@ -128,7 +128,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Nutrition:** log meals, and see your calories and macros against the day's target. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
-- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
+- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
 - **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
 - **Export my data** (under More): save a copy of everything.
@@ -189,9 +189,10 @@ It depends on your **RPE** ratings, so try to fill them in.
 Claude may plan a lighter week (a **deload**) when you show two or more signs of fatigue: effort creeping up, several low strength ratings, lifts getting weaker, or 8 weeks of steady training. If you don't want one, tell Claude.
 
 ### How to log food
-There are three ways, all on **Nutrition**:
+There are four ways, all on **Nutrition**:
 
 - **Describe it.** Type what you ate, such as "2 eggs and a banana", and tap **I ate this**. If the app knows every food *and* every amount, it counts right away. Otherwise the meal is **pending** until Claude counts it at the next `/sync-food`.
+- **Scan a nutrition label.** Take a photo of the label, and enter how many servings you ate, such as 1.5. See **Scanning a label** below.
 - **Quick add.** Search for foods and enter the amounts in grams, ounces or portions. It always counts right away.
 - **Portions.** Choose what you need, such as 50 g of protein, and a food. The app tells you how much to eat.
 
@@ -203,6 +204,19 @@ Good to know:
 - **Fix a mistake:** tap the meal, then **Change this meal**. Your version always wins over Claude's.
 - **Favorites:** tap a meal you eat often, and save it under a name like "usual shake". Next time, just type that name.
 - Weigh **meat after cooking** unless the food's name says raw.
+
+### Scanning a label
+1. On **Nutrition**, tap **Scan a nutrition label**, then **Take or choose a photo**. Hold the label flat, in good light, and fill the photo with it.
+2. Enter the **servings you ate**. Give it a name too, if you like.
+3. HudFit reads the calories, protein, carbs and fat **on your phone**. **Check them against the label,** because photos can be misread, and fix any that are wrong.
+4. Tap **I ate this**. It counts right away.
+
+Good to know:
+- **Can't read it?** Type the numbers yourself. Or leave any of them blank, and Claude will read your photo at the next sync.
+- **Save it as a favorite,** and next time you can just type its name. It's saved as one serving, so "2 granola bars" counts double.
+- **The first scan needs a connection,** to download the reader (about 7 MB). After that, it works with no signal.
+- **Labels that list amounts per 100 g** can't be read automatically. Type the numbers for what you ate instead.
+- **Your photo is saved only in your private repo.** HudFit removes hidden details, such as where you took it.
 
 ### Reading the rings
 Each ring fills as you get closer to the day's target. Training days have more carbs than rest days. Protein stays the same.
@@ -220,6 +234,12 @@ HudFit works out suggested targets by itself, even with no signal. They use your
 - **Training days get more carbs.** If you add a workout or skip one, the day's target changes to match.
 - **They're estimates, not medical advice.** With some conditions and medications, such as kidney disease or insulin, HudFit won't suggest any, and Claude or your doctor should help instead.
 - **GLP-1 medications,** such as tirzepatide or semaglutide, don't block suggestions. HudFit sets a more reachable protein target and keeps calories from going too low.
+
+### Talking to Claude in the inbox
+Claude answers your inbox messages at each full `/sync`. To keep a conversation going, tap **Reply** under the answer. Claude reads the whole conversation at the next sync.
+
+- **Reply to decide.** If Claude suggests a change to your plan and you say yes, it makes the change then. You don't have to wait for a planning session. Calendar changes still need your OK in the Claude app.
+- **Fix a typo** with **Edit**, or remove a message with **Delete**. Both go away once Claude has answered.
 
 ### Garmin: mornings and evenings
 To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).

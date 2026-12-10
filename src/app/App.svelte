@@ -13,6 +13,7 @@
   import Meal from '../modules/nutrition/Meal.svelte';
   import Nutrition from '../modules/nutrition/Nutrition.svelte';
   import Portions from '../modules/nutrition/Portions.svelte';
+  import ScanLabel from '../modules/nutrition/ScanLabel.svelte';
   import QuickAdd from '../modules/nutrition/QuickAdd.svelte';
   import ExerciseHistory from '../modules/workout/ExerciseHistory.svelte';
   import Notebook from '../modules/workout/Notebook.svelte';
@@ -35,6 +36,7 @@
     exercise: { title: 'Exercise history', view: ExerciseHistory, tab: 'workout', parent: 'workout' },
     nutrition: { title: 'Nutrition', view: Nutrition, tab: 'nutrition' },
     add: { title: 'Quick add', view: QuickAdd, tab: 'nutrition', parent: 'nutrition' },
+    label: { title: 'Scan a label', view: ScanLabel, tab: 'nutrition', parent: 'nutrition' },
     portions: { title: 'Portions', view: Portions, tab: 'nutrition', parent: 'nutrition' },
     meal: { title: 'Meal', view: Meal, tab: 'nutrition', parent: 'nutrition' },
     goals: { title: 'Goals', view: Goals, tab: 'goals' },

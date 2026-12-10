@@ -5,6 +5,7 @@
   import { amountText, macroText, normalize, recognize, type MealItem } from '../../core/food.ts';
   import { ulid } from '../../core/ids.ts';
   import { mealName } from '../../core/nutrition.ts';
+  import { num } from '../../core/workout.ts';
 
   let { param }: { param: string } = $props();
   const view = $derived(app.meals.find((m) => m.meal.id === param));
@@ -14,6 +15,7 @@
   let description = $state('');
   let date = $state('');
   let eatingOut = $state(false);
+  let servings = $state('');
   let alias = $state('');
   let saving = $state(false);
   let error = $state('');
@@ -27,17 +29,18 @@
     description = view.meal.description ?? '';
     date = view.meal.date;
     eatingOut = !!view.meal.eatingOut;
+    servings = String(view.meal.label?.servings ?? '');
     editing = true;
   }
 
   /** Saves a new version of this meal, which replaces the old one. */
   async function replace(fields: Record<string, unknown>) {
-    const { id: replaces, loggedAt, date, status, tags, photos, eatingOut, description, estimate } = view!.meal;
+    const { id: replaces, loggedAt, date, status, tags, photos, label, eatingOut, description, estimate } = view!.meal;
     const id = ulid();
     saving = true;
     error = '';
     try {
-      const all = { loggedAt, date, status, tags, photos, eatingOut, description, ...(view!.items.length ? { items: view!.items } : { estimate }), ...fields, id, replaces };
+      const all = { loggedAt, date, status, tags, photos, label, eatingOut, description, ...(view!.items.length ? { items: view!.items } : { estimate }), ...fields, id, replaces };
       await app.log('meal', JSON.parse(JSON.stringify(all)));
       location.replace(`#/meal/${id}`);
     } catch {
@@ -47,12 +50,15 @@
   }
   async function save() {
     const text = description.trim();
-    const foods = items.length ? items : recognize(text, app.foodIndex);
-    if (!text && !foods) return void (error = 'Add a description or a food.');
+    const { label, photos } = view!.meal;
+    const foods = items.length ? items : label ? null : recognize(text, app.foodIndex);
+    const eaten = num(servings);
+    if (label && !foods && !eaten) return void (error = 'Enter how many servings you ate.');
+    if (!text && !foods && !photos?.length) return void (error = 'Add a description or a food.');
     if (!date) return void (error = 'Choose a day.');
     // The old estimate only still fits if the description didn't change.
     const estimate = !foods && text === view!.meal.description ? view!.meal.estimate : undefined;
-    await replace({ description: text || undefined, items: foods ?? undefined, estimate, date, eatingOut: eatingOut || undefined });
+    await replace({ description: text || undefined, items: foods ?? undefined, estimate, date, eatingOut: eatingOut || undefined, label: label && { ...label, servings: eaten || label.servings } });
   }
   async function remove() {
     if (!confirm('Delete this meal?')) return;
@@ -81,12 +87,13 @@
 {:else if editing}
   <section class="card">
     <label>Description<textarea bind:value={description} rows="2"></textarea></label>
+    {#if view.meal.label && !items.length}<label>Servings you ate<input bind:value={servings} inputmode="decimal" autocomplete="off" /></label>{/if}
     <label>Day<input type="date" bind:value={date} /></label>
     <label class="check"><input type="checkbox" bind:checked={eatingOut} /> Eating out</label>
   </section>
   <section class="card">
     <h2>Foods</h2>
-    <p class="muted small">{items.length ? 'To have Claude count this meal again, remove every food.' : 'Optional. Without any, Claude counts the meal from its description.'}</p>
+    <p class="muted small">{items.length ? 'To have Claude count this meal again, remove every food.' : 'Optional. Without any, Claude counts the meal from its ' + (view.meal.label ? 'label.' : 'description.')}</p>
     <ItemsEditor bind:items />
   </section>
   <div class="row">
@@ -99,6 +106,7 @@
     <h2>{mealName(view)}</h2>
     {#if view.macros}<p>{macroText(view.macros)}</p>{/if}
     {#if SOURCES[view.from]}<p class="muted small">{SOURCES[view.from]}{view.from === 'claude' && view.confidence === 'low' ? ' (rough guess)' : ''}</p>{/if}
+    {#if view.meal.label && !view.items.length}<p class="muted">{view.meal.label.servings} {view.meal.label.servings === 1 ? 'serving' : 'servings'}, from the label you photographed.</p>{/if}
     {#if view.note}<p class="muted">{view.note}</p>{/if}
     {#if view.items.length}
       <ul>

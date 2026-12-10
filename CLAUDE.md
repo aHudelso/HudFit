@@ -33,6 +33,7 @@ This repo is for **building the app**. Coaching and syncs happen in each user's 
 | `src/data/` | Built-in foods, from USDA FoodData Central (public domain) |
 | `kit/` | Files the app installs in each user's data repo: Claude's coaching rules and sync commands |
 | `templates/hudfit-data/` | Starter data files for a new data repo |
+| `scripts/ocr-plugin.mjs` | Serves the files that read nutrition labels (Tesseract) from this site. They're downloaded only when first used. |
 | `scripts/kit-plugin.mjs` | Bundles the kit, schemas, science page, validator, and training, nutrition, Garmin and schedule scripts into the app |
 | `tests/mock-github.ts` | A pretend GitHub for tests |
 

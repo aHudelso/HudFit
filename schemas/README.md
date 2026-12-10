@@ -38,6 +38,8 @@ Each schema defines the format of one kind of file in a user's private `hudfit-d
 
 - **Logs are never edited.** Each entry is a new file at `logs/<kind>/YYYY-MM/<id>.json`, where the month comes from `date`.
 - **To correct a log**, add a new entry of the same kind whose `replaces` is the old entry's ID. Add `"deleted": true` to remove it.
+- **Photos** are JPEGs at `logs/media/YYYY-MM/<id>.jpg`. The log they belong to lists them in `photos`.
+- **Inbox conversations:** the user's reply to Claude is a new inbox entry whose `replyTo` is the first message's ID.
 - **IDs are ULIDs**, so the phone can create them offline. Library items use readable IDs like `incline-db-press`.
 - **`date` is the user's local date.** Day totals use it. Timestamps include a UTC offset.
 - **Weights are stored in lb** (`weightLb`), whatever the display setting.

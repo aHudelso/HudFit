@@ -9,12 +9,17 @@ export type LogType = keyof typeof FOLDERS;
 export const logFolder = (type: LogType) => `logs/${FOLDERS[type]}/`;
 export const logPath = (type: LogType, e: { id: string; date: string }) => `${logFolder(type)}${e.date.slice(0, 7)}/${e.id}.json`;
 
-/** Saves a log on the phone and queues it for upload, together, so neither can be lost. */
-export async function saveLog(db: Db, type: LogType, entry: LogEntry): Promise<void> {
+/** A photo to save with a log. */
+export interface Photo { path: string; base64: string }
+export const photoPath = (date: string, id = ulid()) => `logs/media/${date.slice(0, 7)}/${id}.jpg`;
+
+/** Saves a log on the phone and queues it for upload, along with its photos, so nothing can be lost. */
+export async function saveLog(db: Db, type: LogType, entry: LogEntry, photos: Photo[] = []): Promise<void> {
   const tx = db.transaction(['logs', 'outbox'], 'readwrite');
   await Promise.all([
     tx.objectStore('logs').put(entry),
     tx.objectStore('outbox').put({ path: logPath(type, entry), text: JSON.stringify(entry, null, 2) + '\n', rev: ulid() }),
+    ...photos.map((p) => tx.objectStore('outbox').put({ path: p.path, text: p.base64, base64: true, rev: ulid() })),
     tx.done,
   ]);
 }
@@ -30,7 +35,8 @@ export async function saveFile(db: Db, path: string, text: string): Promise<void
 export async function push(db: Db, gh: GitHub): Promise<string | null> {
   const items = await db.getAll('outbox');
   if (!items.length) return null;
-  const commit = await gh.commit(items, `phone: ${items.length} ${items.length === 1 ? 'entry' : 'entries'}`);
+  const count = items.filter((i) => !i.base64).length;
+  const commit = await gh.commit(items, `phone: ${count} ${count === 1 ? 'entry' : 'entries'}`);
   const tx = db.transaction('outbox', 'readwrite');
   for (const item of items) {
     // Keep anything that was saved again while this upload was running.

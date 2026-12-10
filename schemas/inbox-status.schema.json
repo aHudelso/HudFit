@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/inbox-status.schema.json",
   "title": "Inbox status",
-  "description": "Claude's reply to and status of every inbox item. `coach/backlog.md` is the readable version.",
+  "description": "Claude's reply to and status of every inbox message. In a conversation, each message Claude answers has its own item. `coach/backlog.md` is the readable version.",
   "type": "object",
   "properties": {
     "schemaVersion": {
