@@ -143,7 +143,9 @@ The evening run uses a Claude Code scheduled cloud task. The morning is manual s
 - **Read:** next 14 days of events at `/sync`: work, school, travel, days off.
 - **Write:** to a separate **"HudFit" calendar** you can hide or delete in one click. Calendar events are HudFit's **push notifications**.
 - **What gets added:** workouts and runs you've confirmed, and things you tell Claude you're committing to ("I'm meal-prepping Sunday"). **No** planning-session events.
-- **How:** first choice is the Google Calendar connector in Claude. If it isn't available in Claude Code cloud sessions, fall back to a small script using Google's Calendar API with your authorization stored in the HudFit cloud environment. This is checked at the start of Phase 7.
+- **How:** first choice is the Google Calendar connector in Claude. If it isn't available in Claude Code cloud sessions, fall back to a small script using Google's Calendar API with your authorization stored in the HudFit cloud environment. **Checked:** Claude's documentation says connectors work in cloud sessions, and Google's says events can be added to any calendar you own, with reminders. `/calendar-test` confirms it with your account.
+- **Your OK:** Claude asks at the end of `/sync`, or you tap **Update my calendar** in My week, which sends `/calendar`. Changes you make in Google Calendar win.
+- **Privacy:** only event titles and times are saved.
 
 ### 2.6 Tech stack
 
@@ -414,8 +416,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **3. Workout notebook** ✅ | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
 | **4. Training intelligence** ✅ | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
 | **5. Nutrition** ✅ | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
-| **6. Garmin + Today** (built, needs your test) | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
-| **7. Calendar + schedule** | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
+| **6. Garmin + Today** ✅ | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
+| **7. Calendar + schedule** (built, needs your test) | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
 | **Later** | Progress module → Recovery module → Live Ask Claude → friend onboarding → competitions | — |
 
@@ -449,5 +451,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 6**: follow Part 7 of `setup_instructions.md`, then run `/morning` and the evening update.
-2. Once that works, we start **Phase 7**: calendar and schedule.
+1. You test **Phase 7**: follow Part 8 of `setup_instructions.md`, then sync and add a workout to your calendar.
+2. Once that works, we start **Phase 8**: polish, which finishes version 1.

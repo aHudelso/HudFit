@@ -42,8 +42,10 @@
           "status": {
             "enum": [
               "proposed",
-              "confirmed"
-            ]
+              "confirmed",
+              "cancelled"
+            ],
+            "description": "proposed: waiting for the user's OK (with a calendarEventId, to a change). confirmed: on their calendar. cancelled: still has to come off their calendar."
           },
           "sessionId": {
             "$ref": "common.schema.json#/$defs/slug"
@@ -59,6 +61,31 @@
           "title",
           "kind",
           "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "trips": {
+      "type": "array",
+      "description": "When the user is away from home",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "to": {
+            "$ref": "common.schema.json#/$defs/date",
+            "description": "The last day away"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "from",
+          "to"
         ],
         "additionalProperties": false
       }

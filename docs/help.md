@@ -96,6 +96,7 @@ Recovery looks at your sleep, HRV, resting heart rate and Body Battery. It needs
 | **API** | Application Programming Interface: how two programs talk to each other. HudFit uses GitHub's to save your data, and Garmin's to read your health numbers. |
 | **Garmin key** | Also called a Personal API key. It lets Claude read your Garmin data. Keep it as private as a password. |
 | **Environment** | The settings for the computer Claude borrows in the cloud. Yours is called **HudFit**, and holds your Garmin key. |
+| **Connector** | A link between Claude and another service. HudFit uses the Google Calendar connector. |
 | **PWA** | Progressive Web App: a website that installs on your home screen and works offline. |
 
 ## How to use HudFit
@@ -112,20 +113,22 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 |---|---|
 | `/morning` | After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep, and lightens today's workout if your recovery is low. You can also tap **Morning sync** on Today. |
 | `/sync-food` | After logging meals the app didn't recognize. Claude counts them and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
-| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week around your calendar, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
+| `/calendar` | Puts your planned week on your calendar. You can also tap **Update my calendar** in My week. |
+| `/calendar-test` | If Claude can't see your calendar. It checks the connection without changing anything. |
 | `/garmin-test` | If Garmin data stops coming in. It checks the connection without changing anything. |
 
 The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
-- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
+- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
-- **Settings** (under More): test your connection, replace your token, or see when Garmin last updated.
+- **Settings** (under More): test your connection, replace your token, or see when Garmin and Google Calendar last updated.
 
 ### How to log a workout
 1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
@@ -152,6 +155,23 @@ Claude plans about a week of workouts when you sync, using your goals, schedule,
 - **To change it,** tell Claude in the **inbox** or **About me** ("no leg day this Friday"), then sync. Or talk it through in a planning session.
 - **Missed a workout?** It's marked **Missed**, and you can still start it. Claude rearranges the week at your next sync.
 - **Plan ended?** Sync to get a new one.
+
+### Your week and your calendar
+**My week** shows the next 7 days: your own calendar events, plus the times Claude suggests for workouts. Blue items are HudFit's. To open it, tap **Today's schedule** on Today.
+
+1. **Sync.** Claude reads your calendar and picks times that fit around it.
+2. **Say OK.** Claude asks at the end of the sync. Or tap **Update my calendar** in My week, and send it. Nothing is added until you do.
+3. Your workouts appear on your **HudFit** calendar, which reminds you 30 minutes before.
+
+Good to know:
+- **To connect Google Calendar,** follow **Part 8** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).
+- **Moved or deleted a workout in Google Calendar?** Your change wins. Claude updates the plan at the next sync.
+- **Making a commitment?** Tell Claude, such as "I'm meal-prepping Sunday at 2", and it can go on your calendar too.
+- **Want a different reminder time?** Tell Claude in **About me**.
+- **Privacy:** HudFit saves only the titles and times of your events, and never changes your other calendars.
+
+### Traveling
+If your calendar shows a trip, or you tell Claude about one, your plan switches to **light runs or rest** on those days. Your important workouts move to the days around it. If you'd like hotel-gym or bodyweight workouts instead, tell Claude.
 
 ### How HudFit picks your weights
 - **You go up** once every set reaches the top of its rep range without feeling harder than planned: usually 5 lb for upper body and 10 lb for lower body. Reps then start again at the bottom of the range.
@@ -236,6 +256,9 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | Claude can't get my Garmin data | Make sure the session is using the **HudFit** environment, then send `/garmin-test`. Your key may have expired. |
 | HRV is missing | Garmin needs about 3 weeks of wearing your watch to bed. Some watches don't have it. |
 | The evening update didn't appear | On a computer, open **claude.ai/code/routines** and check the last run of **HudFit evening**. |
+| Claude can't see my calendar | Send `/calendar-test` in a new session. If it doesn't work, reconnect Google Calendar at **claude.ai/customize/connectors**. |
+| I don't get workout reminders | Check that the event is on your **HudFit** calendar, that the calendar is checked in the Google Calendar app, and that the app can send notifications. |
+| My schedule is out of date | Claude reads your calendar only when you sync. |
 | `/morning` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again in a new session. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |
 

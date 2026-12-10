@@ -1,6 +1,6 @@
 # Setting up HudFit
 
-This takes about 30 minutes, plus 20 more if you have a Garmin watch (Part 7). Parts 1 and 7 need a computer, and the rest is easiest **on your iPhone**.
+This takes about 30 minutes, plus 20 more if you have a Garmin watch (Part 7), and 15 for Google Calendar (Part 8). Parts 1, 7 and 8 need a computer, and the rest is easiest **on your iPhone**.
 
 You'll end up with two GitHub repos (a repo is a project folder on GitHub):
 
@@ -227,6 +227,57 @@ It uses a little of your Claude plan each night. To pause it, use the switch on 
 
 ---
 
+## Part 8: Connect Google Calendar
+
+This lets Claude plan workouts around your life, and put them on your calendar so your phone reminds you. It takes about 15 minutes.
+
+**What Claude can do:** read your calendars, so it knows when you're busy. It adds events only to a separate calendar called **HudFit**, and only after you say OK. Your private repo keeps just the titles and times of your next 14 days.
+
+### 8a. Make a HudFit calendar (computer)
+1. Go to **calendar.google.com**.
+2. On the left, next to **Other calendars**, click **+**, then **Create new calendar**.
+3. Name it exactly `HudFit`, and click **Create calendar**.
+
+You can hide or delete this calendar any time without touching your others.
+
+### 8b. Connect it to Claude (computer)
+1. Go to **claude.ai/customize/connectors**.
+2. Find **Google Calendar** (click **+** if it isn't listed), and click **Connect** or **Add**.
+3. Sign in with the Google account that has your calendar, and approve. **Use your personal account, not a work one.**
+4. Click **Google Calendar** in your list of connectors and find its **permissions**. Set:
+   - **Reading** (list, get and search events): **Always allow**
+   - **Changing** (create, update and delete events): **Needs approval**. Claude will check with you before each change. Once you trust it, you can switch create and update to **Always allow**.
+   - **Responding to invitations** (`respond_to_event`): **Blocked**. HudFit never needs it.
+
+### 8c. Test it
+1. Make sure HudFit has Claude's latest instructions: open the app, and if **Today** shows **Update them**, tap it.
+2. Start a **new** session in Claude → **Code**, with your **private data repo** and the **HudFit** environment chosen.
+3. Send `/calendar-test`
+
+| Claude says | Do this |
+|---|---|
+| **It can read your calendar, and can add events** | Go to 8d. |
+| **There's no Google Calendar connector** | Check 8b, and that Google Calendar is turned on in that session's list of connectors. Then try a **new** session. |
+| **There's no HudFit calendar** | Check its name (8a). It has to be in the same Google account. |
+| **It can read, but can't add events** | Check that **create** isn't set to **Blocked** (8b). If it isn't, tell the Claude session where HudFit is built. |
+
+### 8d. Get reminders on your iPhone
+1. Install the **Google Calendar** app and sign in with the same account.
+2. Tap **☰** and make sure **HudFit** is checked.
+3. In the iPhone's **Settings → Notifications → Google Calendar**, turn on **Allow Notifications**.
+
+Prefer Apple's Calendar app? Add your Google account in the iPhone's Settings. If HudFit doesn't show up there, open **calendar.google.com/calendar/syncselect** and check it.
+
+### 8e. Try it out
+1. Tell HudFit your schedule, if you haven't: **Goals → About me**. Include your work or school hours, and the best days and times to work out. Claude can't see calendars in other accounts, such as Outlook at work.
+2. On **Today**, tap **Sync** and send it.
+3. At the end, Claude lists workout times and asks whether to update your calendar. Say **yes**, or ask for changes.
+4. Check your HudFit calendar. Workouts should be there, with a reminder 30 minutes before.
+
+Or say nothing, and decide later: in HudFit, go to **Today → My week** and tap **Update my calendar**.
+
+---
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -241,6 +292,5 @@ It uses a little of your Claude plan each night. To pause it, use the switch on 
 | Claude synced, but nothing shows in HudFit | Ask that Claude session: *Did you push to main?* |
 | Claude says it can't get Garmin data | Check that the session is using the **HudFit** environment, then send `/garmin-test` (Part 7). |
 | There's no evening update | Open **claude.ai/code/routines**, click **HudFit evening**, and look at its last run. |
+| Claude can't see your calendar | Reconnect it at **claude.ai/customize/connectors**, then send `/calendar-test` in a new session (Part 8). |
 | You lost your phone | GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → **HudFit phone** → Delete. |
-
-**Google Calendar** is set up later, in Phase 7.

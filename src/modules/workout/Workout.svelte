@@ -1,7 +1,7 @@
 <script lang="ts">
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
-  import { localDate } from '../../core/dates.ts';
+  import { localDate, timeText } from '../../core/dates.ts';
   import { nextSets } from '../../core/progression.ts';
   import { STATUS } from '../../core/training.ts';
   import { doneSets, draftFromLog, draftFromPlan, history, minutes, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
@@ -25,6 +25,7 @@
   }
   const next = (x: PlanExercise) => nextSets(x, history(all, app.library, x.exerciseId), plan);
   const startPlanned = (s: PlanSession) => start(draftFromPlan(s, app.defaultRest, next));
+  const time = (s: PlanSession) => app.schedule.blocks.find((b) => b.sessionId === s.id && b.date === s.date && b.status !== 'cancelled')?.start;
   const ended = $derived(!!plan.endDate && plan.endDate < today);
   const day = (d: string) => (d === today ? 'Today' : new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }));
 </script>
@@ -53,13 +54,14 @@
       <p class="muted">No plan yet. Claude writes one when you sync.</p>
     {/if}
     {#if plan.deload && !ended}<p class="warn">This is a lighter week, so your body can recover.</p>{/if}
+    {#if plan.travel && !ended}<p class="warn">This plan is built around your trip.</p>{/if}
     {#if plan.whyThisFits && sessions.length}<p class="muted">{plan.whyThisFits}</p>{/if}
     {#each sessions as s (s.id + s.date)}
       {@const done = app.done(s)}
       <div class="session">
         <div>
           <b>{s.title}</b>{#if done}<span class="done">{' '}✓ Done</span>{/if}
-          <p class="muted small">{s.date < today ? 'Missed · ' : ''}{day(s.date)}{s.run ? ` · ${s.run.minutes} min ${s.run.style}` : s.minutes ? ` · ${s.minutes} min` : ''}</p>
+          <p class="muted small">{s.date < today ? 'Missed · ' : ''}{day(s.date)}{time(s) && !done ? `, ${timeText(time(s)!)}` : ''}{s.run ? ` · ${s.run.minutes} min ${s.run.style}` : s.minutes ? ` · ${s.minutes} min` : ''}</p>
           {#if s.adjusted}<p class="small">{s.adjusted}</p>{/if}
           {#if s.note}<p class="small">{s.note}</p>{/if}
           {#if s.run?.instructions}<p class="small">{s.run.instructions}</p>{/if}
@@ -82,6 +84,7 @@
         {/if}
       </div>
     {/each}
+    {#if app.schedule.blocks.length}<a class="button quiet" href="#/week">See my week</a>{/if}
   </section>
 {/if}
 

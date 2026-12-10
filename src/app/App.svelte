@@ -4,6 +4,7 @@
   import Inbox from '../modules/inbox/Inbox.svelte';
   import More from '../modules/more/More.svelte';
   import Settings from '../modules/more/Settings.svelte';
+  import Week from '../modules/schedule/Week.svelte';
   import Today from '../modules/today/Today.svelte';
   import AboutMe from '../modules/goals/AboutMe.svelte';
   import Goals from '../modules/goals/Goals.svelte';
@@ -24,6 +25,7 @@
   interface Page { title: string; view: Component<any>; props?: Record<string, unknown>; tab: string; parent?: string }
   const pages: Record<string, Page> = {
     today: { title: 'Today', view: Today, tab: 'today' },
+    week: { title: 'My week', view: Week, tab: 'today', parent: 'today' },
     workout: { title: 'Workout', view: Workout, tab: 'workout' },
     log: { title: 'Log workout', view: Notebook, tab: 'workout', parent: 'workout' },
     past: { title: 'Past workout', view: PastWorkout, tab: 'workout', parent: 'workout' },

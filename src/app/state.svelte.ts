@@ -9,6 +9,7 @@ import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from
 import { favoriteFoods, viewMeal, type Facts, type Favorite, type Meal, type Processed, type Targets } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
+import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
 import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
@@ -86,6 +87,18 @@ class AppState {
   garminToday = $derived(withManual(this.garmin.find((d) => d.date === this.today), this.checkins.find((c) => c.date === this.today && c.when === 'morning')?.manual, this.today));
   recovery = $derived(recovery(this.garmin, this.garminToday));
   cardio = $derived(cardio(this.garmin, this.today));
+  schedule = $derived.by((): Schedule => {
+    const s = this.json<Schedule>('plans/schedule.json');
+    return { ...s, blocks: s?.blocks ?? [], trips: s?.trips ?? [] };
+  });
+  calendar = $derived.by((): Calendar => {
+    const c = this.json<Calendar>('external/calendar/next-14-days.json');
+    return { ...c, events: c?.events ?? [] };
+  });
+  calendarStatus = $derived(this.json<{ calendar?: { lastOkAt?: string; error?: string } }>('sync-state.json')?.calendar);
+  /** Changes to the HudFit calendar that are waiting for the user's OK. */
+  calendarChanges = $derived(calendarChanges(this.schedule, this.today, localIso(new Date(this.now)).slice(11, 16)));
+  calendarWaiting = $derived(this.calendarChanges.add.length + this.calendarChanges.move.length + this.calendarChanges.remove.length);
   kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
 
   private db!: Db;

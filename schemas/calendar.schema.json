@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/calendar.schema.json",
   "title": "Calendar",
-  "description": "The next 14 days of events.",
+  "description": "The next 14 days of events. Only titles and times are kept, with no guests, locations, links or notes.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -16,6 +16,11 @@
       "items": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Google's event ID, for hudfit events only"
+          },
           "title": {
             "type": "string",
             "minLength": 1
@@ -38,7 +43,8 @@
               {
                 "$ref": "common.schema.json#/$defs/date"
               }
-            ]
+            ],
+            "description": "For all-day events, the day after the last day, as in Google Calendar"
           },
           "allDay": {
             "type": "boolean"

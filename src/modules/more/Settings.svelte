@@ -2,6 +2,7 @@
   import kitVersion from 'virtual:kit-version';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app, explain, isInstalled } from '../../app/state.svelte.ts';
+  import { ago } from '../../core/dates.ts';
 
   let message = $state('');
   let working = $state(false);
@@ -47,6 +48,15 @@
   </dl>
   {#if app.garminStatus?.error}<p class="error">{app.garminStatus.error}</p>{/if}
   <p class="muted small">Your Garmin key is kept in Claude's cloud, not in this app. Help has the setup steps.</p>
+</section>
+
+<section class="card">
+  <h2>Google Calendar</h2>
+  <dl>
+    <dt>Last read</dt><dd>{app.calendarStatus?.lastOkAt ? ago(app.calendarStatus.lastOkAt, app.now) : 'Not set up yet'}</dd>
+  </dl>
+  {#if app.calendarStatus?.error}<p class="error">{app.calendarStatus.error}</p>{/if}
+  <p class="muted small">Claude reads your calendar when you sync. You connect it in Claude, not in this app. Help has the setup steps.</p>
 </section>
 
 <section class="card">

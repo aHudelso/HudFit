@@ -3,11 +3,13 @@
   import MorningCard from './MorningCard.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from '../nutrition/DaySummary.svelte';
+  import DayItems from '../schedule/DayItems.svelte';
   import GapCard from '../nutrition/GapCard.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
   import { CARDIO } from '../../core/garmin.ts';
   import { STATUS } from '../../core/training.ts';
+  import { itemsOn, tripOn } from '../../core/schedule.ts';
   import { ago, daysUntil, localDate } from '../../core/dates.ts';
 
   interface Note { id: string; createdAt: string; kind: string; text: string; showUntil?: string }
@@ -15,6 +17,9 @@
   const today = $derived(app.today);
   const heading = $derived(new Date(app.now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
   const session = $derived(app.workoutPlan.sessions.find((s) => s.date === today));
+  const items = $derived(itemsOn(today, app.schedule, app.calendar));
+  const trip = $derived(tripOn(today, app.schedule, app.calendar));
+  const hasWeek = $derived(app.schedule.blocks.length > 0 || app.calendar.events.length > 0);
   const notes = $derived(
     Object.keys(app.files)
       .filter((p) => p.startsWith('coach/notes/'))
@@ -77,6 +82,14 @@
   </a>
 {/if}
 
+{#if hasWeek}
+  <a class="card food" href="#/week">
+    <span class="week"><h2>Today's schedule</h2><span class="muted small">My week ›</span></span>
+    {#if trip}<p class="small">✈️ {trip.note ?? 'Traveling'}</p>{/if}
+    <DayItems {items} />
+    {#if app.calendarWaiting}<p class="small waiting">{app.calendarWaiting === 1 ? '1 calendar change is' : `${app.calendarWaiting} calendar changes are`} waiting for your OK.</p>{/if}
+  </a>
+{/if}
 <a class="card food" href="#/nutrition"><DaySummary date={today} /></a>
 <GapCard />
 
@@ -142,6 +155,8 @@
 <style>
   .phase { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink); text-decoration: none; }
   .adjusted { flex-basis: 100%; overflow-wrap: anywhere; }
+  .week { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .waiting { color: var(--accent); }
   .food { color: var(--ink); text-decoration: none; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

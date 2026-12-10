@@ -25,3 +25,9 @@ export function ago(iso: string, now = Date.now()): string {
 export function daysUntil(date: string, today = localDate()): number {
   return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
 }
+
+/** "18:30" the way this phone writes times, such as 6:30 PM. */
+export function timeText(time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
