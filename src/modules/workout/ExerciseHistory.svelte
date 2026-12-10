@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Term from '../../app/Term.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { est1rm, history, setText } from '../../core/workout.ts';
 
@@ -12,7 +13,7 @@
 <h2>{name}</h2>
 {#if best}
   <section class="card">
-    <div class="row"><span class="muted">Best estimated 1RM</span><b>{Math.round(best)} lb</b></div>
+    <div class="row"><span class="muted">Best estimated <Term term="1RM" /></span><b>{Math.round(best)} lb</b></div>
     <p class="muted small">The most you could probably lift once, based on your sets of 12 reps or fewer.</p>
   </section>
 {/if}

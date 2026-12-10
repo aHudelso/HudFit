@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { localDate } from '../../core/dates.ts';
@@ -34,7 +35,7 @@
   <section class="card">
     <dl>
       <dt>Time</dt><dd>{minutes(w)} min</dd>
-      <dt>Total volume</dt><dd>{totalVolume(w.exercises).toLocaleString()} lb</dd>
+      <dt>Total <Term term="Volume" text="volume" /></dt><dd>{totalVolume(w.exercises).toLocaleString()} lb</dd>
       {#if w.strengthRating}<dt>Felt</dt><dd>{w.strengthRating} of 5</dd>{/if}
       {#if w.rest}<dt>Rest</dt><dd>{w.rest}</dd>{/if}
     </dl>
@@ -42,7 +43,7 @@
   </section>
   {#each w.exercises as x, n (n)}
     <article class="card">
-      <div class="top"><a href="#/exercise/{encodeURIComponent(exerciseKey(app.library, x))}">{x.name}</a>{#if x.rpe}<span class="muted">RPE {x.rpe}</span>{/if}</div>
+      <div class="top"><a href="#/exercise/{encodeURIComponent(exerciseKey(app.library, x))}">{x.name}</a>{#if x.rpe}<span class="muted rpe"><Term term="RPE" /> {x.rpe}</span>{/if}</div>
       {#if x.note}<p class="note">{x.note}</p>{/if}
       <ul>
         {#each x.sets as s, i (i)}
@@ -65,6 +66,7 @@
   dt { color: var(--muted); }
   dd { margin: 0; }
   .top { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; overflow-wrap: anywhere; }
+  .rpe { white-space: nowrap; }
   ul { list-style: none; padding: 0; font-variant-numeric: tabular-nums; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

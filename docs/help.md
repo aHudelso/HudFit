@@ -1,6 +1,6 @@
 # HudFit Help
 
-> HudFit is still being built, so anything marked **coming soon** isn't available yet.
+> Tap any word with a **dotted line** under it, anywhere in the app, to see what it means.
 
 ## Acronyms and terms
 
@@ -89,6 +89,7 @@ Recovery looks at your sleep, HRV, resting heart rate and Body Battery. It needs
 | **Sync** | Claude reads your new logs, then updates your plans and messages. |
 | **Upload** | Your phone sends its logs to your private storage. This is automatic when you're online, and it is not the same as a sync. |
 | **Sync files** | Instructions for Claude that HudFit keeps in your private repo. The app tells you when there's an update. |
+| **ZIP file** | Many files packed into one. Tap it in the iPhone's Files app to unpack it. |
 | **Outbox** | Logs saved on your phone that are waiting to upload. |
 | **GitHub** | The service that hosts the app and stores your data. |
 | **Repo** | Repository: a project folder on GitHub. Yours is private. |
@@ -128,7 +129,9 @@ The **evening update** runs by itself at about 9 pm.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
-- **Settings** (under More): test your connection, replace your token, or see when Garmin and Google Calendar last updated.
+- **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
+- **Export my data** (under More): save a copy of everything.
+- **Settings** (under More): choose grams or ounces and your usual rest time, test your connection, replace your token, or see when Garmin and Google Calendar last updated.
 
 ### How to log a workout
 1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
@@ -225,6 +228,28 @@ Good to know:
 - **Skipped a morning?** The next sync fills it in.
 - **Privacy:** HudFit doesn't save your GPS routes or the names of your activities.
 
+### Streaks
+**Today** shows how many you have in a row:
+
+| Streak | What counts |
+|---|---|
+| **Workouts** | Weeks (Monday to Sunday) with at least as many workouts as you said you want. It's 3 if you haven't told Claude. Runs from Garmin count, and only one workout counts per day. |
+| **Protein** | Days you reach at least 90% of your protein target. |
+| **Sleep** | Nights with at least 7 hours of sleep, from Garmin or your check-ins. |
+
+- Today and this week don't break a streak until they're over.
+- A night or two with no sleep data doesn't break it either. Nor does a day with meals Claude hasn't counted yet.
+- **Rest days never break a streak.** If you're sick or hurt, rest: your health matters more than a number.
+- To change how many workouts a week you're aiming for, tell Claude in **About me**, then sync.
+
+### Saving a copy of your data
+Your data is already saved in your private GitHub repo, so you don't need to do this. If you'd like your own copy:
+
+1. Go to **More → Export my data** and tap **Get my data**.
+2. Tap **Save ZIP file**, then choose **Save to Files**.
+
+It includes your health information, so keep it somewhere private. It never includes your token.
+
 ### How your bio works
 1. Save an update in **About me**, or answer the questionnaire.
 2. It waits under **Added to your bio at the next sync**.
@@ -260,6 +285,8 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | I don't get workout reminders | Check that the event is on your **HudFit** calendar, that the calendar is checked in the Google Calendar app, and that the app can send notifications. |
 | My schedule is out of date | Claude reads your calendar only when you sync. |
 | `/morning` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again in a new session. |
+| My streak looks wrong | Garmin data and meal counts only update when you sync. Also check that your workouts are logged on the right day. |
+| Claude's dates are a day off | Go to **Settings**. If it says Claude is using a different time zone, tap the button to fix it. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |
 
 Can't find something? Ask in the Claude inbox.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Jargon from '../../app/Jargon.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from './DaySummary.svelte';
   import GapCard from './GapCard.svelte';
@@ -88,7 +89,7 @@
   </section>
 {/if}
 {#if app.targets?.whyThisFits}
-  <section class="card"><h2>Why these targets</h2><p class="muted">{app.targets.whyThisFits}</p></section>
+  <section class="card"><h2>Why these targets</h2><p class="muted"><Jargon text={app.targets.whyThisFits} /></p></section>
 {/if}
 <StatusChip />
 

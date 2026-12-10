@@ -180,7 +180,7 @@ hudfit-data/
 │   ├── training-status.json     # the app's own training status + metrics
 │   ├── goal-progress.json       # progress per goal, suggested phase
 │   ├── inbox-status.json        # replies + status for each inbox item (shown in the app)
-│   ├── streaks.json             # gym days, protein hit, sleep kept
+│   ├── streaks.json             # not used: the app works out streaks by itself
 │   └── notes/                   # short messages shown on the Today screen
 ├── plans/                       # CLAUDE WRITES
 │   ├── workout-plan.json        # next 7 days: lifts (sets × reps × weight, target RPE), run days
@@ -417,8 +417,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **4. Training intelligence** ✅ | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
 | **5. Nutrition** ✅ | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
 | **6. Garmin + Today** ✅ | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
-| **7. Calendar + schedule** (built, needs your test) | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
-| **8. Polish (v1 done)** | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
+| **7. Calendar + schedule** ✅ | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
+| **8. Polish (v1 done)** (built, needs your test) | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
 | **Later** | Progress module → Recovery module → Live Ask Claude → friend onboarding → competitions | — |
 
 ### Testing
@@ -451,5 +451,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 7**: follow Part 8 of `setup_instructions.md`, then sync and add a workout to your calendar.
-2. Once that works, we start **Phase 8**: polish, which finishes version 1.
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings.
+2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).

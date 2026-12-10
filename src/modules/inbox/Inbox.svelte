@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Jargon from '../../app/Jargon.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { ago } from '../../core/dates.ts';
@@ -54,7 +55,7 @@
     <p class="text">{item.text}</p>
     <p class="muted small">{item.tag ? `${item.tag} · ` : ''}{ago(item.loggedAt, app.now)}{reply ? ` · ${reply.status}` : ''}</p>
     {#if reply?.reply}
-      <p class="text reply"><b>Claude:</b> {reply.reply}</p>
+      <p class="text reply"><b>Claude:</b> <Jargon text={reply.reply} /></p>
     {:else if !reply}
       <p class="muted small">Claude will reply at the next sync.</p>
     {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte';
   import Doc from '../modules/help/Doc.svelte';
+  import Export from '../modules/more/Export.svelte';
   import Inbox from '../modules/inbox/Inbox.svelte';
   import More from '../modules/more/More.svelte';
   import Settings from '../modules/more/Settings.svelte';
@@ -18,6 +19,7 @@
   import PastWorkout from '../modules/workout/PastWorkout.svelte';
   import Training from '../modules/workout/Training.svelte';
   import Workout from '../modules/workout/Workout.svelte';
+  import GlossarySheet from './GlossarySheet.svelte';
   import Setup from './Setup.svelte';
   import { app } from './state.svelte.ts';
   import { update } from './update.svelte.ts';
@@ -43,6 +45,7 @@
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
     science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },
     settings: { title: 'Settings', view: Settings, tab: 'more' },
+    export: { title: 'Export my data', view: Export, tab: 'more' },
     setup: { title: 'Connect', view: Setup, tab: 'more' },
   };
   const tabs = [
@@ -77,6 +80,7 @@
 </script>
 
 <svelte:window onhashchange={onHash} />
+<GlossarySheet />
 
 {#if app.ready}
   <header>
@@ -107,10 +111,12 @@
 
 <style>
   header { display: flex; align-items: center; gap: 4px; max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 16px 6px; }
+  /* Keeps pages from scrolling behind the clock at the top of the iPhone's screen. */
+  header::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top); background: var(--bg); z-index: 2; }
   .back { color: var(--accent); font-size: 38px; line-height: 1; width: 44px; height: 44px; margin-left: -14px; text-align: center; text-decoration: none; }
   main { max-width: 640px; margin: 0 auto; padding: 10px 16px calc(env(safe-area-inset-bottom) + 32px); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
   main.tabbed { padding-bottom: calc(env(safe-area-inset-bottom) + 100px); }
-  nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bar); border-top: 1px solid var(--line); padding: 6px 4px calc(env(safe-area-inset-bottom) + 4px); }
+  nav { z-index: 2; position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bar); border-top: 1px solid var(--line); padding: 6px 4px calc(env(safe-area-inset-bottom) + 4px); }
   nav a { display: grid; justify-items: center; gap: 2px; min-height: 48px; align-content: center; color: var(--muted); font-size: 12px; text-decoration: none; }
   nav a.on { color: var(--accent); }
   nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

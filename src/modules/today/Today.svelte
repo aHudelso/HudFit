@@ -1,5 +1,7 @@
 <script lang="ts">
   import EveningCard from './EveningCard.svelte';
+  import Jargon from '../../app/Jargon.svelte';
+  import Streaks from './Streaks.svelte';
   import MorningCard from './MorningCard.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from '../nutrition/DaySummary.svelte';
@@ -46,28 +48,20 @@
   }
 </script>
 
-<p class="muted">{heading}</p>
-<StatusChip />
+<div class="top"><p class="muted">{heading}</p><StatusChip /></div>
 
 <EveningCard note={noteFor('evening')} />
 <MorningCard note={noteFor('morning')} />
 
-<a class="card phase" href="#/goals">
-  <span class="muted">Phase</span>
-  <b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set yet'}</b>
-</a>
-{#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
-  <a class="card phase" href="#/training">
-    <span class="muted">Training</span>
-    <b>{STATUS[app.trainingStatus.status][0]}</b>
-  </a>
-{/if}
-{#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
-  <a class="card phase" href="#/training">
-    <span class="muted">Cardio</span>
-    <b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b>
-  </a>
-{/if}
+<nav class="card status" aria-label="Your status">
+  <a href="#/goals"><span class="muted small">Phase</span><b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set'}</b></a>
+  {#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
+    <a href="#/training"><span class="muted small">Training</span><b>{STATUS[app.trainingStatus.status][0]}</b></a>
+  {/if}
+  {#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
+    <a href="#/training"><span class="muted small">Cardio</span><b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b></a>
+  {/if}
+</nav>
 
 {#if app.draft}
   <section class="card">
@@ -92,6 +86,7 @@
 {/if}
 <a class="card food" href="#/nutrition"><DaySummary date={today} /></a>
 <GapCard />
+<Streaks />
 
 {#if app.problem}
   <div class="card warn">
@@ -132,7 +127,7 @@
   <h2>From Claude</h2>
   {#each messages as n (n.id)}
     <div>
-      <p class="note">{n.text}</p>
+      <p class="note"><Jargon text={n.text} /></p>
       <p class="muted small">{ago(n.createdAt, app.now)}</p>
     </div>
   {:else}
@@ -153,6 +148,9 @@
 </section>
 
 <style>
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+  .status { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+  .status a { display: grid; align-content: start; min-height: 44px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
   .phase { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink); text-decoration: none; }
   .adjusted { flex-basis: 100%; overflow-wrap: anywhere; }
   .week { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

@@ -22,9 +22,7 @@ function toBase64(text: string): string {
   for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
   return btoa(bin);
 }
-function fromBase64(b64: string): string {
-  return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-}
+const fromBase64 = (b64: string) => Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0));
 
 /** Accepts "owner/repo" or a pasted github.com link. */
 export function parseRepo(input: string): { owner: string; repo: string } | null {
@@ -99,6 +97,11 @@ export class GitHub {
   }
 
   async read(sha: string): Promise<string> {
+    return new TextDecoder().decode(await this.readBytes(sha));
+  }
+
+  /** For files that may not be text, such as photos. */
+  async readBytes(sha: string): Promise<Uint8Array> {
     return fromBase64((await this.call<{ content: string }>('GET', `/git/blobs/${sha}`)).content);
   }
 

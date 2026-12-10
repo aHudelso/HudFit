@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Jargon from '../../app/Jargon.svelte';
+  import Term from '../../app/Term.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { ago, localDate } from '../../core/dates.ts';
   import { CARDIO, hoursText } from '../../core/garmin.ts';
@@ -20,14 +22,14 @@
 
 <section class="card">
   <h2>{label[0]}</h2>
-  <p>{status.reason ?? label[1]}</p>
+  <p><Jargon text={status.reason ?? label[1]} /></p>
   {#if status.reason && status.status !== 'not-enough-data'}<p class="muted small">{label[0]} means: {label[1]}</p>{/if}
-  {#if status.deloadSuggested}<p class="warn">Claude suggests a lighter week.</p>{/if}
+  {#if status.deloadSuggested}<p class="warn">Claude suggests a lighter week (<Term term="Deload" text="deload" />).</p>{/if}
   {#if status.updatedAt}<p class="muted small">From Claude, {ago(status.updatedAt, app.now)}</p>{/if}
 </section>
 
 <section class="card">
-  <h2>Hard sets per muscle</h2>
+  <h2><Term term="Hard set" text="Hard sets" /> per muscle</h2>
   <div class="toggle">
     {#each [7, 14] as n (n)}<button class:on={days === n} aria-pressed={days === n} onclick={() => (days = n)}>{n} days</button>{/each}
   </div>
@@ -44,14 +46,14 @@
       </li>
     {/each}
   </ul>
-  <p class="muted small"><span class="key" aria-hidden="true"></span>Shaded: {aim.min}–{aim.max} sets, the range for building muscle. Muscles you aren't focusing on can be lower. Sets below RPE 7 don't count.</p>
+  <p class="muted small"><span class="key" aria-hidden="true"></span>Shaded: {aim.min}–{aim.max} sets, the range for building muscle. Muscles you aren't focusing on can be lower. Sets below <Term term="RPE" /> 7 don't count.</p>
   {#if muscles.unmatched.length}<p class="muted small">Not counted until Claude learns {muscles.unmatched.length === 1 ? 'it' : 'them'} at a sync: {muscles.unmatched.join(', ')}</p>{/if}
 </section>
 
 <section class="card">
   <h2>Last 4 weeks</h2>
   <table>
-    <thead><tr><th scope="col">Week</th><th scope="col">Workouts</th><th scope="col">Volume</th></tr></thead>
+    <thead><tr><th scope="col">Week</th><th scope="col">Workouts</th><th scope="col"><Term term="Volume" /></th></tr></thead>
     <tbody>
       {#each recent as w (w.to)}
         <tr><th scope="row">{day(w.from)} – {day(w.to)}</th><td>{w.workouts}</td><td>{w.volumeLb.toLocaleString()} lb</td></tr>
@@ -64,7 +66,7 @@
   <section class="card">
     <h2>Cardio: {CARDIO[cardio.status][0].toLowerCase()}</h2>
     <p>{CARDIO[cardio.status][1]}</p>
-    {#if cardio.vo2max}<p><span class="muted">VO2 max:</span> <b>{cardio.vo2max}</b>{#if cardio.vo2maxChange}<span class="muted small">{' '}({cardio.vo2maxChange > 0 ? '+' : ''}{cardio.vo2maxChange} in the last 4 weeks)</span>{/if}</p>{/if}
+    {#if cardio.vo2max}<p><span class="muted"><Term term="VO2 max" />:</span> <b>{cardio.vo2max}</b>{#if cardio.vo2maxChange}<span class="muted small">{' '}({cardio.vo2maxChange > 0 ? '+' : ''}{cardio.vo2maxChange} in the last 4 weeks)</span>{/if}</p>{/if}
     {#if cardio.activities.length}
       <p><span class="muted">Last 7 days:</span> <b>{hoursText(cardio.minutesLast7Days)}</b><span class="muted small">{' '}(usual week: {hoursText(cardio.minutesUsualWeek)})</span></p>
       <table>

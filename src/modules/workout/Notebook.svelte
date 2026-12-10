@@ -2,6 +2,7 @@
   import { app } from '../../app/state.svelte.ts';
   import { localIso } from '../../core/dates.ts';
   import { doneSets, draftExercise, exerciseKey, finish, history, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
+  import Term from '../../app/Term.svelte';
   import Picker from './Picker.svelte';
   import SetEditor from './SetEditor.svelte';
 
@@ -147,6 +148,7 @@
     </article>
   {/each}
 
+  {#if d.exercises.length}<p class="muted small">After each exercise, pick how hard it felt (<Term term="RPE" />).</p>{/if}
   {#if adding}
     <Picker onpick={add} oncancel={() => (adding = false)} />
   {:else}
@@ -154,7 +156,7 @@
   {/if}
 
   <section class="card">
-    <div class="total"><span class="muted">Total volume</span><b>{totalVolume(d.exercises).toLocaleString()} lb</b></div>
+    <div class="total"><span class="muted">Total <Term term="Volume" text="volume" /></span><b>{totalVolume(d.exercises).toLocaleString()} lb</b></div>
     <div class="total">
       <span class="muted">Rest between sets</span>
       <select class="rest" aria-label="Rest between sets" bind:value={d.rest}>

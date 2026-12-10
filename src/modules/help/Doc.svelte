@@ -3,15 +3,25 @@
   import helpText from '../../../docs/help.md?raw';
   import scienceText from '../../../docs/science.md?raw';
 
-  let { doc }: { doc: 'help' | 'science' } = $props();
+  let { doc, param = '' }: { doc: 'help' | 'science'; param?: string } = $props();
 
   // These files ship with the app, so it's safe to show them as HTML. Never do this with data from a repo.
-  const html = $derived(
-    marked
-      .parse((doc === 'help' ? helpText : scienceText).replace(/^# .*\n/, ''), { async: false })
-      .replaceAll('<a href="http', '<a target="_blank" rel="noopener" href="http'),
-  );
-  let query = $state('');
+  const html = $derived.by(() => {
+    const source = doc === 'help' ? helpText : scienceText;
+    const links = new Map([...source.matchAll(/^(\d+)\. .*\]\((https:[^)]+)\)\s*$/gm)].map((m) => [m[1], m[2]]));
+    return marked
+      .parse(source.replace(/^# .*\n/, ''), { async: false })
+      // Turn numbers like [3] into links to that source.
+      .replace(/\[(\d+)\]/g, (all, n) => (links.has(n) ? `<a class="cite" href="${links.get(n)}" aria-label="Source ${n}">${all}</a>` : all))
+      .replaceAll('href="http', 'target="_blank" rel="noopener" href="http');
+  });
+  // svelte-ignore state_referenced_locally
+  let query = $state(param);
+  let sections = $state<{ title: string; el: HTMLElement }[]>([]);
+  $effect(() => {
+    void html;
+    sections = [...body.querySelectorAll<HTMLElement>(':scope > h2')].map((el) => ({ title: el.textContent!, el }));
+  });
   let body: HTMLElement;
   let found = $state(true);
 
@@ -44,8 +54,11 @@
   });
 </script>
 
-{#if doc === 'help'}
-  <input id="search" type="search" bind:value={query} placeholder="Search help" aria-label="Search help" autocapitalize="off" autocorrect="off" />
+<input id="search" type="search" bind:value={query} placeholder="Search" aria-label="Search this page" autocapitalize="off" autocorrect="off" />
+{#if !query.trim()}
+  <div class="jump">
+    {#each sections as s (s.title)}<button onclick={() => s.el.scrollIntoView()}>{s.title}</button>{/each}
+  </div>
 {/if}
 {#if !found}<p class="muted">Nothing found. Try another word, or ask in the Claude inbox.</p>{/if}
 <div class="doc" bind:this={body}>
@@ -54,7 +67,11 @@
 </div>
 
 <style>
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump button { min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--surface); font-size: 14px; font-weight: 500; }
   .doc { overflow-wrap: anywhere; }
+  .doc :global(.cite) { text-decoration: none; padding: 6px 1px; }
+  .doc :global(h2), .doc :global(h3) { scroll-margin-top: calc(env(safe-area-inset-top) + 8px); }
   .doc :global(h2) { margin: 28px 0 8px; font-size: 22px; }
   .doc :global(h3) { margin: 22px 0 6px; font-size: 17px; }
   .doc :global(p), .doc :global(ul), .doc :global(ol) { margin: 8px 0; }

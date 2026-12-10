@@ -9,6 +9,9 @@ import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from
 import { favoriteFoods, viewMeal, type Facts, type Favorite, type Meal, type Processed, type Targets } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
+import { collectData } from '../core/export.ts';
+import { streaks } from '../core/streaks.ts';
+import { zip } from '../core/zip.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
@@ -17,6 +20,8 @@ import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
 
 export interface Checkin extends LogEntry { when: 'morning' | 'evening'; text?: string; manual?: Manual }
+
+export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest }
 
 export interface Question { id: string; text: string; why?: string; askedAt: string; status: string }
 
@@ -87,6 +92,17 @@ class AppState {
   garminToday = $derived(withManual(this.garmin.find((d) => d.date === this.today), this.checkins.find((c) => c.date === this.today && c.when === 'morning')?.manual, this.today));
   recovery = $derived(recovery(this.garmin, this.garminToday));
   cardio = $derived(cardio(this.garmin, this.today));
+  streaks = $derived.by(() => {
+    const sleep = new Map(this.garmin.flatMap((d): [string, number][] => (d.sleep?.minutes ? [[d.date, d.sleep.minutes]] : [])));
+    for (const c of this.checkins) if (c.manual?.sleepHours && !sleep.has(c.date)) sleep.set(c.date, c.manual.sleepHours * 60);
+    return streaks({
+      training: new Set([...this.workouts.map((w) => w.date), ...this.garmin.filter((d) => d.activities?.some(isRun)).map((d) => d.date)]),
+      perWeek: Math.max(1, this.json<{ training?: { daysPerWeek?: { min?: number } } }>('profile/facts.json')?.training?.daysPerWeek?.min ?? 3),
+      meals: this.meals,
+      proteinTarget: (this.targets?.trainingDay ?? this.targets?.restDay)?.proteinG ?? null,
+      sleep,
+    }, this.today);
+  });
   schedule = $derived.by((): Schedule => {
     const s = this.json<Schedule>('plans/schedule.json');
     return { ...s, blocks: s?.blocks ?? [], trips: s?.trips ?? [] };
@@ -186,6 +202,20 @@ class AppState {
     void this.sync();
   }
 
+  /** Changes settings.json, starting from its latest contents. */
+  async updateSettings(change: Partial<Settings>): Promise<void> {
+    const now: Settings = this.json<Settings>('settings.json') ?? { schemaVersion: 1, timezone: phoneTimeZone(), weightUnit: 'lb', foodUnit: 'g' };
+    await saveFile(this.db, 'settings.json', JSON.stringify({ ...now, ...change }, null, 2) + '\n');
+    await this.reload();
+    void this.sync();
+  }
+
+  /** All the user's data, as a ZIP file. */
+  async exportZip(): Promise<{ bytes: Uint8Array<ArrayBuffer>; count: number; complete: boolean }> {
+    const { files, complete } = await collectData(this.db, this.client());
+    return { bytes: zip(files), count: files.size, complete };
+  }
+
   private client(): GitHub {
     const { owner, repo, token } = this.conn!;
     return new GitHub({ owner, repo, token: token! });
@@ -232,7 +262,7 @@ class AppState {
         await Promise.all([this.db.clear('files'), this.db.clear('logs'), this.db.delete('kv', 'pulledCommit')]);
       }
       const settings = JSON.parse(template.default['settings.json']);
-      settings.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      settings.timezone = phoneTimeZone();
       const starter = { ...template.default, 'settings.json': JSON.stringify(settings, null, 2) + '\n' };
       await setUpRepo(this.db, gh, kit.default, starter, done);
       await this.db.put('kv', conn, 'connection');
@@ -257,6 +287,8 @@ class AppState {
     this.problem = null;
   }
 }
+
+export const phoneTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** Turns an error into something a person can act on. */
 export function explain(e: unknown): string {

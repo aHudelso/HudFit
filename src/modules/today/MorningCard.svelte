@@ -1,5 +1,6 @@
 <script lang="ts">
   import CheckIn from './CheckIn.svelte';
+  import Jargon from '../../app/Jargon.svelte';
   import Tiles from './Tiles.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { hoursText, RECOVERY } from '../../core/garmin.ts';
@@ -10,11 +11,11 @@
   const hour = $derived(new Date(app.now).getHours());
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
   const tiles = $derived([
-    day?.sleep?.minutes ? { label: 'Sleep', value: hoursText(day.sleep.minutes), about: day.sleep.score ? `Score ${day.sleep.score}` : undefined }
-      : day?.sleep?.score ? { label: 'Sleep score', value: String(day.sleep.score) } : null,
-    day?.hrv?.status || day?.hrv?.lastNightMs ? { label: 'HRV', value: day.hrv.status ? cap(day.hrv.status) : `${day.hrv.lastNightMs} ms`, about: day.hrv.status && day.hrv.lastNightMs ? `${day.hrv.lastNightMs} ms last night` : undefined } : null,
-    day?.bodyBattery?.atWake !== undefined ? { label: 'Body Battery', value: String(day.bodyBattery.atWake), about: 'When you woke up' } : null,
-    day?.restingHr ? { label: 'Resting heart rate', value: String(day.restingHr), about: 'Beats per minute' } : null,
+    day?.sleep?.minutes ? { label: 'Sleep', term: day.sleep.score ? 'Sleep score' : undefined, value: hoursText(day.sleep.minutes), about: day.sleep.score ? `Score ${day.sleep.score}` : undefined }
+      : day?.sleep?.score ? { label: 'Sleep score', term: 'Sleep score', value: String(day.sleep.score) } : null,
+    day?.hrv?.status || day?.hrv?.lastNightMs ? { label: 'HRV', term: 'HRV', value: day.hrv.status ? cap(day.hrv.status) : `${day.hrv.lastNightMs} ms`, about: day.hrv.status && day.hrv.lastNightMs ? `${day.hrv.lastNightMs} ms last night` : undefined } : null,
+    day?.bodyBattery?.atWake !== undefined ? { label: 'Body Battery', term: 'Body Battery', value: String(day.bodyBattery.atWake), about: 'When you woke up' } : null,
+    day?.restingHr ? { label: 'Resting heart rate', term: 'RHR', value: String(day.restingHr), about: 'Beats per minute' } : null,
   ]);
 </script>
 
@@ -26,7 +27,7 @@
       {@const [label, about] = RECOVERY[app.recovery.level]}
       <p><b>Recovery: {label}.</b> {about}{#if app.recovery.reasons.length}<br /><span class="muted small">{app.recovery.reasons.join(' ')}</span>{/if}</p>
     {/if}
-    {#if note}<p class="note">{note}</p>{/if}
+    {#if note}<p class="note"><Jargon text={note} /></p>{/if}
     <CheckIn when="morning" />
   </section>
 {:else if hour >= 4 && hour < 14}

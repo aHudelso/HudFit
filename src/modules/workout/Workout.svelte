@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Jargon from '../../app/Jargon.svelte';
+  import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { localDate, timeText } from '../../core/dates.ts';
@@ -53,16 +55,16 @@
     {:else if !plan.sessions.length}
       <p class="muted">No plan yet. Claude writes one when you sync.</p>
     {/if}
-    {#if plan.deload && !ended}<p class="warn">This is a lighter week, so your body can recover.</p>{/if}
+    {#if plan.deload && !ended}<p class="warn">This is a lighter week (<Term term="Deload" text="deload" />), so your body can recover.</p>{/if}
     {#if plan.travel && !ended}<p class="warn">This plan is built around your trip.</p>{/if}
-    {#if plan.whyThisFits && sessions.length}<p class="muted">{plan.whyThisFits}</p>{/if}
+    {#if plan.whyThisFits && sessions.length}<p class="muted"><Jargon text={plan.whyThisFits} /></p>{/if}
     {#each sessions as s (s.id + s.date)}
       {@const done = app.done(s)}
       <div class="session">
         <div>
           <b>{s.title}</b>{#if done}<span class="done">{' '}✓ Done</span>{/if}
           <p class="muted small">{s.date < today ? 'Missed · ' : ''}{day(s.date)}{time(s) && !done ? `, ${timeText(time(s)!)}` : ''}{s.run ? ` · ${s.run.minutes} min ${s.run.style}` : s.minutes ? ` · ${s.minutes} min` : ''}</p>
-          {#if s.adjusted}<p class="small">{s.adjusted}</p>{/if}
+          {#if s.adjusted}<p class="small"><Jargon text={s.adjusted} /></p>{/if}
           {#if s.note}<p class="small">{s.note}</p>{/if}
           {#if s.run?.instructions}<p class="small">{s.run.instructions}</p>{/if}
         </div>
@@ -73,7 +75,7 @@
             <dl>
               {#each s.exercises as x, i (i)}
                 {@const n = next(x)}
-                <dt>{x.name}{#if x.targetRpe}<span class="muted small">{' '}· RPE {x.targetRpe}</span>{/if}</dt>
+                <dt>{x.name}{#if x.targetRpe}<span class="muted small">{' '}· <Term term="RPE" /> {x.targetRpe}</span>{/if}</dt>
                 <dd class="muted small">
                   {n.sets.filter((p) => !p.warmup).map((p) => (p.weightLb === null ? `${p.reps} reps` : setText(p))).join(', ')}
                   {#if n.why}<br />{n.why}{/if}

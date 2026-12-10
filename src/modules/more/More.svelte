@@ -3,7 +3,8 @@
     ['inbox', 'Claude inbox', 'Send ideas, questions and bugs'],
     ['help', 'Help', 'Acronyms and how to use the app'],
     ['science', 'Science', 'The research behind the advice'],
-    ['settings', 'Settings', 'Your connection and the app version'],
+    ['export', 'Export my data', 'Save a copy of everything'],
+    ['settings', 'Settings', 'Preferences, connections and the app version'],
   ];
 </script>
 

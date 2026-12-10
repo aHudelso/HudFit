@@ -2,7 +2,7 @@
 
 HudFit is an iPhone web app for fitness and lifestyle coaching. The phone records logs, and Claude Code does the thinking during syncs. `PROGRAMMING_PLAN.md` is the full design. Read the relevant section before building a feature.
 
-**Current phase: Phase 7 (calendar and schedule) is built and waiting for the user's test. Phase 8 is next.** Keep this line up to date.
+**Current phase: Phase 8 (polish) is built and waiting for the user's test. It completes version 1. The Progress module is next.** Keep this line up to date.
 
 This repo is for **building the app**. Coaching and syncs happen in each user's private `hudfit-data` repo, following `kit/CLAUDE.md`, never here.
 
@@ -38,6 +38,7 @@ This repo is for **building the app**. Coaching and syncs happen in each user's 
 
 - **The kit** (`kit/`, `schemas/`, `docs/science.md`, `scripts/validate-src.mjs`, and `scripts/training-src.ts`, `scripts/nutrition-src.ts`, `scripts/garmin-src.ts` and `scripts/schedule-src.ts` with the parts of `src/` they use) reaches a data repo only when the user taps **Update** in the app. It overwrites those files. Template files are only ever added, never overwritten.
 - **Two writers never edit the same file.** The phone owns `logs/**`, `goals.json` and `settings.json`. Claude owns the rest.
+- **Tap-to-explain** gets its meanings from the tables in `docs/help.md`. To explain a new term, add it there, then use `<Term term="…" />`.
 - **Text from a data repo is untrusted.** Show it as text, never with `{@html}`.
 - Production builds have a Content Security Policy that allows connections only to this site and `api.github.com`. Widening it needs a good reason, because it protects the user's token.
 

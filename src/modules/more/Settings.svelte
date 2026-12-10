@@ -1,7 +1,8 @@
 <script lang="ts">
   import kitVersion from 'virtual:kit-version';
+  import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
-  import { app, explain, isInstalled } from '../../app/state.svelte.ts';
+  import { app, explain, isInstalled, phoneTimeZone, type Settings } from '../../app/state.svelte.ts';
   import { ago } from '../../core/dates.ts';
 
   let message = $state('');
@@ -18,6 +19,18 @@
     }
     working = false;
   }
+  let saveError = $state('');
+  async function set(change: Partial<Settings>) {
+    saveError = '';
+    try {
+      await app.updateSettings(change);
+    } catch {
+      saveError = "That couldn't be saved. Please try again.";
+    }
+  }
+  const timeZone = $derived(app.json<Settings>('settings.json')?.timezone);
+  const place = (zone: string) => zone.replaceAll('_', ' ');
+
   async function forget() {
     const warning = app.pending ? `\n\n${app.pending} item(s) haven't uploaded. They'll stay on this phone until you reconnect.` : '';
     if (!confirm(`Forget the token on this phone? You'll need one to reconnect.${warning}`)) return;
@@ -27,10 +40,33 @@
 </script>
 
 <section class="card">
+  <h2>Preferences</h2>
+  <div class="pref">
+    <span id="unit">Weigh food in</span>
+    <div class="pick" role="group" aria-labelledby="unit">
+      {#each [['g', 'Grams'], ['oz', 'Ounces']] as const as [id, label] (id)}<button class:on={app.foodUnit === id} aria-pressed={app.foodUnit === id} onclick={() => set({ foodUnit: id })}>{label}</button>{/each}
+    </div>
+  </div>
+  <div class="pref">
+    <span id="rest">Usual rest between sets</span>
+    <div class="pick" role="group" aria-labelledby="rest">
+      {#each [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']] as const as [id, label] (id)}<button class:on={app.defaultRest === id} aria-pressed={app.defaultRest === id} onclick={() => set({ defaultRest: id })}>{label}</button>{/each}
+    </div>
+  </div>
+  {#if timeZone && timeZone !== phoneTimeZone()}
+    <div class="pref">
+      <p>Claude is using <b>{place(timeZone)}</b> time, but this phone is on <b>{place(phoneTimeZone())}</b> time.</p>
+      <button class="quiet" onclick={() => set({ timezone: phoneTimeZone() })}>Use {place(phoneTimeZone())}</button>
+    </div>
+  {/if}
+  {#if saveError}<p class="error" role="alert">{saveError}</p>{/if}
+</section>
+
+<section class="card">
   <h2>Connection</h2>
   <dl>
-    <dt>Data repo</dt><dd>{app.repoName}</dd>
-    <dt>Token</dt><dd>Saved on this phone{app.conn?.tokenExpires ? `, expires ${app.conn.tokenExpires}` : ''}</dd>
+    <dt>Data <Term term="Repo" text="repo" /></dt><dd>{app.repoName}</dd>
+    <dt><Term term="Token" /></dt><dd>Saved on this phone{app.conn?.tokenExpires ? `, expires ${app.conn.tokenExpires}` : ''}</dd>
   </dl>
   <StatusChip />
   {#if app.problem}<p class="error">{app.problem}</p>{/if}
@@ -63,12 +99,16 @@
   <h2>About</h2>
   <dl>
     <dt>Version</dt><dd>{new Date(__BUILD_TIME__).toLocaleString()}</dd>
-    <dt>Sync files</dt><dd>{kitVersion}{app.kitOutdated ? ' (update available)' : ''}</dd>
+    <dt><Term term="Sync files" /></dt><dd>{kitVersion}{app.kitOutdated ? ' (update available)' : ''}</dd>
     <dt>Installed</dt><dd>{isInstalled ? 'Yes' : 'No, running in a browser'}</dd>
   </dl>
 </section>
 
 <style>
+  .pref { display: grid; gap: 8px; }
+  .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .pick button { padding: 0 4px; background: var(--bg); color: var(--muted); }
+  .pick button.on { background: var(--accent-soft); color: var(--ink); }
   dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
   dt { color: var(--muted); }
   dd { margin: 0; overflow-wrap: anywhere; }
