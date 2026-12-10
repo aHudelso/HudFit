@@ -1,0 +1,9 @@
+# Never store credentials here, even though this repo is private
+.env
+.env.*
+*.pem
+*.key
+garmin_tokens.json
+.garminconnect/
+.DS_Store
+Thumbs.db

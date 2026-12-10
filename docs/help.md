@@ -1,6 +1,6 @@
 # HudFit Help
 
-> Starter version. HudFit is still being built, so some of what's described here isn't available yet. Each development phase updates this page. This file is public: no personal information.
+> HudFit is still being built, so anything marked **coming soon** isn't available yet.
 
 ## Acronyms and terms
 
@@ -70,6 +70,7 @@ Garmin's cardio status is separate and uses Garmin's own labels.
 |---|---|
 | **Sync** | Claude reads your new logs, then updates your plans and messages. |
 | **Upload** | Your phone sends its logs to your private storage. This is automatic when you're online, and it is not the same as a sync. |
+| **Sync files** | Instructions for Claude that HudFit keeps in your private repo. The app tells you when there's an update. |
 | **Outbox** | Logs saved on your phone that are waiting to upload. |
 | **GitHub** | The service that hosts the app and stores your data. |
 | **Repo** | Repository: a project folder on GitHub. Yours is private. |
@@ -85,30 +86,33 @@ Garmin's cardio status is separate and uses Garmin's own labels.
 3. **Sync** with Claude to turn the logs into plans, meal macros and replies.
 
 ### Which sync do I use?
-Open the Claude app, go to Code, start a session on HudFit, and type one of these:
+On **Today**, tap **Sync**. The Claude app opens with the command ready, so just send it. Or open the Claude app yourself, go to **Code**, choose your **hudfit-data** repo, and type a command:
 
 | Command | When |
 |---|---|
-| `/morning` | After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
-| `/sync-food` | After logging meals the app didn't recognize. Fast. |
-| `/sync` | Daily, or whenever you want everything updated. |
-| `/plan-session` | When you have time to talk through your ideas and plans. |
+| `/morning` | **Coming soon.** After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
+| `/sync-food` | **Coming soon.** After logging meals the app didn't recognize. Fast. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it replies to your inbox messages. |
+| `/plan-session` | **Coming soon.** When you have time to talk through your ideas and plans. |
 
-The evening Garmin update runs by itself at 9:00 pm.
+**Coming soon:** the evening Garmin update, which runs by itself at 9:00 pm.
 
 ### Each part of the app
-- **Today:** your plan, food summary, recovery data and messages from Claude.
-- **Workout:** tap a set to confirm or change it, **[+]** to add one, and the note icon to add a comment. Give each exercise an RPE, then rate how strong you felt at the end.
-- **Nutrition:** describe what you ate. Foods the app knows count right away. Others show as "pending" until the next `/sync-food`.
-- **Goals:** drag your goals into priority order. Use **About me** to tell Claude about changes in your life.
-- **Inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
+- **Today:** messages from Claude and the Sync button. *Coming soon: your plan, food summary and recovery data.*
+- **Workout** *(coming soon)*: tap a set to confirm or change it, **[+]** to add one, and the note icon to add a comment. Give each exercise an RPE, then rate how strong you felt at the end.
+- **Nutrition** *(coming soon)*: describe what you ate. Foods the app knows count right away. Others show as "pending" until the next `/sync-food`.
+- **Goals** *(coming soon)*: drag your goals into priority order. Use **About me** to tell Claude about changes in your life.
+- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
+- **Settings** (under More): test your connection, or replace your token.
 
 ## Troubleshooting
 
 | Problem | Try this |
 |---|---|
-| "Items waiting to upload" won't clear | Check your connection, then open the app and pull down to refresh. |
-| The app says the token is invalid or expired | Make a new token in GitHub and paste it into Settings. |
+| "Items waiting to upload" won't clear | Check your connection, then tap the status. |
+| Claude synced, but nothing changed in the app | Tap the status to download again. If that doesn't help, ask that Claude session whether it pushed to `main`. |
+| The app says the token is invalid or expired | Make a new token in GitHub, then go to **Settings → Use a new token**. |
+| HudFit asks to connect again | Open it from your home screen, not Safari. They have separate storage. |
 | A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |

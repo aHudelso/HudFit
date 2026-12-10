@@ -1,6 +1,6 @@
 # HudFit — Programming Plan
 
-> **Status: Phase 0 complete. Phase 1 is next.**
+> **Status: Phase 1 is built.** It's waiting to be published and tested on your iPhone (see [setup_instructions.md](setup_instructions.md)).
 >
 > **Revision 5 (2026-12-09).** Your Section 4 answers are worked in, the morning Garmin sync is now manual, and there is a new **Help module** (Section 5.7). Personal details were made generic because this file will be public.
 
@@ -54,7 +54,6 @@ HudFit is a personal **lifestyle and fitness web app for iPhone**, with Claude a
 | Repo | Visibility | Contents | Hosting |
 |---|---|---|---|
 | `HudFit` (this folder; replaces the code in your existing HudFit repo) | Public | App code, schemas, sync playbooks, science and help pages. **No personal data, ever.** | GitHub Pages (free), deployed by GitHub Actions |
-| `hudfit-data-template` | Public | An empty data repo with the right folders, used to set up new users | — |
 | `hudfit-data` | **Private** | Your logs, goals, bio, plans, coach notes, food library | Not hosted. The app reads and writes it through the GitHub API. |
 
 **Why not one repo on Cloudflare:** one Cloudflare repo would hold everyone's data together, which doesn't work for your plan to share the app later. With GitHub Pages plus private repos, each person is separated by GitHub's own permissions, and it costs nothing.
@@ -62,7 +61,7 @@ HudFit is a personal **lifestyle and fitness web app for iPhone**, with Claude a
 **Reusing the existing HudFit repo:** the old code gets a git tag first so it stays recoverable, then this project replaces it. Pages switches to GitHub Actions deployment. The address keeps the repo's exact capitalization (`/HudFit/`), so the build has to match it. The original `ProjectPlan.docx` and `_archive_/` stay out of the public repo.
 
 **Family and friends (later, not Phase 1):** they'll use the **same public page** with **their own private repo**:
-1. They create a free GitHub account and click "Use this template" on `hudfit-data-template` to make their own private data repo.
+1. They create a free GitHub account and an empty private data repo. HudFit fills it with starter files when they connect.
 2. They make their own token (Section 2.2) and enter their repo name and token in HudFit's setup screen. Their phone only ever talks to their repo.
 3. For sync, each person needs **their own Claude account with Claude Code**, plus their own Garmin and calendar connections. Their data never touches yours.
 
@@ -73,7 +72,7 @@ v1 is built for this from the start (no hard-coded names, repo chosen at setup).
 - The app is a **Progressive Web App (PWA)**: open the site in Safari, tap Share → "Add to Home Screen", and it opens full-screen like a native app and works offline.
 - **IndexedDB** on the phone holds working copies. Every new log is saved on the phone first, then queued in an **outbox**.
 - When online, the outbox **pushes** logs to `hudfit-data`. A batch is sent as one commit through GitHub's Git Data API, to keep history tidy and stay well under rate limits.
-- On open and on pull-to-refresh, the app **pulls** the latest plans, targets, bio and coach notes.
+- When it's opened, or when you tap the status, the app **pulls** the latest plans, targets, bio and coach notes.
 - A status chip shows "3 items waiting to upload" or "Synced 2 min ago".
 
 **Does the GitHub API work from an iPhone web app? (D2)** Yes. GitHub's REST API (`api.github.com`) accepts requests from web pages (it supports CORS), and Safari and home-screen web apps can call it with a token like any other website. Known limits are manageable: 5,000 requests/hour per token, and files over 1 MB need a different download call. **Phase 1 starts with a quick test on your actual iPhone** (push a file over cellular, read it back) before anything is built on top.
@@ -97,8 +96,8 @@ Why the token is safe to keep on the phone:
 
 ### 2.3 Sync: commands, schedule, and where it runs
 
-All sync commands are Claude Code slash commands in this repo (`.claude/commands/`). They run the same way in either place:
-- **Cloud session:** in the Claude iOS app → Claude Code → session on the `hudfit` repo. Works over cellular, and your computer can be off.
+Sync commands are Claude Code slash commands that **HudFit installs in your private `hudfit-data` repo**, along with Claude's coaching rules, the schemas and a validator. Together they're called the **kit** (source: `kit/`), and the app offers to update them when they change. Syncs open **only** the private repo, so personal data can't end up in the public one. They run the same way in either place:
+- **Cloud session:** in the Claude iOS app → Claude Code → session on `hudfit-data`. Works over cellular, and your computer can be off.
 - **Personal computer:** Claude Code on that machine.
 
 Nothing personal is stored on either one. Each session clones `hudfit-data`, works, pushes, and is done. **Your work computer is only for developing the app** and never handles personal data.
@@ -123,9 +122,9 @@ The evening run uses a Claude Code scheduled cloud task. The morning is manual s
 7. **Claude inbox:** acknowledge each new item with a short summary of possible solutions or answers, and add it to `coach/backlog.md` for the next planning session.
 8. Check every written file against the schemas, commit, push, and reply with a short report.
 
-**One-time cloud setup (Phase 1):** connect Claude to `HudFit` and `hudfit-data` on GitHub, and create a dedicated HudFit cloud **environment**. Any sync credentials are added to it in Phases 6–7, never to a repo. Phase 1 also confirms branch handling. If cloud sessions commit to a working branch, the playbook merges into `main` in `hudfit-data` at the end of a successful sync.
+**One-time cloud setup (Phase 1):** connect Claude to `hudfit-data` on GitHub. A dedicated HudFit cloud **environment** for sync credentials is created in Phase 6, never in a repo. The sync command tells Claude to push to `main`, because the phone only reads `main`. Your first cloud sync tests this.
 
-**Starting sync from the app:** the dependable way is opening the Claude app and typing the command. Claude's scheduled tasks can also be started by a web request (a feature still in preview), so Phase 1 tests whether a real **Sync button** in HudFit is possible. If not, it tests a button that opens the Claude app.
+**Starting sync from the app:** the **Sync button** opens the Claude app with your repo and command filled in, and you tap send. A button that syncs without leaving HudFit isn't possible: Claude's service doesn't accept that request from web pages (tested in Phase 1). The fallback is opening the Claude app and typing the command.
 
 ### 2.4 Garmin data (D7)
 
@@ -219,18 +218,19 @@ hudfit/
 ├── PROGRAMMING_PLAN.md
 ├── setup_instructions.md        # Phase 1: step-by-step GitHub, token, phone and cloud setup
 ├── CLAUDE.md                    # Claude's role, rules, data contracts, safety rules
-├── .claude/commands/            # sync.md, sync-food.md, plan-session.md, morning.md, evening.md
+├── kit/                         # installed in each data repo: coaching CLAUDE.md + .claude/commands/
 ├── .github/workflows/deploy.yml # build + deploy; fails if personal-data paths appear
 ├── schemas/                     # JSON Schemas for every data file
-├── scripts/                     # validate, metrics, garmin pull (Python), food DB builder, calendar
+├── scripts/                     # kit builder, validator, privacy check; later: garmin, food DB, calendar
+├── tests/
 ├── docs/
 │   ├── science.md               # evidence base with sources (also shown in the app)
 │   ├── help.md                  # acronyms + how to use the app (shown in the Help module)
 │   └── new-user-guide.md        # later: plain-language setup for friends
-├── templates/hudfit-data/       # source for the hudfit-data-template repo
+├── templates/hudfit-data/       # starter files the app adds to a new data repo
 ├── public/foods/reference.json  # bundled food reference DB
 └── src/
-    ├── app/                     # shell, nav, setup/settings, sync status, export
+    ├── app/                     # shell, nav, setup, shared state, sync status
     ├── core/                    # IndexedDB, outbox, GitHub client, schemas, ids
     ├── engine/                  # progression, volume, rings, food matching, portion calc, gap suggestions
     └── modules/
@@ -398,7 +398,7 @@ These won't be built in v1, but v1 collects the data they need, so they start wi
 - A chat box calling the Claude API from your phone for instant meal parsing and questions. It's billed separately from your Claude subscription, through a Claude Console account, and capped by a spending limit you set. It doesn't need Cloudflare.
 
 **Friends**
-- Onboarding guide and template repo (Section 2.1). Competitions after that.
+- Onboarding guide (Section 2.1). Competitions after that.
 
 ---
 
@@ -415,7 +415,7 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | Phase | Scope | Done when |
 |---|---|---|
 | **0. Finalize** ✅ | Write `CLAUDE.md`, `docs/science.md` with sources, the schemas, and the data template. | Plan approved |
-| **1. Foundation** | **iPhone GitHub API test first.** Vite + TS + PWA shell (dark/blue), setup screen (repo + token, multi-user ready), IndexedDB, outbox, GitHub client, deploy workflow, `hudfit-data` from the template, cloud environment, `/sync` skeleton, branch handling, **`setup_instructions.md`**, basic **Help module**, Sync button test. | App installs on your iPhone. A test entry goes phone → repo → **cloud `/sync` started from your iPhone over cellular** → back to the phone. |
+| **1. Foundation** (built, needs iPhone test) | **iPhone GitHub API test first.** Vite + TS + PWA shell (dark/blue), setup screen (repo + token, multi-user ready), IndexedDB, outbox, GitHub client, deploy workflow, `hudfit-data` from the template, cloud environment, `/sync` skeleton, branch handling, **`setup_instructions.md`**, basic **Help module**, Sync button test. | App installs on your iPhone. A test entry goes phone → repo → **cloud `/sync` started from your iPhone over cellular** → back to the phone. |
 | **2. Goals, About me, Inbox** | Goals + phase, personal updates, starter questionnaire, bio screen, facts, Claude's questions, Claude inbox + backlog, `/plan-session` | You write an update and an inbox item, sync, and see your bio plus Claude's reply |
 | **3. Workout notebook** | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
 | **4. Training intelligence** | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
@@ -438,6 +438,7 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 |---|---|
 | iOS clears the PWA's storage | Install to home screen. The outbox uploads as soon as the phone is online, so the phone is never the only copy for long. |
 | Token on the phone is exposed | Fine-grained, one repo, contents only, expiring, revocable instantly |
+| Another site you publish on GitHub Pages reads the app's storage (they share an address) | Only publish code you trust under the same GitHub account |
 | Personal data lands in the public repo | Deploy workflow fails if data paths or secrets appear. Data only ever lives in the private repo. |
 | Garmin token in the cloud is exposed | HudFit-only environment, limited internet access, revoke in Garmin settings. |
 | Unofficial Garmin access breaks or is blocked from the cloud | Tested first in Phase 6. Fallbacks: pull from your personal computer, manual fields, screenshot. |
@@ -454,6 +455,6 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You push this folder to the public `HudFit` repo.
-2. **Phase 1:** I build the foundation and `setup_instructions.md`.
-3. You follow `setup_instructions.md`, and we run the iPhone API test before building further.
+1. Phase 1's code gets pushed to the public `HudFit` repo.
+2. You follow [setup_instructions.md](setup_instructions.md), which includes the iPhone test.
+3. Once that works, we start **Phase 2**: goals, About me, and planning sessions.

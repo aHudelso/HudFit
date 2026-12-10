@@ -1,154 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-
-    <!-- Makes the page scale properly on iPhones -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a101d" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="HudFit" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/icon-192.png" />
     <title>HudFit</title>
-
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <main>
-        <section id="home-screen" class="screen active-screen">
-            <h1>HudFit</h1>
-
-            <p class="subtitle">
-                Track workouts, reports, and weigh-ins.
-            </p>
-
-            <div class="menu-buttons">
-                <button data-screen="workout-screen">
-                    Workout Logger
-                </button>
-
-                <button data-screen="report-screen">
-                    Report
-                </button>
-
-                <button data-screen="weigh-in-screen">
-                    Weigh In
-                </button>
-            </div>
-        </section>
-
-        <section id="workout-screen" class="screen">
-            <button class="home-button" data-screen="home-screen">
-                Home
-            </button>
-
-            <h1>Workout Logger</h1>
-
-            <label for="exercise">Exercise</label>
-
-            <input
-                id="exercise"
-                type="text"
-                placeholder="Search for an exercise"
-            >
-
-            <h2>Sets</h2>
-
-            <div id="set-list"></div>
-
-            <div class="action-row">
-                <button id="add-set-button">
-                    Add Set
-                </button>
-
-                <button id="submit-workout-button">
-                    Submit Workout
-                </button>
-            </div>
-
-            <h2>
-                Total Volume:
-                <span id="total-volume">0</span> lb
-            </h2>
-
-            <div id="logged-workout" class="logged-workout hidden">
-                <h2>Logged Sets</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Set</th>
-                            <th>Weight</th>
-                            <th>Reps</th>
-                            <th>Volume</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="logged-set-table"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <section id="report-screen" class="screen">
-            <button class="home-button" data-screen="home-screen">
-                Home
-            </button>
-
-            <h1>Report</h1>
-
-            <div class="report-grid">
-                <div>
-                    <span class="metric-label">Workouts</span>
-                    <strong>12</strong>
-                </div>
-
-                <div>
-                    <span class="metric-label">Total Volume</span>
-                    <strong>48,250 lb</strong>
-                </div>
-
-                <div>
-                    <span class="metric-label">Best Streak</span>
-                    <strong>5 days</strong>
-                </div>
-            </div>
-        </section>
-
-        <section id="weigh-in-screen" class="screen">
-            <button class="home-button" data-screen="home-screen">
-                Home
-            </button>
-
-            <h1>Weigh In</h1>
-
-            <p>
-                Previous weight:
-                <strong>
-                    <span id="previous-weight">--</span>
-                </strong>
-            </p>
-
-            <label for="weight-entry">Current Weight</label>
-
-            <input
-                id="weight-entry"
-                type="number"
-                placeholder="Enter weight"
-            >
-
-            <button id="save-weight-button">
-                Update Weight
-            </button>
-
-            <p>
-                Current weight:
-                <strong>
-                    <span id="current-weight">--</span>
-                </strong>
-            </p>
-        </section>
-    </main>
-
-    <script src="script.js"></script>
-
-</body>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

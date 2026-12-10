@@ -1,0 +1,70 @@
+<script lang="ts">
+  import { marked } from 'marked';
+  import helpText from '../../../docs/help.md?raw';
+  import scienceText from '../../../docs/science.md?raw';
+
+  let { doc }: { doc: 'help' | 'science' } = $props();
+
+  // These files ship with the app, so it's safe to show them as HTML. Never do this with data from a repo.
+  const html = $derived(
+    marked
+      .parse((doc === 'help' ? helpText : scienceText).replace(/^# .*\n/, ''), { async: false })
+      .replaceAll('<a href="http', '<a target="_blank" rel="noopener" href="http'),
+  );
+  let query = $state('');
+  let body: HTMLElement;
+  let found = $state(true);
+
+  // Hide the rows and paragraphs that don't match, and any headings left with nothing under them.
+  $effect(() => {
+    void html;
+    const q = query.trim().toLowerCase();
+    const shown = new Set<Element>();
+    let section: Element | null = null;
+    let sub: Element | null = null;
+    found = false;
+    for (const el of body.children) {
+      if (el.tagName === 'H2') { section = el; sub = null; continue; }
+      if (el.tagName === 'H3') { sub = el; continue; }
+      const parts = [...el.querySelectorAll<HTMLElement>('tbody tr, li')];
+      const headingHit = [section, sub].some((h) => h?.textContent!.toLowerCase().includes(q));
+      let hit = false;
+      for (const part of parts.length ? parts : [el as HTMLElement]) {
+        const match = headingHit || part.textContent!.toLowerCase().includes(q);
+        part.hidden = !match;
+        hit ||= match;
+      }
+      (el as HTMLElement).hidden = !hit;
+      if (!hit) continue;
+      found = true;
+      if (section) shown.add(section);
+      if (sub) shown.add(sub);
+    }
+    for (const h of body.querySelectorAll<HTMLElement>(':scope > h2, :scope > h3')) h.hidden = !shown.has(h);
+  });
+</script>
+
+{#if doc === 'help'}
+  <input id="search" type="search" bind:value={query} placeholder="Search help" aria-label="Search help" autocapitalize="off" autocorrect="off" />
+{/if}
+{#if !found}<p class="muted">Nothing found. Try another word, or ask in the Claude inbox.</p>{/if}
+<div class="doc" bind:this={body}>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  {@html html}
+</div>
+
+<style>
+  .doc { overflow-wrap: anywhere; }
+  .doc :global(h2) { margin: 28px 0 8px; font-size: 22px; }
+  .doc :global(h3) { margin: 22px 0 6px; font-size: 17px; }
+  .doc :global(p), .doc :global(ul), .doc :global(ol) { margin: 8px 0; }
+  .doc :global(li) { margin: 4px 0; }
+  .doc :global(blockquote) { margin: 0; color: var(--muted); }
+  .doc :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  .doc :global(code) { background: var(--surface); padding: 2px 6px; border-radius: 6px; font-size: 14px; }
+  .doc :global(table) { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .doc :global(thead) { display: none; }
+  .doc :global(td) { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .doc :global(td:first-child) { width: 34%; }
+  .doc :global([hidden]) { display: none; }
+</style>

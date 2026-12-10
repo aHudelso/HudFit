@@ -1,0 +1,36 @@
+# Dependencies and builds
+node_modules/
+dist/
+.venv/
+__pycache__/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.mock
+*.pem
+*.key
+garmin_tokens.json
+.garminconnect/
+*token*.json
+*credentials*.json
+
+# Personal data belongs in the private hudfit-data repo.
+# The leading slash limits these to the top level, so templates/ is unaffected.
+/hudfit-data/
+/logs/
+/profile/
+/coach/
+/plans/
+/processed/
+/external/
+/sessions/
+/libraries/
+
+# Local files
+.claude/settings.local.json
+*.local
+ProjectPlan.docx
+_archive_/
+.DS_Store
+Thumbs.db

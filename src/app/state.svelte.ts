@@ -1,0 +1,184 @@
+import kitVersion from 'virtual:kit-version';
+import { localDate, localIso } from '../core/dates.ts';
+import { openDb, type Db, type LogEntry } from '../core/db.ts';
+import { GitHub, GitHubError } from '../core/github.ts';
+import { ulid } from '../core/ids.ts';
+import { pull, push, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
+
+export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
+
+/** Everything the screens share. */
+class AppState {
+  ready = $state(false);
+  conn = $state.raw<Connection | null>(null);
+  /** Text of each file downloaded from the data repo, by path. */
+  files = $state.raw<Record<string, string>>({});
+  logs = $state.raw<LogEntry[]>([]);
+  pending = $state(0);
+  busy = $state(false);
+  lastSync = $state<string | null>(null);
+  problem = $state<string | null>(null);
+  offline = $state(false);
+  storageError = $state(false);
+  /** Ticks every minute, so "5 min ago" stays right. */
+  now = $state(Date.now());
+
+  connected = $derived(!!this.conn?.token);
+  repoName = $derived(this.conn ? `${this.conn.owner}/${this.conn.repo}` : '');
+  kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
+
+  private db!: Db;
+  private again = false;
+
+  async start(): Promise<void> {
+    try {
+      this.db = await openDb();
+      this.conn = ((await this.db.get('kv', 'connection')) as Connection | undefined) ?? null;
+      this.lastSync = ((await this.db.get('kv', 'lastSync')) as string | undefined) ?? null;
+      await this.reload();
+    } catch {
+      this.storageError = true;
+    }
+    this.ready = true;
+    if (this.storageError) return;
+    navigator.storage?.persist?.().catch(() => {});
+    addEventListener('online', () => this.sync());
+    addEventListener('offline', () => (this.offline = true));
+    document.addEventListener('visibilitychange', () => {
+      this.now = Date.now();
+      if (document.visibilityState === 'visible') this.sync();
+    });
+    setInterval(() => (this.now = Date.now()), 60_000);
+    this.sync();
+  }
+
+  private async reload(): Promise<void> {
+    this.files = Object.fromEntries((await this.db.getAll('files')).map((f) => [f.path, f.text]));
+    this.logs = await this.db.getAll('logs');
+    this.pending = await this.db.count('outbox');
+  }
+
+  /** Reads a JSON file from the data repo. Null if it's missing or broken. */
+  json<T>(path: string): T | null {
+    try {
+      return JSON.parse(this.files[path]) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Inbox messages from this phone and from the repo, newest first. */
+  entries(type: LogType): LogEntry[] {
+    const all = new Map<string, LogEntry>();
+    for (const path of Object.keys(this.files)) {
+      if (!path.startsWith(`logs/${type}/`)) continue;
+      const entry = this.json<LogEntry>(path);
+      if (entry?.id) all.set(entry.id, entry);
+    }
+    for (const e of this.logs) if (e.type === type) all.set(e.id, e);
+    return [...all.values()].sort((a, b) => (a.id < b.id ? 1 : -1));
+  }
+
+  /** Saves an entry on the phone. It uploads by itself when there's a connection. */
+  async log(type: LogType, fields: Record<string, unknown>): Promise<void> {
+    const now = new Date();
+    await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields });
+    await this.reload();
+    void this.sync();
+  }
+
+  private client(): GitHub {
+    const { owner, repo, token } = this.conn!;
+    return new GitHub({ owner, repo, token: token! });
+  }
+
+  /** Uploads what's waiting, then downloads what's new. */
+  async sync(): Promise<void> {
+    if (!this.connected) return;
+    if (this.busy) {
+      this.again = true;
+      return;
+    }
+    this.busy = true;
+    try {
+      do {
+        this.again = false;
+        const gh = this.client();
+        const commit = await push(this.db, gh);
+        await pull(this.db, gh, commit);
+      } while (this.again);
+      this.lastSync = new Date().toISOString();
+      await this.db.put('kv', this.lastSync, 'lastSync');
+      this.problem = null;
+      this.offline = false;
+    } catch (e) {
+      this.offline = e instanceof GitHubError && e.kind === 'offline';
+      this.problem = this.offline ? null : explain(e);
+    } finally {
+      await this.reload().catch(() => {});
+      this.busy = false;
+    }
+  }
+
+  async connect(conn: Connection & { token: string }, done: (s: SetupStep) => void): Promise<void> {
+    if (this.busy) throw new Error('Still busy with the last upload. Please try again in a moment.');
+    this.busy = true;
+    try {
+      const [kit, template] = await Promise.all([import('virtual:kit'), import('virtual:data-template')]);
+      const changedRepo = this.conn && (this.conn.owner !== conn.owner || this.conn.repo !== conn.repo);
+      const gh = new GitHub(conn);
+      if (changedRepo) {
+        // Never show one repo's data while connected to another.
+        await gh.info();
+        await Promise.all([this.db.clear('files'), this.db.clear('logs'), this.db.delete('kv', 'pulledCommit')]);
+      }
+      const settings = JSON.parse(template.default['settings.json']);
+      settings.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const starter = { ...template.default, 'settings.json': JSON.stringify(settings, null, 2) + '\n' };
+      await setUpRepo(this.db, gh, kit.default, starter, done);
+      await this.db.put('kv', conn, 'connection');
+      this.conn = conn;
+      this.problem = null;
+      await this.reload();
+    } finally {
+      this.busy = false;
+    }
+    void this.sync();
+  }
+
+  /** Puts the latest instructions for Claude into the data repo. */
+  async updateKit(): Promise<void> {
+    await this.connect({ ...this.conn!, token: this.conn!.token! }, () => {});
+  }
+
+  async forgetToken(): Promise<void> {
+    const conn = { ...this.conn!, token: null, tokenExpires: null };
+    await this.db.put('kv', conn, 'connection');
+    this.conn = conn;
+    this.problem = null;
+  }
+}
+
+/** Turns an error into something a person can act on. */
+export function explain(e: unknown): string {
+  if (!(e instanceof GitHubError)) return e instanceof Error ? e.message : 'Something went wrong. Please try again.';
+  switch (e.kind) {
+    case 'offline': return "Can't reach GitHub. Check your connection and try again.";
+    case 'token': return "GitHub didn't accept the token. It may have expired or been copied incompletely.";
+    case 'permission': return 'The token can see your repo but can\'t save to it. Give it "Contents: Read and write" permission.';
+    case 'not-found': return "GitHub can't find that repo. Check the name, and that your token was given access to it.";
+    case 'rate-limit': return 'GitHub is asking the app to slow down. It will try again later.';
+    case 'conflict': return 'GitHub was busy saving something else. Please try again.';
+    default: return `GitHub reported a problem: ${e.message}`;
+  }
+}
+
+export const app = new AppState();
+
+/** Opens the Claude app with a command ready to send. */
+export function claudeLink(command: string): string {
+  return `https://claude.ai/code/new?repo=${encodeURIComponent(app.repoName)}&q=${encodeURIComponent(command)}`;
+}
+
+export const isInstalled = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+export const isIPhone = /iPhone|iPod/.test(navigator.userAgent);

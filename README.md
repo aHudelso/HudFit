@@ -2,7 +2,7 @@
 
 HudFit is a lifestyle and fitness web app for iPhone, with Claude as the coach behind it. You log workouts and meals on your phone, even offline. Claude reads those logs during a sync and writes back your plans, targets and replies.
 
-> **Status: Phase 0 (groundwork).** There is no app to run yet. Phase 1 builds it.
+> **Status: Phase 1 (foundation).** The app installs, connects to your data, and lets you message Claude. Workouts, meals and the rest come in later phases.
 
 ## How it works
 
@@ -16,8 +16,11 @@ There is no server to run. This public repo holds only the app's code. **Persona
 
 | Path | What it is |
 |---|---|
+| [setup_instructions.md](setup_instructions.md) | **Start here:** step-by-step setup |
 | [PROGRAMMING_PLAN.md](PROGRAMMING_PLAN.md) | The full design and the development phases |
-| [CLAUDE.md](CLAUDE.md) | The rules Claude follows when building the app or coaching |
+| [CLAUDE.md](CLAUDE.md) | The rules Claude follows when building the app |
+| [kit/](kit/) | The coaching rules and sync commands that HudFit adds to your private repo |
+| [src/](src/) | The app's code |
 | [docs/help.md](docs/help.md) | Help: acronyms, how-tos and troubleshooting |
 | [docs/science.md](docs/science.md) | The research behind the recommendations |
 | [schemas/](schemas/) | The format of every data file |

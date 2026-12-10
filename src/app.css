@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  --bg: #0a101d;
+  --bar: #0e1627;
+  --surface: #141f35;
+  --line: #26344f;
+  --ink: #e8eefc;
+  --muted: #9aabca;
+  --accent: #60a5fa;
+  --accent-strong: #2563eb;
+  --accent-soft: #1b3358;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; color: var(--ink); font: 16px/1.5 -apple-system, system-ui, 'Segoe UI', sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 19px; line-height: 1.25; margin: 0; }
+p { margin: 0; }
+ol, ul { margin: 0; padding-left: 22px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.error { color: var(--bad); }
+.card { background: var(--surface); border-radius: 16px; padding: 16px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.card.warn { border: 1px solid var(--warn); }
+label { display: grid; gap: 6px; font-weight: 500; }
+label .muted { font-weight: 400; }
+input, textarea { font: inherit; width: 100%; min-width: 0; min-height: 48px; padding: 11px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; }
+textarea { resize: vertical; }
+::placeholder { color: #7486a6; opacity: 1; }
+button, .button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); background: var(--accent-soft); }
+button.primary, .button.primary { background: var(--accent-strong); color: #fff; }
+button.danger { background: transparent; color: var(--bad); }
+button:active, .button:active { filter: brightness(1.15); }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

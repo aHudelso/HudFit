@@ -1,0 +1,88 @@
+<script lang="ts">
+  import type { Component } from 'svelte';
+  import Doc from '../modules/help/Doc.svelte';
+  import Inbox from '../modules/inbox/Inbox.svelte';
+  import More from '../modules/more/More.svelte';
+  import Settings from '../modules/more/Settings.svelte';
+  import Today from '../modules/today/Today.svelte';
+  import ComingSoon from './ComingSoon.svelte';
+  import Setup from './Setup.svelte';
+  import { app } from './state.svelte.ts';
+  import { update } from './update.svelte.ts';
+
+  interface Page { title: string; view: Component<any>; props?: Record<string, unknown>; tab: string }
+  const pages: Record<string, Page> = {
+    today: { title: 'Today', view: Today, tab: 'today' },
+    workout: { title: 'Workout', view: ComingSoon, props: { phase: 3, text: 'Your lifting notebook: sets, reps, weights and effort, even with no signal.' }, tab: 'workout' },
+    nutrition: { title: 'Nutrition', view: ComingSoon, props: { phase: 5, text: 'Describe what you ate, and see your calories, protein, carbs and fat.' }, tab: 'nutrition' },
+    goals: { title: 'Goals', view: ComingSoon, props: { phase: 2, text: 'Your goals in order, and an About me page that Claude keeps up to date.' }, tab: 'goals' },
+    more: { title: 'More', view: More, tab: 'more' },
+    inbox: { title: 'Claude inbox', view: Inbox, tab: 'more' },
+    help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
+    science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },
+    settings: { title: 'Settings', view: Settings, tab: 'more' },
+    setup: { title: 'Connect', view: Setup, tab: 'more' },
+  };
+  const tabs = [
+    { id: 'today', label: 'Today', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
+    { id: 'workout', label: 'Workout', icon: 'M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10' },
+    { id: 'nutrition', label: 'Nutrition', icon: 'M8 4v6a2 2 0 0 1-4 0V4M6 4v16M18 20v-6h-3V8c0-3 1.5-4 3-4z' },
+    { id: 'goals', label: 'Goals', icon: 'M6 21V4h12l-3 4 3 4H6' },
+    { id: 'more', label: 'More', icon: 'M5 12h.01M12 12h.01M19 12h.01' },
+  ];
+
+  const read = () => location.hash.replace(/^#\/?/, '').split('/')[0];
+  let route = $state(read());
+  const helping = $derived(!app.connected && route === 'help');
+  const id = $derived(app.connected || helping ? (route in pages ? route : 'today') : 'setup');
+  const page = $derived(pages[id]);
+  const View = $derived(page.view);
+  const back = $derived(helping || (page.tab === 'more' && id !== 'more' && app.connected));
+
+  function onHash() {
+    route = read();
+    scrollTo(0, 0);
+  }
+</script>
+
+<svelte:window onhashchange={onHash} />
+
+{#if app.ready}
+  <header>
+    {#if back}<a class="back" href={app.connected ? '#/more' : '#/setup'} aria-label="Back">‹</a>{/if}
+    <h1>{id === 'setup' && !app.connected ? 'HudFit' : page.title}</h1>
+  </header>
+  <main class:tabbed={app.connected}>
+    {#if update.ready}
+      <button class="banner" onclick={() => update.apply()}>A new version is ready. Tap to update.</button>
+    {/if}
+    {#if app.storageError}
+      <p class="card warn">HudFit can't save on this device. Turn off Private Browsing, then reopen the app.</p>
+    {:else}
+      {#key id}<View {...page.props} />{/key}
+    {/if}
+  </main>
+  {#if app.connected}
+    <nav>
+      {#each tabs as t (t.id)}
+        <a href="#/{t.id}" class:on={page.tab === t.id} aria-current={page.tab === t.id ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>
+          {t.label}
+        </a>
+      {/each}
+    </nav>
+  {/if}
+{/if}
+
+<style>
+  header { display: flex; align-items: center; gap: 4px; max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 16px 6px; }
+  .back { color: var(--accent); font-size: 38px; line-height: 1; width: 44px; height: 44px; margin-left: -14px; text-align: center; text-decoration: none; }
+  main { max-width: 640px; margin: 0 auto; padding: 10px 16px calc(env(safe-area-inset-bottom) + 32px); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  main.tabbed { padding-bottom: calc(env(safe-area-inset-bottom) + 100px); }
+  nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bar); border-top: 1px solid var(--line); padding: 6px 4px calc(env(safe-area-inset-bottom) + 4px); }
+  nav a { display: grid; justify-items: center; gap: 2px; min-height: 48px; align-content: center; color: var(--muted); font-size: 12px; text-decoration: none; }
+  nav a.on { color: var(--accent); }
+  nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  nav a:last-child svg { stroke-width: 4; }
+  .banner { width: 100%; }
+</style>

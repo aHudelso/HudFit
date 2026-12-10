@@ -1,0 +1,101 @@
+import type { Db, LogEntry } from './db.ts';
+import { GitHubError, type GitHub, type TreeEntry } from './github.ts';
+import { ulid } from './ids.ts';
+
+/** Log types the app can save so far, and the folder each one goes in. */
+const FOLDERS = { inbox: 'inbox' } as const;
+export type LogType = keyof typeof FOLDERS;
+
+export const logPath = (type: LogType, e: { id: string; date: string }) => `logs/${FOLDERS[type]}/${e.date.slice(0, 7)}/${e.id}.json`;
+
+/** Saves a log on the phone and queues it for upload, together, so neither can be lost. */
+export async function saveLog(db: Db, type: LogType, entry: LogEntry): Promise<void> {
+  const tx = db.transaction(['logs', 'outbox'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('logs').put(entry),
+    tx.objectStore('outbox').put({ path: logPath(type, entry), text: JSON.stringify(entry, null, 2) + '\n', rev: ulid() }),
+    tx.done,
+  ]);
+}
+
+/** Uploads everything in the outbox as one commit. Returns the new commit, if any. */
+export async function push(db: Db, gh: GitHub): Promise<string | null> {
+  const items = await db.getAll('outbox');
+  if (!items.length) return null;
+  const commit = await gh.commit(items, `phone: ${items.length} ${items.length === 1 ? 'entry' : 'entries'}`);
+  const tx = db.transaction('outbox', 'readwrite');
+  for (const item of items) {
+    // Keep anything that was saved again while this upload was running.
+    if ((await tx.store.get(item.path))?.rev === item.rev) await tx.store.delete(item.path);
+  }
+  await tx.done;
+  return commit;
+}
+
+/** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
+export function wanted(path: string): boolean {
+  if (path === '.hudfit/kit.json') return true;
+  if (path.startsWith('.') || path.includes('/.') || !/\.(json|md)$/.test(path)) return false;
+  if (path.startsWith('logs/')) return path.startsWith('logs/inbox/');
+  return !path.startsWith('processed/') && path !== 'README.md' && path !== 'CLAUDE.md';
+}
+
+/** Downloads whatever changed in the repo since last time. Returns true if anything did. */
+export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<boolean> {
+  const head = commit ?? (await gh.headCommit());
+  if ((await db.get('kv', 'pulledCommit')) === head) return false;
+  const remote = (await gh.list(head)).filter((e) => wanted(e.path));
+  const local = new Map((await db.getAll('files')).map((f) => [f.path, f.sha]));
+  const changed = remote.filter((e) => local.get(e.path) !== e.sha);
+
+  const texts = new Map<string, string>();
+  const queue = [...changed];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      for (let e: TreeEntry | undefined; (e = queue.shift()); ) texts.set(e.path, await gh.read(e.sha));
+    }),
+  );
+
+  const keep = new Set(remote.map((e) => e.path));
+  const tx = db.transaction(['files', 'kv'], 'readwrite');
+  for (const e of changed) tx.objectStore('files').put({ path: e.path, sha: e.sha, text: texts.get(e.path)! });
+  for (const path of local.keys()) if (!keep.has(path)) tx.objectStore('files').delete(path);
+  tx.objectStore('kv').put(head, 'pulledCommit');
+  await tx.done;
+  return true;
+}
+
+export type SetupStep = 'token' | 'private' | 'write' | 'read';
+
+/**
+ * Connects to a data repo for the first time, or refreshes Claude's files in it.
+ * Adds missing starter files, but never replaces the user's data.
+ */
+export async function setUpRepo(
+  db: Db, gh: GitHub, kit: Record<string, string>, template: Record<string, string>, done: (s: SetupStep) => void = () => {},
+): Promise<void> {
+  const { private: isPrivate } = await gh.info();
+  done('token');
+  if (!isPrivate) throw new Error('That repo is public. To protect your data, HudFit only connects to a private one.');
+  done('private');
+
+  let head: string;
+  try {
+    head = await gh.headCommit();
+  } catch (e) {
+    if (!(e instanceof GitHubError && (e.kind === 'empty' || e.kind === 'not-found'))) throw e;
+    await gh.createFirstFile({ path: 'README.md', text: template['README.md'] });
+    head = await gh.headCommit();
+  }
+  const existing = new Set((await gh.list(head)).map((e) => e.path));
+  const files = [...Object.entries(template).filter(([path]) => !existing.has(path)), ...Object.entries(kit)].map(([path, text]) => ({ path, text }));
+  const commit = await gh.commit(files, existing.has('.hudfit/kit.json') ? 'HudFit: update sync files' : 'HudFit: set up data folder');
+  done('write');
+
+  await db.delete('kv', 'pulledCommit');
+  await pull(db, gh, commit);
+  if ((await db.get('files', '.hudfit/kit.json'))?.text !== kit['.hudfit/kit.json']) {
+    throw new Error("It saved to GitHub, but what came back didn't match. Please try again.");
+  }
+  done('read');
+}
