@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/log-workout.schema.json",
+  "title": "Workout log",
+  "description": "One finished workout.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "type": {
+      "const": "workout"
+    },
+    "loggedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime",
+      "description": "When it was saved, with UTC offset"
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "The user's local date this entry counts toward"
+    },
+    "replaces": {
+      "$ref": "common.schema.json#/$defs/ulid",
+      "description": "ID of an earlier entry this one corrects"
+    },
+    "deleted": {
+      "type": "boolean",
+      "description": "With `replaces`: the earlier entry is removed and the rest of this entry is ignored"
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "startedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "endedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "plannedSessionId": {
+      "$ref": "common.schema.json#/$defs/slug",
+      "description": "Session in workout-plan.json, if it was planned"
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "As the user typed or picked it"
+          },
+          "exerciseId": {
+            "$ref": "common.schema.json#/$defs/slug",
+            "description": "Library ID. Absent until Claude matches a typed name."
+          },
+          "rpe": {
+            "$ref": "common.schema.json#/$defs/rpe"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reps": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "weightLb": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Total load shown by the user. For dumbbells, the weight of one. 0 for bodyweight."
+                },
+                "warmup": {
+                  "type": "boolean",
+                  "description": "Not counted in volume"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "reps",
+                "weightLb"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "name",
+          "sets"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "rest": {
+      "enum": [
+        "short",
+        "medium",
+        "long"
+      ]
+    },
+    "strengthRating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How strong did you feel? 1 = weak, 5 = very strong"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "loggedAt",
+    "date"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "deleted": [
+      "replaces"
+    ]
+  },
+  "if": {
+    "properties": {
+      "deleted": {
+        "const": true
+      }
+    },
+    "required": [
+      "deleted"
+    ]
+  },
+  "else": {
+    "required": [
+      "startedAt",
+      "endedAt",
+      "exercises"
+    ]
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000001",
+      "type": "workout",
+      "loggedAt": "2030-01-15T18:30:00-05:00",
+      "date": "2030-01-15",
+      "startedAt": "2030-01-15T17:40:00-05:00",
+      "endedAt": "2030-01-15T18:28:00-05:00",
+      "strengthRating": 4,
+      "rest": "medium",
+      "exercises": [
+        {
+          "name": "Incline DB press",
+          "exerciseId": "incline-db-press",
+          "rpe": 8,
+          "sets": [
+            {
+              "reps": 10,
+              "weightLb": 50
+            },
+            {
+              "reps": 9,
+              "weightLb": 50,
+              "note": "Used straps"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

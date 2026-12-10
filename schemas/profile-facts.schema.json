@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/profile-facts.schema.json",
+  "title": "Profile facts",
+  "description": "The bio in structured form. Leave out anything unknown.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "heightIn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "birthDate": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "sex": {
+          "enum": [
+            "male",
+            "female"
+          ]
+        },
+        "goalWeightLb": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "workoutWindows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/weekday"
+                },
+                "minItems": 1
+              },
+              "start": {
+                "$ref": "common.schema.json#/$defs/time"
+              },
+              "end": {
+                "$ref": "common.schema.json#/$defs/time"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "days",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "busy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/weekday"
+                },
+                "minItems": 1
+              },
+              "start": {
+                "$ref": "common.schema.json#/$defs/time"
+              },
+              "end": {
+                "$ref": "common.schema.json#/$defs/time"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "days",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "restDays": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/weekday"
+          }
+        },
+        "wakeTime": {
+          "$ref": "common.schema.json#/$defs/time"
+        },
+        "bedTime": {
+          "$ref": "common.schema.json#/$defs/time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "diet": {
+      "type": "object",
+      "properties": {
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Foods never to suggest"
+        },
+        "allergies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dislikes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "likes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schedule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "injuries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "active": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "supplements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dose": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "training": {
+      "type": "object",
+      "properties": {
+        "experience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "daysPerWeek": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "sessionMinutes": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "likes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dislikes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "preferences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Anything else"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "updatedAt": "2030-01-15T20:00:00Z",
+      "diet": {
+        "excluded": [
+          "example food"
+        ]
+      },
+      "training": {
+        "daysPerWeek": {
+          "min": 3,
+          "max": 4
+        }
+      }
+    }
+  ]
+}

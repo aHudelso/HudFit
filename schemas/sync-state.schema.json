@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/sync-state.schema.json",
+  "title": "Sync state",
+  "description": "When each sync last ran, and the last log each one has handled.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runs": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "sync",
+          "sync-food",
+          "plan-session",
+          "morning",
+          "evening"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "lastRunAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "lastRunAt",
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "handledLogs": {
+      "type": "object",
+      "description": "IDs of logs already handled, by folder. A list, not a 'newest ID', because a phone that was offline can upload old logs late.",
+      "propertyNames": {
+        "enum": [
+          "workouts",
+          "meals",
+          "weighins",
+          "checkins",
+          "updates",
+          "inbox",
+          "favorites"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/ulid"
+        },
+        "uniqueItems": true
+      }
+    },
+    "garmin": {
+      "type": "object",
+      "properties": {
+        "lastOkDate": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "calendar": {
+      "type": "object",
+      "properties": {
+        "lastOkAt": {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runs"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "runs": {
+        "sync-food": {
+          "lastRunAt": "2030-01-15T20:00:00Z",
+          "ok": true
+        }
+      },
+      "handledLogs": {
+        "meals": [
+          "01J00000000000000000000001"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/goal-progress.schema.json",
+  "title": "Goal progress",
+  "description": "Claude's report on each goal, and any suggested phase.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "suggestedPhase": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "$ref": "common.schema.json#/$defs/phase"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "phase",
+        "why"
+      ],
+      "additionalProperties": false
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "$ref": "common.schema.json#/$defs/ulid"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trend": {
+            "enum": [
+              "ahead",
+              "on-track",
+              "behind",
+              "unknown"
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "goalId",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "goals"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "goals": [
+        {
+          "goalId": "01J00000000000000000000001",
+          "summary": "Longest run is now 2 miles.",
+          "trend": "ahead"
+        }
+      ]
+    }
+  ]
+}

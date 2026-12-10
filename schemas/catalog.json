@@ -1,0 +1,167 @@
+{
+  "description": "Which schema checks which file in hudfit-data, and who may write it.",
+  "files": [
+    {
+      "path": "settings.json",
+      "schema": "settings.schema.json",
+      "writer": "phone",
+      "title": "Settings"
+    },
+    {
+      "path": "goals.json",
+      "schema": "goals.schema.json",
+      "writer": "phone",
+      "title": "Goals"
+    },
+    {
+      "path": "logs/workouts/**/*.json",
+      "schema": "log-workout.schema.json",
+      "writer": "phone",
+      "title": "Workout log"
+    },
+    {
+      "path": "logs/meals/**/*.json",
+      "schema": "log-meal.schema.json",
+      "writer": "phone",
+      "title": "Meal log"
+    },
+    {
+      "path": "logs/weighins/**/*.json",
+      "schema": "log-weighin.schema.json",
+      "writer": "phone",
+      "title": "Weigh-in log"
+    },
+    {
+      "path": "logs/checkins/**/*.json",
+      "schema": "log-checkin.schema.json",
+      "writer": "phone",
+      "title": "Check-in log"
+    },
+    {
+      "path": "logs/updates/**/*.json",
+      "schema": "log-update.schema.json",
+      "writer": "phone",
+      "title": "Personal update log"
+    },
+    {
+      "path": "logs/inbox/**/*.json",
+      "schema": "log-inbox.schema.json",
+      "writer": "phone",
+      "title": "Claude inbox log"
+    },
+    {
+      "path": "logs/favorites/**/*.json",
+      "schema": "log-favorite.schema.json",
+      "writer": "phone",
+      "title": "Favorite meal log"
+    },
+    {
+      "path": "profile/facts.json",
+      "schema": "profile-facts.schema.json",
+      "writer": "claude",
+      "title": "Profile facts"
+    },
+    {
+      "path": "profile/questions.json",
+      "schema": "profile-questions.schema.json",
+      "writer": "claude",
+      "title": "Claude's questions"
+    },
+    {
+      "path": "coach/training-status.json",
+      "schema": "training-status.schema.json",
+      "writer": "claude",
+      "title": "Training status"
+    },
+    {
+      "path": "coach/goal-progress.json",
+      "schema": "goal-progress.schema.json",
+      "writer": "claude",
+      "title": "Goal progress"
+    },
+    {
+      "path": "coach/streaks.json",
+      "schema": "streaks.schema.json",
+      "writer": "claude",
+      "title": "Streaks"
+    },
+    {
+      "path": "coach/notes/**/*.json",
+      "schema": "coach-note.schema.json",
+      "writer": "claude",
+      "title": "Coach note"
+    },
+    {
+      "path": "coach/inbox-status.json",
+      "schema": "inbox-status.schema.json",
+      "writer": "claude",
+      "title": "Inbox status"
+    },
+    {
+      "path": "plans/workout-plan.json",
+      "schema": "workout-plan.schema.json",
+      "writer": "claude",
+      "title": "Workout plan"
+    },
+    {
+      "path": "plans/nutrition-targets.json",
+      "schema": "nutrition-targets.schema.json",
+      "writer": "claude",
+      "title": "Nutrition targets"
+    },
+    {
+      "path": "plans/meal-ideas.json",
+      "schema": "meal-ideas.schema.json",
+      "writer": "claude",
+      "title": "Meal ideas"
+    },
+    {
+      "path": "plans/schedule.json",
+      "schema": "schedule.schema.json",
+      "writer": "claude",
+      "title": "Schedule"
+    },
+    {
+      "path": "libraries/exercises.json",
+      "schema": "exercises.schema.json",
+      "writer": "claude",
+      "title": "Exercise library"
+    },
+    {
+      "path": "libraries/foods.json",
+      "schema": "foods.schema.json",
+      "writer": "claude",
+      "title": "Food library"
+    },
+    {
+      "path": "processed/meals/**/*.json",
+      "schema": "processed-meal.schema.json",
+      "writer": "claude",
+      "title": "Processed meal"
+    },
+    {
+      "path": "processed/workouts/**/*.json",
+      "schema": "processed-workout.schema.json",
+      "writer": "claude",
+      "title": "Processed workout"
+    },
+    {
+      "path": "external/garmin/*.json",
+      "schema": "garmin-day.schema.json",
+      "writer": "claude",
+      "title": "Garmin day"
+    },
+    {
+      "path": "external/calendar/next-14-days.json",
+      "schema": "calendar.schema.json",
+      "writer": "claude",
+      "title": "Calendar"
+    },
+    {
+      "path": "sync-state.json",
+      "schema": "sync-state.schema.json",
+      "writer": "claude",
+      "title": "Sync state"
+    }
+  ]
+}

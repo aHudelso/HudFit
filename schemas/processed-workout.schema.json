@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/processed-workout.schema.json",
+  "title": "Processed workout",
+  "description": "A workout log with exercises matched and totals added.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "logId": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exerciseId": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "volumeLb": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hardSets": {
+            "type": "number",
+            "minimum": 0
+          },
+          "est1rmLb": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pr": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "volumeLb"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "totalVolumeLb": {
+      "type": "number",
+      "minimum": 0
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "processedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "logId",
+    "date",
+    "exercises",
+    "totalVolumeLb",
+    "processedAt"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "logId": "01J00000000000000000000001",
+      "date": "2030-01-15",
+      "exercises": [
+        {
+          "name": "Incline DB press",
+          "exerciseId": "incline-db-press",
+          "volumeLb": 950,
+          "hardSets": 2,
+          "est1rmLb": 66.7
+        }
+      ],
+      "totalVolumeLb": 950,
+      "processedAt": "2030-01-15T20:00:00Z"
+    }
+  ]
+}

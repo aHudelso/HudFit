@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/log-update.schema.json",
+  "title": "Personal update log",
+  "description": "Something new about the user, or an answer to one of Claude's questions. Feeds the bio.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "type": {
+      "const": "update"
+    },
+    "loggedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime",
+      "description": "When it was saved, with UTC offset"
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "The user's local date this entry counts toward"
+    },
+    "replaces": {
+      "$ref": "common.schema.json#/$defs/ulid",
+      "description": "ID of an earlier entry this one corrects"
+    },
+    "deleted": {
+      "type": "boolean",
+      "description": "With `replaces`: the earlier entry is removed and the rest of this entry is ignored"
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "questionId": {
+      "$ref": "common.schema.json#/$defs/ulid",
+      "description": "The question in profile/questions.json this answers"
+    },
+    "source": {
+      "enum": [
+        "update",
+        "questionnaire",
+        "question"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Questionnaire section"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "loggedAt",
+    "date"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "deleted": [
+      "replaces"
+    ]
+  },
+  "if": {
+    "properties": {
+      "deleted": {
+        "const": true
+      }
+    },
+    "required": [
+      "deleted"
+    ]
+  },
+  "else": {
+    "required": [
+      "text"
+    ]
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000001",
+      "type": "update",
+      "loggedAt": "2030-01-15T18:30:00-05:00",
+      "date": "2030-01-15",
+      "text": "I can only train in the evening now"
+    }
+  ]
+}

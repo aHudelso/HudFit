@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/coach-note.schema.json",
+  "title": "Coach note",
+  "description": "A short message on the Today screen.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "kind": {
+      "enum": [
+        "coach",
+        "nutrition",
+        "morning",
+        "evening"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "showUntil": {
+      "$ref": "common.schema.json#/$defs/date"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "createdAt",
+    "kind",
+    "text"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000001",
+      "createdAt": "2030-01-15T20:00:00Z",
+      "kind": "coach",
+      "text": "Nice work today."
+    }
+  ]
+}

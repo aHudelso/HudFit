@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/schedule.schema.json",
+  "title": "Schedule",
+  "description": "Suggested plan for the next 7 days.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "start": {
+            "$ref": "common.schema.json#/$defs/time"
+          },
+          "end": {
+            "$ref": "common.schema.json#/$defs/time"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "workout",
+              "run",
+              "recovery",
+              "meal",
+              "commitment",
+              "other"
+            ]
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ]
+          },
+          "sessionId": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "calendarEventId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Set once it's on the HudFit calendar"
+          }
+        },
+        "required": [
+          "date",
+          "title",
+          "kind",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "blocks"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "blocks": [
+        {
+          "date": "2030-01-16",
+          "start": "18:00",
+          "end": "18:45",
+          "title": "Push day",
+          "kind": "workout",
+          "status": "proposed"
+        }
+      ]
+    }
+  ]
+}

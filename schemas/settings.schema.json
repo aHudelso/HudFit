@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/settings.schema.json",
+  "title": "Settings",
+  "description": "Display preferences.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "IANA name, such as America/New_York"
+    },
+    "weightUnit": {
+      "enum": [
+        "lb",
+        "kg"
+      ]
+    },
+    "foodUnit": {
+      "enum": [
+        "g",
+        "oz"
+      ]
+    },
+    "theme": {
+      "enum": [
+        "dark"
+      ]
+    },
+    "defaultRest": {
+      "enum": [
+        "short",
+        "medium",
+        "long"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "timezone",
+    "weightUnit",
+    "foodUnit"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "timezone": "America/New_York",
+      "weightUnit": "lb",
+      "foodUnit": "g"
+    }
+  ]
+}

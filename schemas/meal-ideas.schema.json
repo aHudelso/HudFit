@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/meal-ideas.schema.json",
+  "title": "Meal ideas",
+  "description": "Suggestions for hitting targets.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "ideas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack",
+              "any"
+            ]
+          },
+          "eatingOut": {
+            "type": "boolean"
+          },
+          "macros": {
+            "$ref": "common.schema.json#/$defs/macros"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "ideas"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "ideas": [
+        {
+          "title": "Chicken and rice bowl",
+          "macros": {
+            "kcal": 550,
+            "proteinG": 45,
+            "carbsG": 60,
+            "fatG": 12
+          }
+        }
+      ]
+    }
+  ]
+}

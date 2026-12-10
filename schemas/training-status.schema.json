@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/training-status.schema.json",
+  "title": "Training status",
+  "description": "The app's own lifting status.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "productive",
+        "maintaining",
+        "overreaching",
+        "recovering",
+        "detraining",
+        "not-enough-data"
+      ]
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deloadSuggested": {
+      "type": "boolean"
+    },
+    "muscleVolume": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "muscle": {
+            "$ref": "common.schema.json#/$defs/muscle"
+          },
+          "hardSets7d": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hardSets14d": {
+            "type": "number",
+            "minimum": 0
+          },
+          "volumeLb7d": {
+            "type": "number",
+            "minimum": 0
+          },
+          "volumeLb14d": {
+            "type": "number",
+            "minimum": 0
+          },
+          "targetMin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "targetMax": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "muscle",
+          "hardSets7d"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cardio": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "garmin"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Garmin's label"
+        },
+        "vo2max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "status"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "status": "productive",
+      "updatedAt": "2030-01-15T20:00:00Z",
+      "reason": "Volume and weights are both up."
+    }
+  ]
+}

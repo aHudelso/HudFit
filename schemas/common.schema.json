@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "description": "Building blocks used by the other schemas.",
+  "$defs": {
+    "ulid": {
+      "type": "string",
+      "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "description": "Unique ID that sorts by creation time"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "description": "Local time, 24-hour"
+    },
+    "weekday": {
+      "enum": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Readable ID, such as incline-db-press"
+    },
+    "phase": {
+      "enum": [
+        "cutting",
+        "maintaining",
+        "bulking"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "muscle": {
+      "enum": [
+        "chest",
+        "back",
+        "shoulders",
+        "biceps",
+        "triceps",
+        "forearms",
+        "core",
+        "quads",
+        "hamstrings",
+        "glutes",
+        "calves"
+      ]
+    },
+    "equipment": {
+      "enum": [
+        "barbell",
+        "dumbbell",
+        "machine",
+        "cable",
+        "bodyweight",
+        "kettlebell",
+        "band",
+        "other"
+      ]
+    },
+    "rpe": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "multipleOf": 0.5
+    },
+    "macros": {
+      "type": "object",
+      "properties": {
+        "kcal": {
+          "type": "number",
+          "minimum": 0
+        },
+        "proteinG": {
+          "type": "number",
+          "minimum": 0
+        },
+        "carbsG": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fatG": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kcal",
+        "proteinG",
+        "carbsG",
+        "fatG"
+      ],
+      "additionalProperties": false
+    },
+    "amount": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "enum": [
+            "g",
+            "oz",
+            "ml",
+            "portion"
+          ]
+        },
+        "portionName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required when unit is portion, such as 'large egg'"
+        }
+      },
+      "required": [
+        "quantity",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "unit": {
+            "const": "portion"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "portionName"
+        ]
+      }
+    },
+    "foodRef": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "library",
+            "reference"
+          ]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/slug"
+        }
+      },
+      "required": [
+        "source",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "mealItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "food": {
+          "$ref": "common.schema.json#/$defs/foodRef"
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "macros": {
+          "$ref": "common.schema.json#/$defs/macros"
+        },
+        "confidence": {
+          "$ref": "common.schema.json#/$defs/confidence"
+        }
+      },
+      "required": [
+        "name",
+        "macros"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

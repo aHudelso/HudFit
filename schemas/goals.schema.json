@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/goals.schema.json",
+  "title": "Goals",
+  "description": "Goals in priority order (first is most important) and the current phase.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/phase"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "phaseSince": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/ulid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "strength",
+              "physique",
+              "endurance",
+              "weight",
+              "nutrition",
+              "habit"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "achieved",
+              "archived"
+            ]
+          },
+          "createdAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What success looks like"
+          },
+          "targetDate": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "status",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "phase",
+    "goals"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "phase": "maintaining",
+      "goals": [
+        {
+          "id": "01J00000000000000000000001",
+          "title": "Run a 5K without stopping",
+          "type": "endurance",
+          "status": "active",
+          "createdAt": "2030-01-01T09:00:00-05:00",
+          "targetDate": "2030-06-01",
+          "why": "More energy"
+        }
+      ]
+    }
+  ]
+}

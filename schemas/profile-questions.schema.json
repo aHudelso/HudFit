@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/profile-questions.schema.json",
+  "title": "Claude's questions",
+  "description": "Questions Claude wants the user to answer.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/ulid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "askedAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "answered",
+              "dropped"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "askedAt",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "questions"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "questions": [
+        {
+          "id": "01J00000000000000000000001",
+          "text": "What time do you usually wake up?",
+          "askedAt": "2030-01-15T20:00:00Z",
+          "status": "open"
+        }
+      ]
+    }
+  ]
+}

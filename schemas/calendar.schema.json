@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/calendar.schema.json",
+  "title": "Calendar",
+  "description": "The next 14 days of events.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "pulledAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dateTime"
+              },
+              {
+                "$ref": "common.schema.json#/$defs/date"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dateTime"
+              },
+              {
+                "$ref": "common.schema.json#/$defs/date"
+              }
+            ]
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "work",
+              "school",
+              "travel",
+              "off",
+              "personal",
+              "hudfit",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end",
+          "allDay"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "events"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "events": [
+        {
+          "title": "Class",
+          "start": "2030-01-16T18:00:00-05:00",
+          "end": "2030-01-16T20:00:00-05:00",
+          "allDay": false,
+          "kind": "school"
+        }
+      ]
+    }
+  ]
+}

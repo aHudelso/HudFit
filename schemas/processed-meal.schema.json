@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/processed-meal.schema.json",
+  "title": "Processed meal",
+  "description": "Claude's reading of one meal log.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "logId": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/mealItem"
+      }
+    },
+    "total": {
+      "$ref": "common.schema.json#/$defs/macros"
+    },
+    "confidence": {
+      "$ref": "common.schema.json#/$defs/confidence"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "processedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "logId",
+    "date",
+    "items",
+    "total",
+    "processedAt"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "logId": "01J00000000000000000000001",
+      "date": "2030-01-15",
+      "items": [
+        {
+          "name": "Eggs",
+          "macros": {
+            "kcal": 140,
+            "proteinG": 12,
+            "carbsG": 1,
+            "fatG": 10
+          },
+          "confidence": "high"
+        }
+      ],
+      "total": {
+        "kcal": 140,
+        "proteinG": 12,
+        "carbsG": 1,
+        "fatG": 10
+      },
+      "processedAt": "2030-01-15T20:00:00Z"
+    }
+  ]
+}

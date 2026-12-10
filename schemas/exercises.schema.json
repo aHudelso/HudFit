@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/exercises.schema.json",
+  "title": "Exercise library",
+  "description": "Exercises the user does.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "equipment": {
+            "$ref": "common.schema.json#/$defs/equipment"
+          },
+          "primary": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/muscle"
+            },
+            "description": "A set counts as 1 for these",
+            "minItems": 1
+          },
+          "secondary": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/muscle"
+            },
+            "description": "A set counts as 0.5 for these"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The user's own names for it"
+          },
+          "region": {
+            "enum": [
+              "upper",
+              "lower",
+              "full"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "equipment",
+          "primary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "exercises"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "exercises": [
+        {
+          "id": "incline-db-press",
+          "name": "Incline DB press",
+          "equipment": "dumbbell",
+          "primary": [
+            "chest"
+          ],
+          "secondary": [
+            "shoulders",
+            "triceps"
+          ],
+          "aliases": [
+            "incline press"
+          ]
+        }
+      ]
+    }
+  ]
+}

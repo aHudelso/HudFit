@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/foods.schema.json",
+  "title": "Food library",
+  "description": "The user's own foods and meals. Takes priority over the built-in food data.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "macros": {
+            "$ref": "common.schema.json#/$defs/macros"
+          },
+          "per": {
+            "$ref": "common.schema.json#/$defs/amount",
+            "description": "The amount the macros describe"
+          },
+          "portions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "grams": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "name",
+                "grams"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "state": {
+            "enum": [
+              "raw",
+              "cooked"
+            ]
+          },
+          "confidence": {
+            "$ref": "common.schema.json#/$defs/confidence"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "macros",
+          "per"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "foods"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "foods": [
+        {
+          "id": "normal-protein-shake",
+          "name": "Protein shake",
+          "aliases": [
+            "normal shake"
+          ],
+          "macros": {
+            "kcal": 240,
+            "proteinG": 40,
+            "carbsG": 12,
+            "fatG": 3
+          },
+          "per": {
+            "quantity": 1,
+            "unit": "portion",
+            "portionName": "shake"
+          }
+        }
+      ]
+    }
+  ]
+}

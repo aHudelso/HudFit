@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/nutrition-targets.schema.json",
+  "title": "Nutrition targets",
+  "description": "Daily targets. Null until Claude has enough information.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "trainingDay": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/macros"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "restDay": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/macros"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "whyThisFits": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "trainingDay",
+    "restDay"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "trainingDay": {
+        "kcal": 2200,
+        "proteinG": 150,
+        "carbsG": 240,
+        "fatG": 70
+      },
+      "restDay": {
+        "kcal": 2000,
+        "proteinG": 150,
+        "carbsG": 190,
+        "fatG": 70
+      }
+    }
+  ]
+}

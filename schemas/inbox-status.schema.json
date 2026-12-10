@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/inbox-status.schema.json",
+  "title": "Inbox status",
+  "description": "Claude's reply to and status of every inbox item. `coach/backlog.md` is the readable version.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "inboxId": {
+            "$ref": "common.schema.json#/$defs/ulid"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "summarized",
+              "discussed",
+              "planned",
+              "done",
+              "declined"
+            ]
+          },
+          "reply": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          }
+        },
+        "required": [
+          "inboxId",
+          "status",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "items": [
+        {
+          "inboxId": "01J00000000000000000000001",
+          "status": "summarized",
+          "reply": "Yes, with light sets.",
+          "updatedAt": "2030-01-15T20:00:00Z"
+        }
+      ]
+    }
+  ]
+}

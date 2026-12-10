@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/garmin-day.schema.json",
+  "title": "Garmin day",
+  "description": "One day of Garmin data. Sleep is filed under the morning you woke up. Missing numbers are left out.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "date": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "pulledAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "sleep": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        }
+      },
+      "additionalProperties": false
+    },
+    "hrv": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lastNightMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "weeklyAvgMs": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "bodyBattery": {
+      "type": "object",
+      "properties": {
+        "high": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "atWake": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "stressAvg": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "restingHr": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "readiness": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "intensityMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "vo2max": {
+      "type": "number",
+      "minimum": 0
+    },
+    "trainingStatus": {
+      "type": "string",
+      "minLength": 1
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startedAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "minutes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "distanceMi": {
+            "type": "number",
+            "minimum": 0
+          },
+          "avgHr": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "startedAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "date",
+    "pulledAt"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "date": "2030-01-15",
+      "pulledAt": "2030-01-15T12:00:00Z",
+      "sleep": {
+        "score": 80,
+        "minutes": 440
+      },
+      "restingHr": 60
+    }
+  ]
+}
