@@ -1,7 +1,7 @@
 // Streaks, the data export, and tap-to-explain. All data here is made up.
 import 'fake-indexeddb/auto';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -121,6 +121,29 @@ describe('the export', () => {
     await db.put('kv', { owner: 'you', repo: 'hudfit-data', token: 'test-token', tokenExpires: null }, 'connection');
     const { files } = await collectData(db, gh);
     expect([...files.values()].map((b) => new TextDecoder().decode(b)).join()).not.toContain('test-token');
+  });
+});
+
+describe('setup guide', () => {
+  const guide = readFileSync('docs/setup-guide.md', 'utf8');
+  it('links to a private repo and a token that can only change files', () => {
+    const links = [...guide.matchAll(/\]\((https:[^)]+)\)/g)].map((m) => new URL(m[1]));
+    const repo = links.find((l) => l.pathname === '/new')!;
+    expect(Object.fromEntries(repo.searchParams)).toEqual({ name: 'hudfit-data', visibility: 'private' });
+    const token = links.find((l) => l.pathname.endsWith('/personal-access-tokens/new'))!;
+    expect(Object.fromEntries(token.searchParams)).toEqual({ name: 'HudFit phone', expires_in: '365', contents: 'write' });
+  });
+  it('links to parts of the full instructions that exist', () => {
+    const headings = [...readFileSync('setup_instructions.md', 'utf8').matchAll(/^#+ (.+?)\r?$/gm)].map((m) => m[1].toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-'));
+    const anchors = [...guide.matchAll(/\(\.\.\/setup_instructions\.md#([^)]+)\)/g)].map((m) => m[1]);
+    expect(anchors).toHaveLength(2);
+    for (const a of anchors) expect(headings).toContain(a);
+  });
+  it('names sync files that the app really installs', () => {
+    for (const f of ['CLAUDE.md', '.claude/commands/sync.md']) {
+      expect(guide).toContain(f);
+      expect(existsSync(join('kit', f)), f).toBe(true);
+    }
   });
 });
 

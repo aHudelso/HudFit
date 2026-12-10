@@ -1,18 +1,26 @@
 <script lang="ts">
   import { marked } from 'marked';
   import helpText from '../../../docs/help.md?raw';
+  import guideText from '../../../docs/setup-guide.md?raw';
   import scienceText from '../../../docs/science.md?raw';
+  import { app } from '../../app/state.svelte.ts';
 
-  let { doc, param = '' }: { doc: 'help' | 'science'; param?: string } = $props();
+  let { doc, param = '' }: { doc: 'help' | 'science' | 'guide'; param?: string } = $props();
+
+  const texts = { help: helpText, science: scienceText, guide: guideText };
+  // Links to other files go to this app's own repo on GitHub, worked out from the site's address.
+  const owner = /^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1];
+  const repoFiles = owner ? `https://github.com/${owner}${import.meta.env.BASE_URL}blob/HEAD/` : '';
 
   // These files ship with the app, so it's safe to show them as HTML. Never do this with data from a repo.
   const html = $derived.by(() => {
-    const source = doc === 'help' ? helpText : scienceText;
+    const source = texts[doc];
     const links = new Map([...source.matchAll(/^(\d+)\. .*\]\((https:[^)]+)\)\s*$/gm)].map((m) => [m[1], m[2]]));
     return marked
       .parse(source.replace(/^# .*\n/, ''), { async: false })
       // Turn numbers like [3] into links to that source.
       .replace(/\[(\d+)\]/g, (all, n) => (links.has(n) ? `<a class="cite" href="${links.get(n)}" aria-label="Source ${n}">${all}</a>` : all))
+      .replace(/<a href="\.\.\/([^"]+)">(.*?)<\/a>/g, (_, file, text) => (repoFiles ? `<a href="${repoFiles}${file}">${text}</a>` : text))
       .replaceAll('href="http', 'target="_blank" rel="noopener" href="http');
   });
   // svelte-ignore state_referenced_locally
@@ -54,17 +62,20 @@
   });
 </script>
 
+{#if doc !== 'guide'}
 <input id="search" type="search" bind:value={query} placeholder="Search" aria-label="Search this page" autocapitalize="off" autocorrect="off" />
 {#if !query.trim()}
   <div class="jump">
     {#each sections as s (s.title)}<button onclick={() => s.el.scrollIntoView()}>{s.title}</button>{/each}
   </div>
 {/if}
+{/if}
 {#if !found}<p class="muted">Nothing found. Try another word, or ask in the Claude inbox.</p>{/if}
 <div class="doc" bind:this={body}>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html html}
 </div>
+{#if doc === 'guide' && !app.connected}<a class="button primary" href="#/setup">Go to the connect screen</a>{/if}
 
 <style>
   .jump { display: flex; flex-wrap: wrap; gap: 8px; }

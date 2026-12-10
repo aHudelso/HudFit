@@ -43,6 +43,7 @@
     more: { title: 'More', view: More, tab: 'more' },
     inbox: { title: 'Claude inbox', view: Inbox, tab: 'more' },
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
+    guide: { title: 'Setup guide', view: Doc, props: { doc: 'guide' }, tab: 'more' },
     science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },
     settings: { title: 'Settings', view: Settings, tab: 'more' },
     export: { title: 'Export my data', view: Export, tab: 'more' },
@@ -66,7 +67,7 @@
   const parts = () => location.hash.replace(/^#\/?/, '').split('/');
   let route = $state(parts()[0]);
   let param = $state(decode(parts()[1] ?? ''));
-  const helping = $derived(!app.connected && route === 'help');
+  const helping = $derived(!app.connected && (route === 'help' || route === 'guide'));
   const id = $derived(app.connected || helping ? (route in pages ? route : 'today') : 'setup');
   const page = $derived(pages[id]);
   const View = $derived(page.view);

@@ -129,6 +129,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
+- **Setup guide** (under More): how to set up HudFit, for you or someone new.
 - **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
 - **Export my data** (under More): save a copy of everything.
 - **Settings** (under More): choose grams or ounces and your usual rest time, test your connection, replace your token, or see when Garmin and Google Calendar last updated.

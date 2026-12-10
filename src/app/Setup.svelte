@@ -55,6 +55,7 @@
       <li>Open <b>HudFit</b> from your home screen and connect there.</li>
     </ol>
     <p class="muted">The home screen app has its own storage, so connecting here in Safari wouldn't carry over.</p>
+    {#if !app.connected}<a class="button" href="#/guide">New here? See the setup guide</a>{/if}
     <button class="quiet" onclick={() => (skipInstall = true)}>Connect in Safari anyway</button>
   </div>
 {:else}
@@ -63,6 +64,7 @@
       <h2>Connect your data</h2>
       <p class="muted">Your logs go only to your own private GitHub repo.</p>
     </div>
+    {#if !app.connected}<a class="button" href="#/guide">New here? See the setup guide</a>{/if}
     <label>
       Private data repo
       <input id="repo" bind:value={repo} placeholder="username/hudfit-data" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" />

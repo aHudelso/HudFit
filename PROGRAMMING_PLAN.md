@@ -65,7 +65,7 @@ HudFit is a personal **lifestyle and fitness web app for iPhone**, with Claude a
 2. They make their own token (Section 2.2) and enter their repo name and token in HudFit's setup screen. Their phone only ever talks to their repo.
 3. For sync, each person needs **their own Claude account with Claude Code**, plus their own Garmin and calendar connections. Their data never touches yours.
 
-v1 is built for this from the start (no hard-coded names, repo chosen at setup). Inviting others comes later, with a setup guide written for non-programmers.
+v1 is built for this from the start (no hard-coded names, repo chosen at setup). The **setup guide** (`docs/setup-guide.md`) walks a new user through it in plain language. It's linked from the app's first screen, and covers linking Claude or another AI assistant. Only Claude has been tested.
 
 ### 2.2 How the phone talks to the data
 
@@ -222,6 +222,7 @@ hudfit/
 ├── tests/
 ├── docs/
 │   ├── science.md               # evidence base with sources (also shown in the app)
+│   ├── setup-guide.md           # short setup guide for new users (shown in the app)
 │   ├── help.md                  # acronyms + how to use the app (shown in the Help module)
 │   └── new-user-guide.md        # later: plain-language setup for friends
 ├── templates/hudfit-data/       # starter files the app adds to a new data repo
@@ -394,7 +395,7 @@ These won't be built in v1, but v1 collects the data they need, so they start wi
 - A chat box calling the Claude API from your phone for instant meal parsing and questions. It's billed separately from your Claude subscription, through a Claude Console account, and capped by a spending limit you set. It doesn't need Cloudflare.
 
 **Friends**
-- Onboarding guide (Section 2.1). Competitions after that.
+- Onboarding guide: done (Section 2.1). Competitions come later.
 
 ---
 
@@ -419,7 +420,7 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **6. Garmin + Today** ✅ | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
 | **7. Calendar + schedule** ✅ | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** (built, needs your test) | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
-| **Later** | Progress module → Recovery module → Live Ask Claude → friend onboarding → competitions | — |
+| **Later** | Progress module → Recovery module → Live Ask Claude → competitions | — |
 
 ### Testing
 - **Unit tests** (Vitest): progression engine, volume math, rings, portion calculator, gap suggestions, food matching, rolling weight average, outbox, file naming.

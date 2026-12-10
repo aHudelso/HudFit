@@ -16,7 +16,8 @@ There is no server to run. This public repo holds only the app's code. **Persona
 
 | Path | What it is |
 |---|---|
-| [setup_instructions.md](setup_instructions.md) | **Start here:** step-by-step setup |
+| [docs/setup-guide.md](docs/setup-guide.md) | **Start here:** a short setup guide for new users (also in the app) |
+| [setup_instructions.md](setup_instructions.md) | The full setup, including publishing your own copy, Garmin and Google Calendar |
 | [PROGRAMMING_PLAN.md](PROGRAMMING_PLAN.md) | The full design and the development phases |
 | [CLAUDE.md](CLAUDE.md) | The rules Claude follows when building the app |
 | [kit/](kit/) | The coaching rules and sync commands that HudFit adds to your private repo |
