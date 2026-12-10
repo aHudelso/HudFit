@@ -124,7 +124,7 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
-- **Today:** your phase, plan, food so far, **Insights** from your Garmin data, messages and questions from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
+- **Today:** your phase, training, cardio and recovery at the top, then **Insights** from your Garmin data, your sleep and recovery in the morning, and a summary of your day in the evening. Below those are your plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. Tap **Recovery** to jump to **This morning**, and **Today's schedule** to see **My week**.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
@@ -223,7 +223,7 @@ Good to know:
 Each ring fills as you get closer to the day's target. Training days have more carbs than rest days. Protein stays the same.
 
 - **Next meal** suggests what to aim for at your next meal. It splits what's left today across the meals you usually eat, and changes as you log.
-- **Close the gap** appears later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
+- **Close the gap** appears on **Nutrition**, just under the rings and overview, later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
 - **Ideas from Claude** are suggestions, not a strict plan.
 
 ### The overview
@@ -259,7 +259,7 @@ To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructi
 **In the morning**
 1. Open **Garmin Connect** so your watch syncs.
 2. On **Today**, tap **Morning sync**. In Claude, check that the environment says **HudFit**, then send it.
-3. **This morning** shows your sleep, HRV, Body Battery, resting heart rate and recovery. If today's workout was made lighter, the plan says why. Claude never makes it harder.
+3. **This morning** (below **Insights**) shows your sleep, HRV, Body Battery, resting heart rate and recovery. Your recovery also shows in a word at the top of Today: **Recovered**, **Ease off** or **Take it easy**. If today's workout was made lighter, the plan says why. Claude never makes it harder.
 
 **In the evening,** at about 9 pm, **This evening** appears by itself with your steps, intensity minutes, stress and Body Battery.
 

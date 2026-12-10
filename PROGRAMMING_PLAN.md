@@ -287,11 +287,13 @@ None right now. New ones will be listed here as they come up.
 All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Goals · More** (Inbox, Help, Progress later, Science, Settings, Export).
 
 ### 5.1 Today (home)
-- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) and **cardio status** (the app's own, from VO2 max and recent cardio).
+Top to bottom: status strip, Insights, morning card, evening card, today's plan and schedule, diet summary, streaks, then Claude's messages and the sync buttons.
+
+- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) **cardio status** (the app's own, from VO2 max and recent cardio), and **recovery** in a word (*Recovered · Ease off · Take it easy*) once there's an estimate. Tapping recovery scrolls to the morning card.
 - **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, recovery (the app's own estimate), plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
 - **Today's plan:** workout or run card, schedule blocks, recovery block on rest days.
-- **Diet summary:** four rings, the remaining macros, and a "close the gap" card when one applies.
-- **Insights** (just above "close the gap"): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
+- **Diet summary:** four rings and the remaining macros. Tap to open Nutrition. "Close the gap" is only on the Nutrition screen.
+- **Insights** (just below the status strip): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
 - **Evening card** (from the scheduled run): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
 - Sync status chip.

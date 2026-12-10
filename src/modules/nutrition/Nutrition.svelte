@@ -58,10 +58,9 @@
 </div>
 
 <section class="card"><DaySummary {date} /></section>
-{#if date === now}<Overview />{/if}
+{#if date === now}<Overview /><GapCard />{/if}
 {#if date === now && needsYou}<TargetCard />{/if}
 <LogMeal {date} />
-{#if date === now}<GapCard />{/if}
 
 {#if planned.length}
   <section class="card">

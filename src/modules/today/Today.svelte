@@ -6,7 +6,6 @@
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from '../nutrition/DaySummary.svelte';
   import DayItems from '../schedule/DayItems.svelte';
-  import GapCard from '../nutrition/GapCard.svelte';
   import Insights from './Insights.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
@@ -34,6 +33,9 @@
   const noteFor = (kind: string) => notes.find((n) => n.kind === kind && localDate(new Date(n.createdAt)) === today)?.text;
   const messages = $derived(notes.filter((n) => n.kind !== 'morning' && n.kind !== 'evening').slice(0, 3));
   const tokenDays = $derived(app.conn?.tokenExpires ? daysUntil(app.conn.tokenExpires, today) : null);
+  /** One word for the status row. The full picture is in This morning. */
+  const recoveryWord = $derived(app.recovery.level && ({ good: 'Recovered', fair: 'Ease off', low: 'Take it easy' } as const)[app.recovery.level]);
+  const toMorning = () => document.getElementById('morning')?.firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   let updating = $state(false);
   let updateError = $state('');
 
@@ -51,9 +53,6 @@
 
 <div class="top"><p class="muted">{heading}</p><StatusChip /></div>
 
-<EveningCard note={noteFor('evening')} />
-<MorningCard note={noteFor('morning')} />
-
 <nav class="card status" aria-label="Your status">
   <a href="#/goals"><span class="muted small">Phase</span><b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set'}</b></a>
   {#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
@@ -62,7 +61,14 @@
   {#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
     <a href="#/training"><span class="muted small">Cardio</span><b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b></a>
   {/if}
+  {#if recoveryWord}
+    <button type="button" onclick={toMorning} aria-label="Recovery: {recoveryWord}. Show This morning"><span class="muted small">Recovery</span><b>{recoveryWord}</b></button>
+  {/if}
 </nav>
+
+<Insights />
+<div id="morning"><MorningCard note={noteFor('morning')} /></div>
+<EveningCard note={noteFor('evening')} />
 
 {#if app.draft}
   <section class="card">
@@ -86,8 +92,6 @@
   </a>
 {/if}
 <a class="card food" href="#/nutrition"><DaySummary date={today} link /></a>
-<Insights />
-<GapCard />
 <Streaks />
 
 {#if app.problem}
@@ -152,7 +156,10 @@
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
   .status { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
-  .status a { display: grid; align-content: start; min-height: 44px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .status a, .status button { display: grid; align-content: start; justify-items: start; min-height: 44px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .status button { background: none; border-radius: 0; padding: 0; font: inherit; font-weight: 400; text-align: left; }
+  #morning { display: contents; }
+  #morning > :global(*) { scroll-margin-top: 12px; }
   .phase { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink); text-decoration: none; }
   .adjusted { flex-basis: 100%; overflow-wrap: anywhere; }
   .week { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
