@@ -9,14 +9,25 @@ export interface InboxMessage extends LogEntry {
   replaces?: string;
 }
 /** Claude's answer to one message, from coach/inbox-status.json. */
-export interface InboxStatus { inboxId: string; status: string; reply?: string; updatedAt?: string }
+export interface InboxStatus {
+  inboxId: string; status: string; reply?: string; updatedAt?: string;
+  /** Set by /inbox when something waits for the next full sync. */
+  nextSync?: string;
+}
 export interface ThreadMessage {
   message: InboxMessage;
   reply?: string;
   /** Claude has answered this, or something after it, so it can't be changed. */
   locked: boolean;
 }
-export interface Thread { id: string; tag?: string; status?: string; messages: ThreadMessage[] }
+export interface Thread {
+  id: string; tag?: string; status?: string; messages: ThreadMessage[];
+  /** Claude answered, and will do the rest at the next full sync. */
+  followUp?: boolean;
+}
+
+/** Whether a thread has a message Claude hasn't answered yet. */
+export const waiting = (t: Thread) => t.messages.some((m, i) => !m.reply && !m.locked && (i > 0 || !t.status));
 
 const time = (iso: string | undefined) => Date.parse(iso ?? '') || 0;
 
@@ -53,6 +64,10 @@ export function inboxThreads(entries: LogEntry[], statuses: InboxStatus[]): Thre
     const found = messages.map((m) => versions.get(m.id)!.map((v) => status.get(v)).find((s) => s));
     const lastReply = found.findLastIndex((s) => s?.reply);
     const latest = found.filter((s) => s !== undefined).sort((a, b) => time(b.updatedAt) - time(a.updatedAt))[0];
-    return { id, tag: byId.get(id)!.tag, status: latest?.status, messages: messages.map((message, i) => ({ message, reply: found[i]?.reply, locked: i <= lastReply })) };
+    const followUp = found.some((s) => s?.nextSync);
+    return {
+      id, tag: byId.get(id)!.tag, status: latest?.status, ...(followUp ? { followUp } : {}),
+      messages: messages.map((message, i) => ({ message, reply: found[i]?.reply, locked: i <= lastReply })),
+    };
   }).sort((a, b) => time(b.messages.at(-1)!.message.loggedAt) - time(a.messages.at(-1)!.message.loggedAt) || (a.id < b.id ? 1 : -1));
 }

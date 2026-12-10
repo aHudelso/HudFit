@@ -20,6 +20,7 @@ Each schema defines the format of one kind of file in a user's private `hudfit-d
 | `coach/streaks.json` | [streaks.schema.json](streaks.schema.json) | Claude |
 | `coach/notes/**/*.json` | [coach-note.schema.json](coach-note.schema.json) | Claude |
 | `coach/inbox-status.json` | [inbox-status.schema.json](inbox-status.schema.json) | Claude |
+| `coach/nutrition-overview.json` | [nutrition-overview.schema.json](nutrition-overview.schema.json) | Claude |
 | `plans/workout-plan.json` | [workout-plan.schema.json](workout-plan.schema.json) | Claude |
 | `plans/nutrition-targets.json` | [nutrition-targets.schema.json](nutrition-targets.schema.json) | Claude |
 | `plans/meal-ideas.json` | [meal-ideas.schema.json](meal-ideas.schema.json) | Claude |
@@ -40,6 +41,7 @@ Each schema defines the format of one kind of file in a user's private `hudfit-d
 - **To correct a log**, add a new entry of the same kind whose `replaces` is the old entry's ID. Add `"deleted": true` to remove it.
 - **Photos** are JPEGs at `logs/media/YYYY-MM/<id>.jpg`. The log they belong to lists them in `photos`.
 - **Inbox conversations:** the user's reply to Claude is a new inbox entry whose `replyTo` is the first message's ID.
+- **Plain text** goes in every field the app shows (replies, notes, the nutrition overview): no Markdown, because the app shows no formatting there.
 - **IDs are ULIDs**, so the phone can create them offline. Library items use readable IDs like `incline-db-press`.
 - **`date` is the user's local date.** Day totals use it. Timestamps include a UTC offset.
 - **Weights are stored in lb** (`weightLb`), whatever the display setting.

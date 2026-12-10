@@ -3,6 +3,7 @@
   import DaySummary from './DaySummary.svelte';
   import GapCard from './GapCard.svelte';
   import LogMeal from './LogMeal.svelte';
+  import Overview from './Overview.svelte';
   import SyncFood from './SyncFood.svelte';
   import TargetCard from './TargetCard.svelte';
   import { app } from '../../app/state.svelte.ts';
@@ -57,6 +58,7 @@
 </div>
 
 <section class="card"><DaySummary {date} /></section>
+{#if date === now}<Overview />{/if}
 {#if date === now && needsYou}<TargetCard />{/if}
 <LogMeal {date} />
 {#if date === now}<GapCard />{/if}

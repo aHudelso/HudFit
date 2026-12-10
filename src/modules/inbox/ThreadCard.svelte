@@ -77,10 +77,11 @@
       {#if m.reply}
         <p class="text reply"><b>Claude:</b> <Jargon text={m.reply} /></p>
       {:else if !m.locked && (!first || !thread.status)}
-        <p class="muted small">Claude will reply at the next sync.</p>
+        <p class="muted small">Claude will reply at the next sync, or when you tap <b>Send to Claude now</b>.</p>
       {/if}
     </div>
   {/each}
+  {#if thread.followUp}<p class="muted small follow">Claude will do the rest at your next full sync.</p>{/if}
   {#if isOpen('reply', thread.id)}
     {@render box('Your reply', 'Send', reply)}
   {:else if answered}
@@ -98,6 +99,7 @@
   .actions { display: flex; margin-right: -12px; }
   .link { background: none; color: var(--accent); font-size: 14px; min-height: 44px; padding: 0 12px; }
   .link.bad { color: var(--bad); }
+  .follow { color: var(--accent); }
   .box { display: grid; gap: 10px; }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 </style>

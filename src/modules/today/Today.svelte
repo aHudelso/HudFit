@@ -7,6 +7,7 @@
   import DaySummary from '../nutrition/DaySummary.svelte';
   import DayItems from '../schedule/DayItems.svelte';
   import GapCard from '../nutrition/GapCard.svelte';
+  import Insights from './Insights.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
   import { CARDIO } from '../../core/garmin.ts';
@@ -85,6 +86,7 @@
   </a>
 {/if}
 <a class="card food" href="#/nutrition"><DaySummary date={today} link /></a>
+<Insights />
 <GapCard />
 <Streaks />
 

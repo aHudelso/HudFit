@@ -113,7 +113,8 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | Command | When |
 |---|---|
 | `/morning` | After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep, and lightens today's workout if your recovery is low. You can also tap **Morning sync** on Today. |
-| `/sync-food` | After logging meals the app didn't recognize. Claude counts them and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
+| `/sync-food` | After logging meals the app didn't recognize. Claude counts them, refreshes the **Overview** on Nutrition, and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
+| `/inbox` | When you want answers to your inbox messages without a full sync. It uses less of your Claude usage. You can also tap **Send to Claude now** in the Claude inbox. |
 | `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week around your calendar, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 | `/calendar` | Puts your planned week on your calendar. You can also tap **Update my calendar** in My week. |
@@ -123,12 +124,12 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
-- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
+- **Today:** your phase, plan, food so far, **Insights** from your Garmin data, messages and questions from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
-- **Nutrition:** log meals, and see your calories and macros against the day's target. Use the arrows to see other days.
+- **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
-- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
+- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
 - **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
 - **Export my data** (under More): save a copy of everything.
@@ -225,6 +226,12 @@ Each ring fills as you get closer to the day's target. Training days have more c
 - **Close the gap** appears later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
 - **Ideas from Claude** are suggestions, not a strict plan.
 
+### The overview
+Under the rings, **Overview** sums up how your last few days of eating went against your targets, and what to eat more or less of. It looks at training days and rest days separately, because their targets differ.
+
+- **Claude writes it** at each `/sync` and `/sync-food`, and it shows when it was updated.
+- **When Claude's is more than 2 days old,** HudFit writes a simpler one from your logs instead, so it's never stale. It counts only days that look fully logged, and never today, because today isn't over.
+
 ### Suggested calories and macros
 HudFit works out suggested targets by itself, even with no signal. They use your height, weight, age, sex, phase and how often you train. Once you've logged about a week of full days and a few weigh-ins, they also learn from how your weight responds to what you eat.
 
@@ -238,6 +245,11 @@ HudFit works out suggested targets by itself, even with no signal. They use your
 ### Talking to Claude in the inbox
 Claude answers your inbox messages at each full `/sync`. To keep a conversation going, tap **Reply** under the answer. Claude reads the whole conversation at the next sync.
 
+**Don't want to wait?** Tap **Send to Claude now** on the inbox page. It uploads anything waiting, then opens the Claude app with `/inbox` ready to send. Claude answers only your messages, so it's quicker and uses less of your Claude usage than a full sync.
+
+- Some things need a full sync, such as adding something to your bio or changing your plan, targets or calendar. Claude answers what it can and says **Claude will do the rest at your next full sync**.
+- Pain or anything urgent still gets a careful answer right away.
+
 - **Reply to decide.** If Claude suggests a change to your plan and you say yes, it makes the change then. You don't have to wait for a planning session. Calendar changes still need your OK in the Claude app.
 - **Fix a typo** with **Edit**, or remove a message with **Delete**. Both go away once Claude has answered.
 
@@ -250,6 +262,13 @@ To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructi
 3. **This morning** shows your sleep, HRV, Body Battery, resting heart rate and recovery. If today's workout was made lighter, the plan says why. Claude never makes it harder.
 
 **In the evening,** at about 9 pm, **This evening** appears by itself with your steps, intensity minutes, stress and Body Battery.
+
+**Insights** on Today shows your trends: steps, sleep score, sleep, HRV, resting heart rate, stress, Body Battery and intensity minutes. Each number is your daily average for the period you choose (3 days, 1 week, 2 weeks or 1 month). The arrow compares it with your normal, which is your average over the 4 weeks before that period.
+
+- **Green** means a change in a healthy direction, such as more sleep or a lower resting heart rate. **Red** means the other way. Changes under 3% show as **Steady**.
+- **No normal yet** means there isn't a week of history before the period. It fills in as Garmin data builds up.
+- Steps, stress and other all-day numbers count only finished days. Sleep and HRV count last night.
+- These are HudFit's own trends from your Garmin data, not Garmin's, so they may not match the Garmin Connect app. The card is hidden if there's no Garmin data.
 
 Good to know:
 - **Check-ins are optional.** Use **How do you feel?** and **How was today?** to tell Claude what the numbers can't.

@@ -1,5 +1,5 @@
 ---
-description: Count the meals logged since last time, and give a quick nutrition note
+description: Count the meals logged since last time, refresh the nutrition overview, and give a quick note
 ---
 
 Run a HudFit food sync. Follow `CLAUDE.md` throughout.
@@ -28,7 +28,7 @@ Its report has everything that's new:
 | `libraryIds` | Foods already in the user's library |
 | `target`, `eaten`, `left` | Today's target, what's been eaten, and what's left. `target` is null if neither you nor the user has set one yet. The app may show its own suggestion meanwhile. |
 
-If there are no meals, corrections or favorites, say so, give today's totals, and stop.
+If there are no meals, corrections or favorites, say so and give today's totals. If `coach/nutrition-overview.json` was updated today, stop there. Otherwise write it (step 4), then save (step 6), and skip the rest.
 
 ## 2. Count the meals
 
@@ -57,15 +57,34 @@ The library is `libraries/foods.json`. The app uses it to count meals instantly,
 
 Don't add one-off meals, and don't give two foods the same name or alias.
 
-## 4. Leave a note
+## 4. Write the overview
 
-Add one coach note at `coach/notes/YYYY-MM/<new id>.json`, with `kind: "nutrition"` and today as `showUntil`. Run the report again for updated totals.
+The app shows this under the rings on the Nutrition screen. Run `node .hudfit/nutrition.mjs --full` (after counting the meals), and write `coach/nutrition-overview.json`, replacing what's there:
+
+```json
+{ "schemaVersion": 1, "updatedAt": "<now, with UTC offset>", "text": "..." }
+```
+
+`text` is **2 to 4 plain sentences** addressed to the user: no lists, Markdown or emoji, because the app shows no formatting.
+
+1. **How the last few days went.** Use `last14Days`, leaving out today because it isn't over. Compare calories and macros with `currentTargets`, using `trainingDay` targets for days with `training: true` and `restDay` for the rest. Mention one or two real numbers, such as the average gap or how many days hit protein.
+2. **What to eat more or less of, and when.** Training days and rest days have different targets, so say if one kind keeps coming in over or under, and what to change ("add carbs around workouts", "go lighter on fats on rest days"). Name foods only from their library or meal ideas, and never anything excluded, allergic or disliked in `diet` in `profile/facts.json`.
+3. **Anything else worth knowing** from the weight trend (`weight`) or the phase, if there's room.
+
+- If fewer than 2 recent days are fully logged (`average.fullyLoggedDays`), don't judge their eating. Encourage logging full days instead.
+- If `currentTargets` is null, describe their eating without comparing it to a target.
+- Encourage, and never scold. Suggest eating less only when they were over target. If intake looks very low, follow the safety rules in `CLAUDE.md` instead.
+- The rings already show what's left today, so don't repeat it.
+
+## 5. Leave a note
+
+Add one coach note at `coach/notes/YYYY-MM/<new id>.json`, with `kind: "nutrition"` and today as `showUntil`. Use the totals from the report you just ran.
 
 One or two sentences: what's left today, and one practical idea that fits it. Be encouraging, and never scold. Respect the `diet` section of `profile/facts.json`: never suggest anything excluded, allergic or disliked. Skip the idea if it's late or the day is done.
 
 If today's intake looks very low, follow the safety rules in `CLAUDE.md` instead of praising it.
 
-## 5. Save
+## 6. Save
 
 1. In `sync-state.json`, set `runs.sync-food` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Keep everything else.
 2. Run `node .hudfit/nutrition.mjs --handled`.

@@ -10,6 +10,7 @@ The HudFit app installs and replaces this file, `.claude/commands/` and `.hudfit
 |---|---|
 | `/sync` or "sync" | `.claude/commands/sync.md` |
 | `/sync-food` or "sync food" | `.claude/commands/sync-food.md` |
+| `/inbox` or "answer my inbox" | `.claude/commands/inbox.md` |
 | `/plan-session` or "planning session" | `.claude/commands/plan-session.md` |
 | `/morning` or "morning sync" | `.claude/commands/morning.md`. In this repo, it never means any other kind of morning brief. |
 | `/calendar` or "add it to my calendar" | `.claude/commands/calendar.md` |

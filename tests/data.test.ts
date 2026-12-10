@@ -64,6 +64,13 @@ describe('validator', () => {
     expect(out).toMatch(/a\.json: not valid JSON/);
     expect(out).toMatch(/wrong-name\.json: no schema/);
   });
+  it('accepts the nutrition overview and inbox replies between syncs', () => {
+    put('coach/nutrition-overview.json', '{"schemaVersion":1,"updatedAt":"2030-01-15T20:00:00Z","text":"A good week."}');
+    put('sync-state.json', '{"schemaVersion":1,"runs":{"inbox":{"lastRunAt":"2030-01-15T20:00:00Z","ok":true}},"handledLogs":{"inbox":["01J00000000000000000000001"]}}');
+    expect(run()).toMatchObject({ code: 0 });
+    put('coach/nutrition-overview.json', '{"schemaVersion":1,"updatedAt":"2030-01-15T20:00:00Z","text":""}');
+    expect(run().code).toBe(1);
+  });
   it("only warns about the phone's files", () => {
     put('logs/inbox/2030-01/x.json', '{}');
     expect(run()).toMatchObject({ code: 0, out: expect.stringContaining('WARNING') });

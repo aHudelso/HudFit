@@ -98,6 +98,12 @@
       "title": "Inbox status"
     },
     {
+      "path": "coach/nutrition-overview.json",
+      "schema": "nutrition-overview.schema.json",
+      "writer": "claude",
+      "title": "Nutrition overview"
+    },
+    {
       "path": "plans/workout-plan.json",
       "schema": "workout-plan.schema.json",
       "writer": "claude",

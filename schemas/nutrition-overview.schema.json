@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/nutrition-overview.schema.json",
+  "title": "Nutrition overview",
+  "description": "Claude's short overview of the last few days of eating, shown under the rings on the Nutrition screen. Rewritten at each /sync and /sync-food. The app shows its own summary instead once this is more than 2 days old.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800,
+      "description": "2 to 4 sentences of plain text, addressed to the user. No formatting, because the app shows none."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "updatedAt",
+    "text"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "updatedAt": "2030-01-15T20:00:00Z",
+      "text": "Over the last 4 days you averaged 2,050 kcal, about 150 under target, and hit protein on 3 of them. You came in short on training days, so add a carb-rich snack before lifting. Rest days were right on target."
+    }
+  ]
+}

@@ -104,8 +104,9 @@ Nothing personal is stored on either one. Each session clones `hudfit-data`, wor
 
 | Command | Use | What Claude does | Speed |
 |---|---|---|---|
-| **`/sync-food`** | Several times a day, as your nutrition coach | Reads new meal logs only. Itemizes unrecognized meals into macros, updates the food library, refreshes today's remaining macros and the "close the gap" suggestions, and gives a short coaching note. Doesn't look at workouts. | Fast, about a minute after the session starts |
+| **`/sync-food`** | Several times a day, as your nutrition coach | Reads new meal logs only. Itemizes unrecognized meals into macros, updates the food library, refreshes today's remaining macros, the "close the gap" suggestions and the nutrition overview, and gives a short coaching note. Doesn't look at workouts. | Fast, about a minute after the session starts |
 | **`/sync`** | Daily or whenever you like (full) | Everything below. | A few minutes |
+| **`/inbox`** | When you want inbox answers without a full sync | Answers new inbox messages only, and leaves anything that needs a full sync marked for the next one. | Fast |
 | **`/plan-session`** | When you have time (usually on a computer) | Goes through the **feedback backlog one item at a time**, plus lifestyle and program changes. Saves decisions. | Conversation |
 | **`/morning`** | **You start it** after you wake up and your watch has synced to your phone | Pulls last night's Garmin sleep, HRV, Body Battery and resting HR, plus final numbers for yesterday. Adjusts **today's** workout if recovery is poor. Posts the morning card. | Quick |
 | **Evening run** (scheduled) | Automatic, **9:00 pm** every day | Pulls the day's Garmin stress, Body Battery, steps and intensity minutes. Posts the evening snapshot. | Automatic |
@@ -290,6 +291,7 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
 - **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, recovery (the app's own estimate), plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
 - **Today's plan:** workout or run card, schedule blocks, recovery block on rest days.
 - **Diet summary:** four rings, the remaining macros, and a "close the gap" card when one applies.
+- **Insights** (just above "close the gap"): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
 - **Evening card** (from the scheduled run): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
 - Sync status chip.
@@ -339,6 +341,7 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
 
 ### 5.4 Nutrition
 - **Top:** four **rings** (kcal, protein, carbs, fat) against today's target (training-day or rest-day), plus a line like "52 g protein · 610 kcal left".
+- **Overview** (under the rings): 2 to 4 plain sentences on how the last few days went against target, split by training and rest days, and what to eat more or less of. Claude writes `coach/nutrition-overview.json` at each `/sync` and `/sync-food`. When it's over 2 days old or missing, the phone writes a simpler one from fully logged days, which only suggests eating less when intake was over target.
 - **Suggested targets** (offline): the phone works out calories and macros from body stats, phase, training days, logged meals and the weight trend. They apply by themselves if nothing else is set. Otherwise the user is offered a change worth making, and accepts or declines it. The newer of Claude's targets and the user's choice wins. Claude can lock targets for health reasons, and the phone won't suggest any when the bio lists a condition or medication that makes a formula unsafe. GLP-1 medicines don't block suggestions. They get a lower protein target, a higher calorie floor and a short note instead.
 - **Next meal:** what's left today, split over the meals the user usually eats, and updated with every log.
 - **Ring updates:**
@@ -365,6 +368,7 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
 - At sync, Claude **acknowledges each item** with a short summary of possible answers, solutions or features. Questions get answered directly. Replies appear under each item in the app.
 - **Edit or delete** a message until Claude has replied. An edit is a new entry that replaces the old one.
 - **Reply** to Claude's answer to make it a thread. Each reply is a new entry that names the thread's first message. The sync reads the whole thread and answers the latest message, so small decisions don't have to wait for a planning session.
+- **Send to Claude now:** when a message is waiting, a button uploads anything pending and opens the Claude app with **`/inbox`**. It answers only the inbox, to save usage: no Garmin, calendar, reports, plan or target changes. What needs a full sync is answered as far as possible and marked with `nextSync` in `coach/inbox-status.json`, and the next `/sync` finishes it. The app shows "Claude will do the rest at your next full sync".
 - Each item goes into `coach/backlog.md` with a status (*new → summarized → discussed → planned → done / declined*).
 - `/plan-session` goes through open items **one at a time**, so nothing is forgotten.
 
@@ -457,5 +461,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings.
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now) and Insights on Today.
 2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).
