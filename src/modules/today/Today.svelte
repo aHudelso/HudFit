@@ -1,5 +1,7 @@
 <script lang="ts">
   import StatusChip from '../../app/StatusChip.svelte';
+  import DaySummary from '../nutrition/DaySummary.svelte';
+  import GapCard from '../nutrition/GapCard.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
   import { STATUS } from '../../core/training.ts';
@@ -60,6 +62,9 @@
     <b>{session.title}{isDone(session, app.workouts) ? ' ✓' : ''}</b>
   </a>
 {/if}
+
+<a class="card food" href="#/nutrition"><DaySummary date={today} /></a>
+<GapCard />
 
 {#if app.problem}
   <div class="card warn">
@@ -122,5 +127,6 @@
 
 <style>
   .phase { display: flex; justify-content: space-between; color: var(--ink); text-decoration: none; }
+  .food { color: var(--ink); text-decoration: none; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

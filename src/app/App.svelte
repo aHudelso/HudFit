@@ -8,12 +8,15 @@
   import AboutMe from '../modules/goals/AboutMe.svelte';
   import Goals from '../modules/goals/Goals.svelte';
   import Questionnaire from '../modules/goals/Questionnaire.svelte';
+  import Meal from '../modules/nutrition/Meal.svelte';
+  import Nutrition from '../modules/nutrition/Nutrition.svelte';
+  import Portions from '../modules/nutrition/Portions.svelte';
+  import QuickAdd from '../modules/nutrition/QuickAdd.svelte';
   import ExerciseHistory from '../modules/workout/ExerciseHistory.svelte';
   import Notebook from '../modules/workout/Notebook.svelte';
   import PastWorkout from '../modules/workout/PastWorkout.svelte';
   import Training from '../modules/workout/Training.svelte';
   import Workout from '../modules/workout/Workout.svelte';
-  import ComingSoon from './ComingSoon.svelte';
   import Setup from './Setup.svelte';
   import { app } from './state.svelte.ts';
   import { update } from './update.svelte.ts';
@@ -26,7 +29,10 @@
     past: { title: 'Past workout', view: PastWorkout, tab: 'workout', parent: 'workout' },
     training: { title: 'Training', view: Training, tab: 'workout', parent: 'workout' },
     exercise: { title: 'Exercise history', view: ExerciseHistory, tab: 'workout', parent: 'workout' },
-    nutrition: { title: 'Nutrition', view: ComingSoon, props: { phase: 5, text: 'Describe what you ate, and see your calories, protein, carbs and fat.' }, tab: 'nutrition' },
+    nutrition: { title: 'Nutrition', view: Nutrition, tab: 'nutrition' },
+    add: { title: 'Quick add', view: QuickAdd, tab: 'nutrition', parent: 'nutrition' },
+    portions: { title: 'Portions', view: Portions, tab: 'nutrition', parent: 'nutrition' },
+    meal: { title: 'Meal', view: Meal, tab: 'nutrition', parent: 'nutrition' },
     goals: { title: 'Goals', view: Goals, tab: 'goals' },
     about: { title: 'About me', view: AboutMe, tab: 'goals' },
     questionnaire: { title: 'Tell Claude about you', view: Questionnaire, tab: 'goals', parent: 'about' },

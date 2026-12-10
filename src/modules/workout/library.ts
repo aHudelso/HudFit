@@ -1,3 +1,4 @@
+import { slug } from '../../core/ids.ts';
 import type { LibraryExercise } from '../../core/workout.ts';
 
 /** Common exercises, so the list isn't empty on day one. Claude builds each user's own library from what they log. */
@@ -8,8 +9,6 @@ Barbell row, Dumbbell row, Seated cable row, Machine row, Lat pulldown, Pull-up,
 Overhead press, Dumbbell shoulder press, Shoulder press machine, Lateral raise, Rear delt fly, Shrug,
 Barbell curl, Dumbbell curl, Hammer curl, Preacher curl, Cable curl, Triceps pushdown, Overhead triceps extension, Skull crusher,
 Plank, Crunch, Cable crunch, Hanging leg raise, Russian twist`;
-
-export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const builtIn: LibraryExercise[] = NAMES.split(/,\s*/).map((name) => ({ id: slug(name), name }));
 

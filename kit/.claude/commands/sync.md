@@ -1,10 +1,10 @@
 ---
-description: Read what's new from the phone, update the bio, plan the week's workouts, and reply
+description: Read what's new from the phone, count meals, update the bio, plan the week, and reply
 ---
 
 Run a HudFit sync. Follow `CLAUDE.md` throughout.
 
-This version handles **personal updates, workouts, weekly workout plans, goals and inbox messages**. Nutrition targets, Garmin data and calendar schedules come in later versions, so don't write those files yet.
+This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, goals and inbox messages**. Garmin data and calendar schedules come in later versions, so don't write those files yet.
 
 ## 1. Get the latest
 
@@ -23,11 +23,15 @@ Read `sync-state.json`. An entry is new if its ID isn't in the matching `handled
 | `logs/updates/` | `handledLogs.updates` |
 | `logs/workouts/` | `handledLogs.workouts` |
 | `logs/weighins/` | `handledLogs.weighins` |
+| `logs/meals/` | `handledLogs.meals` |
+| `logs/favorites/` | `handledLogs.favorites` |
 | `logs/inbox/` | `handledLogs.inbox` |
 
 Ignore entries that a later entry deletes or replaces, but still mark both as handled.
 
-Run `node .hudfit/training.mjs` and keep its report for steps 4 to 6. Run it again if you change `libraries/exercises.json`.
+Run `node .hudfit/training.mjs` and keep its report for steps 4 to 7. Run it again if you change `libraries/exercises.json`.
+
+Run `node .hudfit/nutrition.mjs --full` too, for step 5. It reads the meals and weigh-ins for you, so don't open those logs.
 
 Then read `goals.json`, `profile/about-me.md`, `profile/facts.json`, `profile/questions.json`, `libraries/exercises.json`, `coach/goal-progress.json` and `coach/inbox-status.json`.
 
@@ -48,20 +52,43 @@ Do this first, because everything else depends on it. Work through the updates f
    - If the user typed their own name for an exercise that's already in the library, add their wording to its `aliases` instead of making a duplicate. Don't give two exercises the same alias.
    - If you can't tell what it is ("the hip machine by the window"), ask through `profile/questions.json`, and leave it out for now.
 2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
-3. **Weigh-ins:** update the current weight in `profile/facts.json` if there's a field for it. One reading isn't a trend.
-4. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume` and `cardio`.
-5. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
+3. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume` and `cardio`.
+4. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
 
 `logs/` is never edited, even to fix a typo.
 
-## 5. Goals (if there are any, or the phase isn't set)
+## 5. Nutrition
+
+### Count meals
+Follow steps 2 and 3 of `.claude/commands/sync-food.md`: count `mealsToCount`, and update the library. If there were any, run the report again.
+
+### Set the daily targets (`plans/nutrition-targets.json`)
+
+| Situation | Do this |
+|---|---|
+| No targets yet | Set them from `suggestedTargets` |
+| The phase changed, or body stats did | Set them again from `suggestedTargets` |
+| It's been 2 weeks or more since the last change, `weight.perWeekLb` isn't null, and the trend doesn't suit the phase | Adjust calories by 100 to 200 a day, using carbs first. Cutting should lose 0.5 to 1% a week, maintaining should stay within about 0.25%, and bulking should gain about 0.25 to 0.5%. |
+| `weight.warning` is present | Raise calories now |
+| None of these | Leave them alone. They need time to work. |
+
+- **Keep protein the same every day, with more carbs on training days.** `suggestedTargets` already does this. Round to the nearest 5 g.
+- If `suggestedTargets` has `missing`, ask for it through `profile/questions.json`, and leave the targets null. Don't guess body stats.
+- Lower protein, or choose different targets, when the bio calls for it. With kidney disease, diabetes, pregnancy, a history of disordered eating, or a medication that affects food, don't set a deficit or a high protein target. Say why, and suggest their doctor or a dietitian.
+- **`whyThisFits`:** one or two plain sentences with a real number. Say it's a starting point if it came from a formula. Set `updatedAt`.
+- If few days are fully logged (`average.fullyLoggedDays`), don't judge their eating by it. Encourage logging instead.
+
+### Meal ideas (`plans/meal-ideas.json`)
+Write 3 to 5 ideas that fill what the user usually misses in `average`, such as protein. Include one or two for **eating out** if they do that (`eatingOut: true`, with what to order). Give each rough `macros`. Follow `diet` in `profile/facts.json`: never anything excluded, allergic or disliked. These are suggestions, so don't write a full meal plan or a shopping list. Leave `date` out, and replace the ideas only if they're a week old or no longer fit.
+
+## 6. Goals (if there are any, or the phase isn't set)
 
 Update `coach/goal-progress.json`:
 
-- One entry per **active** goal. Judge progress from workout logs and what the user has told you. Meals and Garmin data aren't available yet. Without enough to go on, such as fewer than 3 workouts with that lift, use `"trend": "unknown"` and a short, useful summary, such as what you'll track. Never invent progress.
+- One entry per **active** goal. Judge progress from workout logs, what the user has told you, meals and the weight trend. Garmin data isn't available yet. Without enough to go on, such as fewer than 3 workouts with that lift, use `"trend": "unknown"` and a short, useful summary, such as what you'll track. Never invent progress.
 - **`suggestedPhase`:** include it only if `phase` is null or clearly works against the top goals. Explain why in a sentence, following `.hudfit/science.md`. Otherwise remove it.
 
-## 6. Plan the workouts
+## 7. Plan the workouts
 
 The plan is `plans/workout-plan.json`. It covers **today and the next 6 days**.
 
@@ -113,7 +140,7 @@ If the report's `deload.suggested` is true, make the new plan a lighter week, un
 - Cut the sets by about half and the weight by about 10%, with a `targetRpe` of 5 to 6 and the `hold` rule.
 - Explain why in `whyThisFits`. The user can say no.
 
-## 7. Reply to the inbox
+## 8. Reply to the inbox
 
 For each new message:
 
@@ -127,16 +154,16 @@ Then:
 
 If a message is really about the user's life ("I hurt my shoulder"), treat it as a personal update in step 3 too.
 
-## 8. Leave a note
+## 9. Leave a note
 
 If anything was new, add **one** coach note at `coach/notes/YYYY-MM/<new id>.json` with `kind: "coach"`. Say in a sentence or two what you did. Set `showUntil` to 2 days from today. If nothing was new, don't add one.
 
-## 9. Record the sync
+## 10. Record the sync
 
-In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else.
+In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else. Then run `node .hudfit/nutrition.mjs --handled`, which adds the meal, favorite and weigh-in IDs for you.
 
-## 10. Check, save and report
+## 11. Check, save and report
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.
-3. Reply with a short report: what changed in the bio, what you noticed in the workouts, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.
+3. Reply with a short report: what changed in the bio, what you noticed in the workouts and meals, any new targets and why, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.

@@ -4,6 +4,9 @@ import { openDb, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
+import { indexFoods, type Food } from '../core/food.ts';
+import { favoriteFoods, viewMeal, type Facts, type Favorite, type Meal, type Processed, type Targets } from '../core/nutrition.ts';
+import { reference } from '../data/reference.ts';
 import { current, workouts, type Draft, type LibraryExercise, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
@@ -50,6 +53,24 @@ class AppState {
     const all = this.json<{ questions?: Question[] }>('profile/questions.json')?.questions ?? [];
     return all.filter((q) => q.status === 'open' && !answered.has(q.id));
   });
+  private allMeals = $derived(this.everyEntry('meal') as Meal[]);
+  private processedMeals = $derived.by(() => {
+    const found = Object.keys(this.files).filter((p) => p.startsWith('processed/meals/')).map((p) => this.json<Processed>(p));
+    return new Map(found.filter((p): p is Processed => !!p?.logId).map((p) => [p.logId, p]));
+  });
+  /** Every meal, newest first, with its macros. */
+  meals = $derived(current(this.allMeals).sort((a, b) => (a.loggedAt < b.loggedAt ? 1 : -1)).map((m) => viewMeal(m, this.processedMeals.get(m.id))));
+  /** The user's own foods and favorites, then the built-in ones. */
+  foods = $derived.by((): Food[] => {
+    const own = (this.json<{ foods?: Food[] }>('libraries/foods.json')?.foods ?? []).filter((f) => f?.name && f.macros && f.per).map((f): Food => ({ ...f, source: 'library' }));
+    const handled = new Set(this.json<{ handledLogs?: { favorites?: string[] } }>('sync-state.json')?.handledLogs?.favorites ?? []);
+    const waiting = (this.entries('favorite') as Favorite[]).filter((f) => !handled.has(f.id));
+    return [...own, ...favoriteFoods(waiting, this.allMeals, this.processedMeals, own), ...reference];
+  });
+  foodIndex = $derived(indexFoods(this.foods));
+  targets = $derived(this.json<Targets>('plans/nutrition-targets.json'));
+  diet = $derived(this.json<Facts>('profile/facts.json')?.diet ?? {});
+  foodUnit = $derived(this.json<{ foodUnit?: 'g' | 'oz' }>('settings.json')?.foodUnit ?? 'g');
   kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
 
   private db!: Db;
@@ -95,6 +116,11 @@ class AppState {
 
   /** Entries of one kind, from this phone and from the repo, newest first. */
   entries(type: LogType): LogEntry[] {
+    return current(this.everyEntry(type)).sort((a, b) => (a.id < b.id ? 1 : -1));
+  }
+
+  /** Same, but unsorted and including entries that were corrected or deleted. */
+  private everyEntry(type: LogType): LogEntry[] {
     const all = new Map<string, LogEntry>();
     for (const path of Object.keys(this.files)) {
       if (!path.startsWith(logFolder(type))) continue;
@@ -102,7 +128,7 @@ class AppState {
       if (entry?.id) all.set(entry.id, entry);
     }
     for (const e of this.logs) if (e.type === type) all.set(e.id, e);
-    return current([...all.values()]).sort((a, b) => (a.id < b.id ? 1 : -1));
+    return [...all.values()];
   }
 
   /** Saves an entry on the phone. It uploads by itself when there's a connection. */

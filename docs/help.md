@@ -91,16 +91,16 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | Command | When |
 |---|---|
 | `/morning` | **Coming soon.** After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
-| `/sync-food` | **Coming soon.** After logging meals the app didn't recognize. Fast. |
-| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts, plans your week, looks at your goals, and replies to your inbox messages. |
+| `/sync-food` | After logging meals the app didn't recognize. Claude counts them and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week, looks at your goals, and replies to your inbox messages. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 
 **Coming soon:** the evening Garmin update, which runs by itself at 9:00 pm.
 
 ### Each part of the app
-- **Today:** your phase, messages and questions from Claude, and the buttons to sync or start a planning session. *Coming soon: your plan, food summary and recovery data.*
+- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. *Coming soon: recovery data.*
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status and the sets you've done for each muscle.
-- **Nutrition** *(coming soon)*: describe what you ate. Foods the app knows count right away. Others show as "pending" until the next `/sync-food`.
+- **Nutrition:** log meals, and see your calories and macros against the day's target. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
@@ -143,6 +143,30 @@ It depends on your **RPE** ratings, so try to fill them in.
 ### Lighter weeks
 Claude may plan a lighter week (a **deload**) when you show two or more signs of fatigue: effort creeping up, several low strength ratings, lifts getting weaker, or 8 weeks of steady training. If you don't want one, tell Claude.
 
+### How to log food
+There are three ways, all on **Nutrition**:
+
+- **Describe it.** Type what you ate, such as "2 eggs and a banana", and tap **I ate this**. If the app knows every food *and* every amount, it counts right away. Otherwise the meal is **pending** until Claude counts it at the next `/sync-food`.
+- **Quick add.** Search for foods and enter the amounts in grams, ounces or portions. It always counts right away.
+- **Portions.** Choose what you need, such as 50 g of protein, and a food. The app tells you how much to eat.
+
+Good to know:
+- **Tap Plan it** for something you haven't eaten yet. It doesn't count until you tap **I ate this**.
+- **Be specific to help Claude.** "Large bowl of chili, about 2 cups, with cheese" gets a better count than "chili".
+- **Want to show Claude a photo?** Add it to your `/sync-food` message in the Claude app.
+- **Rough estimate:** for a pending meal, you can enter your own guess. It counts right away and shows as **dashes** on the rings, until Claude replaces it.
+- **Fix a mistake:** tap the meal, then **Change this meal**. Your version always wins over Claude's.
+- **Favorites:** tap a meal you eat often, and save it under a name like "usual shake". Next time, just type that name.
+- Weigh **meat after cooking** unless the food's name says raw.
+
+### Reading the rings
+Each ring fills as you get closer to the day's target. Training days have more carbs than rest days. Protein stays the same.
+
+- **No targets yet?** Claude sets them at a full `/sync`. It needs your height, weight, birth date and sex, and asks for whatever is missing.
+- **Close the gap** appears later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
+- **Ideas from Claude** are suggestions, not a strict plan.
+- **Targets are estimates.** Claude adjusts them slowly as it sees your weight trend, so log meals and weigh-ins when you can.
+
 ### How your bio works
 1. Save an update in **About me**, or answer the questionnaire.
 2. It waits under **Added to your bio at the next sync**.
@@ -166,7 +190,10 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | Some sets are missing from a workout | Only confirmed (blue) sets are saved. Open the workout under **History** and tap **Correct this workout**. |
 | There's no workout plan | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then sync. |
 | My sets don't show up under **Training** | Claude needs to learn the exercise first. Sync, then look again. Sets below RPE 7 don't count. |
-| A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. |
+| A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. Until Claude has counted it, the meal stays pending. |
+| I don't have nutrition targets | Run a full `/sync`, not `/sync-food`. Then answer any questions from Claude on **Today**. |
+| Claude counted a meal wrong | Tap the meal, then **Change this meal**. |
+| `/sync-food` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |
 

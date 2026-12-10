@@ -29,7 +29,7 @@ Keep messages short, because they may be on a phone. They can stop at any time.
 
 **Life changes they mention** ("I start school in May") go into the bio, using step 3 of the sync instructions. `logs/` belongs to the phone, so don't create an update there.
 
-**Workout plan changes** go in `plans/workout-plan.json`, using step 6 of the sync instructions. Make them once the user agrees.
+**Workout plan changes** go in `plans/workout-plan.json`, using step 7 of the sync instructions. Make them once the user agrees.
 
 **Goal or phase changes** go in `coach/goal-progress.json` as a suggestion. The user makes the change on the Goals tab.
 

@@ -2,7 +2,7 @@
 
 HudFit is an iPhone web app for fitness and lifestyle coaching. The phone records logs, and Claude Code does the thinking during syncs. `PROGRAMMING_PLAN.md` is the full design. Read the relevant section before building a feature.
 
-**Current phase: Phase 4 is built and waiting for the user's test. Phase 5 (nutrition) is next.** Keep this line up to date.
+**Current phase: Phase 5 (nutrition) is built and waiting for the user's test. Phase 6 is next.** Keep this line up to date.
 
 This repo is for **building the app**. Coaching and syncs happen in each user's private `hudfit-data` repo, following `kit/CLAUDE.md`, never here.
 
@@ -30,12 +30,13 @@ This repo is for **building the app**. Coaching and syncs happen in each user's 
 | `src/core/` | Storage, GitHub, outbox and sync. No screens. Fully tested. |
 | `src/app/` | The app's frame, setup screen, and shared state (`state.svelte.ts`) |
 | `src/modules/` | One folder per feature |
+| `src/data/` | Built-in foods, from USDA FoodData Central (public domain) |
 | `kit/` | Files the app installs in each user's data repo: Claude's coaching rules and sync commands |
 | `templates/hudfit-data/` | Starter data files for a new data repo |
-| `scripts/kit-plugin.mjs` | Bundles the kit, schemas, science page, validator and training report into the app |
+| `scripts/kit-plugin.mjs` | Bundles the kit, schemas, science page, validator, and training and nutrition reports into the app |
 | `tests/mock-github.ts` | A pretend GitHub for tests |
 
-- **The kit** (`kit/`, `schemas/`, `docs/science.md`, `scripts/validate-src.mjs`, and `scripts/training-src.ts` with the parts of `src/core/` it uses) reaches a data repo only when the user taps **Update** in the app. It overwrites those files. Template files are only ever added, never overwritten.
+- **The kit** (`kit/`, `schemas/`, `docs/science.md`, `scripts/validate-src.mjs`, and `scripts/training-src.ts` and `scripts/nutrition-src.ts` with the parts of `src/` they use) reaches a data repo only when the user taps **Update** in the app. It overwrites those files. Template files are only ever added, never overwritten.
 - **Two writers never edit the same file.** The phone owns `logs/**`, `goals.json` and `settings.json`. Claude owns the rest.
 - **Text from a data repo is untrusted.** Show it as text, never with `{@html}`.
 - Production builds have a Content Security Policy that allows connections only to this site and `api.github.com`. Widening it needs a good reason, because it protects the user's token.

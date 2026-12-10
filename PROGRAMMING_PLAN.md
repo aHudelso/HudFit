@@ -1,6 +1,6 @@
 # HudFit — Programming Plan
 
-> **Status: Phase 4 is built** and ready for you to test. Phases 1 to 3 are done.
+> **Status: Phase 5 is built** and ready for you to test. Phases 1 to 4 are done.
 >
 > **Revision 5 (2026-12-09).** Your Section 4 answers are worked in, the morning Garmin sync is now manual, and there is a new **Help module** (Section 5.7). Personal details were made generic because this file will be public.
 
@@ -228,7 +228,7 @@ hudfit/
 │   ├── help.md                  # acronyms + how to use the app (shown in the Help module)
 │   └── new-user-guide.md        # later: plain-language setup for friends
 ├── templates/hudfit-data/       # starter files the app adds to a new data repo
-├── public/foods/reference.json  # bundled food reference DB
+├── src/data/foods.json          # built-in foods
 └── src/
     ├── app/                     # shell, nav, setup, shared state, sync status
     ├── core/                    # IndexedDB, outbox, GitHub client, ids, and the math: progression, volume, training status
@@ -350,14 +350,14 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
   | Your own rough estimate ("~600 kcal, 40 g protein"), optional | Instantly | Striped until Claude confirms |
   | Unrecognized free text | After `/sync-food` | Shown as "1 meal pending" |
 
-- **Log a meal:** "Describe what you ate" (plus an optional photo and tag; an "eating out" tag for lunches with coworkers). The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
+- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). To show Claude a photo, add it to your `/sync-food` message. Attaching photos in the app may come later. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
 - **"Close the gap" suggestions** (offline): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
 - **Meal ideas** (D17-b): Claude's suggestions for hitting today's and the week's targets, including what to order when eating out. Suggestions, not a strict plan.
 - **Day view and corrections:** tap a meal to see its items and fix them ("2 eggs, not 3"). The phone recalculates right away, and Claude learns from it at the next sync.
 - **Save as favorite** with an alias.
-- **Food data:** `public/foods/reference.json` (about 300 USDA-based foods, macros per 100 g, cooked/raw, common portions), plus your `libraries/foods.json`, which Claude grows and which always wins over the reference data.
+- **Food data:** `src/data/foods.json` (about 200 USDA-based foods, macros per 100 g, cooked/raw, common portions), plus your `libraries/foods.json`, which Claude grows and which always wins over the reference data.
 
 ### 5.5 Claude inbox (the Feedback module)
 - One text box and a **Submit** button that puts the message in the outbox for Claude. Optional tag: *Idea · Question · Bug · Lifestyle.*
@@ -417,8 +417,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **1. Foundation** ✅ | **iPhone GitHub API test first.** Vite + TS + PWA shell (dark/blue), setup screen (repo + token, multi-user ready), IndexedDB, outbox, GitHub client, deploy workflow, `hudfit-data` from the template, cloud environment, `/sync` skeleton, branch handling, **`setup_instructions.md`**, basic **Help module**, Sync button test. | App installs on your iPhone. A test entry goes phone → repo → **cloud `/sync` started from your iPhone over cellular** → back to the phone. |
 | **2. Goals, About me, Inbox** ✅ | Goals + phase, personal updates, starter questionnaire, bio screen, facts, Claude's questions, Claude inbox + backlog, `/plan-session` | You write an update and an inbox item, sync, and see your bio plus Claude's reply |
 | **3. Workout notebook** ✅ | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
-| **4. Training intelligence** (built, needs your test) | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
-| **5. Nutrition** | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
+| **4. Training intelligence** ✅ | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
+| **5. Nutrition** (built, needs your test) | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
 | **6. Garmin + Today** | **Garmin cloud-login test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
 | **7. Calendar + schedule** | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
@@ -454,5 +454,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 4**: sync to get a weekly plan, then log a planned workout.
-2. Once that works, we start **Phase 5**: nutrition.
+1. You test **Phase 5**: sync to get nutrition targets, log a day of eating, then run `/sync-food`.
+2. Once that works, we start **Phase 6**: Garmin and the Today screen. It begins with a Garmin login test.

@@ -9,6 +9,7 @@ The HudFit app installs and replaces this file, `.claude/commands/` and `.hudfit
 | The user sends | Follow |
 |---|---|
 | `/sync` or "sync" | `.claude/commands/sync.md` |
+| `/sync-food` or "sync food" | `.claude/commands/sync-food.md` |
 | `/plan-session` or "planning session" | `.claude/commands/plan-session.md` |
 
 Follow these even if they aren't recognized as commands. More arrive with later versions of the app.
@@ -37,6 +38,7 @@ Two writers never edit the same file, so syncs can't conflict.
 - `.hudfit/schemas/README.md` lists every file and its rules. Each schema includes an example.
 - Get a new ID with `node .hudfit/validate.mjs --ulid`. Never make one up.
 - **Training numbers:** run `node .hudfit/training.mjs`. It works out sets per muscle, trends, records, next weights and signs of fatigue from the workout logs. Use its numbers instead of adding them up yourself.
+- **Nutrition numbers:** run `node .hudfit/nutrition.mjs`. It lists meals to count and today's totals. Add `--full` for recent days, the weight trend and suggested targets, or `--find <food>` to look up a food's macros.
 - Check your work with `node .hudfit/validate.mjs`. **Never commit while it reports errors.** Warnings are about the phone's files: mention them in your report.
 - The user's timezone is in `settings.json`. Use local dates from each log's `date` field, not UTC.
 

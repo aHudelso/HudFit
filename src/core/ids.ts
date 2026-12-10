@@ -1,3 +1,6 @@
+/** A name turned into an ID, such as "Leg press" into "leg-press". */
+export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /** A unique ID that sorts by creation time and can be made offline. */
