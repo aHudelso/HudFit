@@ -114,7 +114,7 @@ describe('the export', () => {
     mock.offline = true;
     const { files, complete } = await collectData(db, gh);
     expect(complete).toBe(false);
-    expect([...files.keys()]).toEqual(['goals.json', 'logs/weighins/2030-01/B.json', 'plans/schedule.json']);
+    expect([...files.keys()]).toEqual(['goals.json', 'logs/weighins/2030-01/A.json', 'logs/weighins/2030-01/B.json', 'plans/schedule.json']);
   });
   it('never includes the token', async () => {
     const { db, gh } = await start('export-3');

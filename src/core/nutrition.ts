@@ -6,12 +6,21 @@ import { current, type PlanSession, type Workout } from './workout.ts';
 
 export interface Meal extends LogEntry { status: 'eaten' | 'planned'; description?: string; items?: MealItem[]; estimate?: Macros; eatingOut?: boolean; replaces?: string }
 export interface Processed { logId: string; date: string; items: MealItem[]; note?: string; confidence?: string }
-export interface Targets { trainingDay: Macros | null; restDay: Macros | null; whyThisFits?: string }
+export interface Targets {
+  trainingDay: Macros | null; restDay: Macros | null; whyThisFits?: string; updatedAt?: string;
+  /** Claude's way of saying these are for health reasons, so the app shouldn't suggest others. */
+  locked?: boolean;
+}
+/** Suggested targets the user accepted in the app. */
+export interface ChosenTargets { trainingDay: Macros; restDay: Macros; setAt: string }
+export type Body = NonNullable<Facts['body']>;
 export interface Weighin extends LogEntry { weightLb: number }
 export interface Favorite extends LogEntry { mealId: string; alias: string }
 export interface Facts {
   body?: { heightIn?: number; birthDate?: string; sex?: 'male' | 'female'; goalWeightLb?: number };
   diet?: { excluded?: string[]; allergies?: string[]; dislikes?: string[]; likes?: string[] };
+  health?: { conditions?: { name: string; note?: string }[]; medications?: { name: string; note?: string }[] };
+  training?: { daysPerWeek?: { min: number; max: number } };
 }
 
 const DAY = 86_400_000;
@@ -96,11 +105,13 @@ export function weightTrend(weighins: Weighin[], today: string): WeightTrend | n
 // --- Working out targets ---
 
 export interface SuggestedTargets { trainingDay: Macros; restDay: Macros; maintenanceKcal: number; basis: string }
+/** What the user really ate, and what their weight did. `days` is how many days that's based on. */
+export interface Measured { avgKcal: number; perWeekLb: number; days?: number }
 
 /** A starting point for daily targets (see docs/science.md). Says what's missing if it can't work them out. */
 export function suggestTargets(
   facts: Facts, weightLb: number | null, phase: string | null, trainingDaysPerWeek: number, today: string,
-  measured: { avgKcal: number; perWeekLb: number } | null = null,
+  measured: Measured | null = null, perWeekLb: number | null = null,
 ): SuggestedTargets | { missing: string[] } {
   const { heightIn, birthDate, sex, goalWeightLb } = facts.body ?? {};
   const missing = [...(heightIn ? [] : ['height']), ...(birthDate ? [] : ['birth date']), ...(sex ? [] : ['sex']), ...(weightLb ? [] : ['weight'])];
@@ -115,14 +126,19 @@ export function suggestTargets(
 
   // What they actually ate, adjusted for the weight they gained or lost. Kept near the formula in case meals went unlogged.
   const real = measured ? measured.avgKcal - (measured.perWeekLb * 3500) / 7 : null;
-  const maintenance = real === null ? formula : Math.max(formula * 0.8, Math.min(formula * 1.2, real));
+  // The more days it's based on, the more it counts.
+  const trust = Math.min(1, (measured?.days ?? 12) / 12);
+  const maintenance = real === null ? formula : formula * (1 - trust) + Math.max(formula * 0.8, Math.min(formula * 1.2, real)) * trust;
+  const bmi = kg / (heightIn * 0.0254) ** 2;
 
+  const least = sex === 'male' ? 1500 : 1200;
   let kcal = maintenance;
-  if (phase === 'cutting') kcal = Math.max(maintenance - Math.min((weightLb * 0.006 * 3500) / 7, maintenance * 0.22), sex === 'male' ? 1500 : 1200, resting * 0.95);
+  if (phase === 'cutting' && bmi >= 18.5) kcal = Math.max(maintenance - Math.min((weightLb * 0.006 * 3500) / 7, maintenance * 0.22), least, resting * 0.95);
   if (phase === 'bulking') kcal = maintenance * 1.12;
+  // Losing faster than 1% a week is too fast, whatever the formula says.
+  if (!measured && perWeekLb !== null && perWeekLb < -0.01 * weightLb) kcal = Math.max(kcal, maintenance * 0.95);
 
   // At a high body weight, base protein on the goal weight.
-  const bmi = kg / (heightIn * 0.0254) ** 2;
   const proteinKg = bmi >= 30 && goalWeightLb && goalWeightLb < weightLb ? goalWeightLb / 2.20462 : kg;
   const protein = proteinKg * (phase === 'cutting' ? 2 : 1.8);
 
@@ -135,10 +151,77 @@ export function suggestTargets(
     return { kcal: Math.round((p * 4 + c * 4 + f * 9) / 10) * 10, proteinG: p, carbsG: c, fatG: f };
   };
   return {
-    trainingDay: day(kcal + (shift * (7 - days)) / 7), restDay: day(kcal - (shift * days) / 7),
+    trainingDay: day(kcal + (shift * (7 - days)) / 7), restDay: day(Math.max(kcal - (shift * days) / 7, Math.min(kcal, least))),
     maintenanceKcal: Math.round(maintenance / 10) * 10,
     basis: real === null ? 'a formula, until there are enough meals and weigh-ins to measure it' : 'logged meals compared with the weight trend',
   };
+}
+
+/** How the user has been eating, training and weighing in lately. */
+export function habits(d: { meals: MealView[]; weighins: Weighin[]; workouts: Workout[]; sessions: PlanSession[]; trainingDaysPerWeek?: number }, today: string) {
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, -i)).map((date) => {
+    const on = d.meals.filter((v) => v.meal.date === date);
+    const t = dayTotals(on);
+    return { date, training: isTrainingDay(date, d.workouts, d.sessions, today), meals: on.filter((v) => v.meal.status === 'eaten').length, ...t.total, ...(t.pending ? { pending: t.pending } : {}) };
+  });
+  const trend = weightTrend(d.weighins, today);
+  // Only days that look fully logged: two meals or more, nothing pending, and a believable total.
+  const complete = days.slice(1).filter((x) => x.meals >= 2 && !x.pending && x.kcal >= 1000);
+  const avg = (k: keyof Macros) => (complete.length ? Math.round(complete.reduce((n, x) => n + x[k], 0) / complete.length) : null);
+  const measured: Measured | null = complete.length >= 7 && trend?.perWeekLb != null ? { avgKcal: avg('kcal')!, perWeekLb: trend.perWeekLb, days: complete.length } : null;
+  const recentWorkouts = new Set(d.workouts.filter((w) => w.date > addDays(today, -28) && w.date <= today).map((w) => w.date)).size / 4;
+  const perWeek = d.sessions.length ? new Set(d.sessions.filter((s) => s.kind === 'lift' || s.kind === 'run').map((s) => s.date)).size : recentWorkouts || d.trainingDaysPerWeek || 3;
+  const mealsPerDay = complete.length >= 3 ? Math.max(3, Math.min(6, Math.round(complete.reduce((n, x) => n + x.meals, 0) / complete.length))) : 3;
+  return { days, complete, avg, trend, measured, perWeek: Math.round(perWeek), mealsPerDay };
+}
+
+/** Conditions and medicines where a formula could do harm, so only Claude or a professional should choose. */
+const NEEDS_CARE = /kidney|renal|dialysis|diabet|insulin|metformin|semaglutide|tirzepatide|ozempic|wegovy|mounjaro|zepbound|liraglutide|glp-?1|pregnan|breast ?feed|postpartum|eating disorder|disordered eating|anorexi|bulimi|binge|\bliver|cirrhosis|heart failure|phenylketonuria|\bpku\b|lithium|bariatric|gastric (bypass|sleeve)/i;
+export const needsCare = (f: Facts): boolean => [...(f.health?.conditions ?? []), ...(f.health?.medications ?? [])].some((x) => NEEDS_CARE.test(`${x.name} ${x.note ?? ''}`));
+
+/** Whichever was set last: Claude's targets, or a suggestion the user accepted. */
+export function activeTargets(claude: Targets | null, chosen: ChosenTargets | null | undefined): { targets: Targets | null; from: 'claude' | 'phone' | null } {
+  const set = !!(claude?.trainingDay || claude?.restDay);
+  if (claude?.locked || (set && !(chosen && Date.parse(chosen.setAt) > Date.parse(claude!.updatedAt ?? '2000-01-01')))) return { targets: claude, from: 'claude' };
+  return chosen ? { targets: { trainingDay: chosen.trainingDay, restDay: chosen.restDay, updatedAt: chosen.setAt }, from: 'phone' } : { targets: null, from: null };
+}
+
+const average = (t: { trainingDay: Macros | null; restDay: Macros | null }, k: keyof Macros) => ((t.trainingDay ?? t.restDay)![k] + (t.restDay ?? t.trainingDay)![k]) / 2;
+/** Whether a suggestion is different enough from the current targets to be worth changing them. Small or frequent changes aren't. */
+export function worthChanging(now: Targets, s: SuggestedTargets, today: string, phaseSince?: string): boolean {
+  if (!now.trainingDay && !now.restDay) return true;
+  const kcal = Math.abs(average(now, 'kcal') - average(s, 'kcal'));
+  if (kcal < 100 && Math.abs(average(now, 'proteinG') - average(s, 'proteinG')) < 15) return false;
+  const set = now.updatedAt?.slice(0, 10);
+  // They need a couple of weeks to work, unless something big changed.
+  return !set || daysBetween(set, today) >= 14 || kcal >= 250 || (!!phaseSince && phaseSince > set);
+}
+
+/** What to aim for at the next meal, from what's left today. Null if there's nothing useful to say. */
+export function nextMeal(left: Macros, target: Macros, eaten: number, mealsPerDay: number, hour: number): { macros: Macros; mealsLeft: number } | null {
+  if (left.kcal < 150 || hour >= 22 || hour < 4) return null;
+  // Roughly one meal every 3 and a half hours until 9:30 pm.
+  const mealsLeft = Math.max(1, Math.min(mealsPerDay - eaten, Math.ceil((21.5 - hour) / 3.5)));
+  // Never a giant meal to catch up.
+  const kcal = Math.min(left.kcal / mealsLeft, target.kcal * 0.45);
+  const five = (n: number) => Math.max(0, Math.round(n / 5) * 5);
+  const p = five(Math.min(left.proteinG / mealsLeft, 60, kcal / 4));
+  const f = five(Math.max(0, Math.min((left.fatG * kcal) / left.kcal, (kcal - p * 4) / 9)));
+  const c = five((kcal - p * 4 - f * 9) / 4);
+  return { macros: { kcal: Math.round((p * 4 + c * 4 + f * 9) / 10) * 10, proteinG: p, carbsG: c, fatG: f }, mealsLeft };
+}
+
+/** A sentence or two on where a suggestion came from. */
+export function whySuggested(s: SuggestedTargets, phase: string | null, perWeekLb: number | null): string {
+  const kcal = s.maintenanceKcal.toLocaleString('en-US');
+  const aim = phase === 'cutting' ? `A bit under your maintenance of about ${kcal} kcal, to lose weight steadily.`
+    : phase === 'bulking' ? `A bit over your maintenance of about ${kcal} kcal, to gain slowly.`
+    : `Right around your maintenance of about ${kcal} kcal.`;
+  const trend = perWeekLb === null || Math.abs(perWeekLb) < 0.1 ? '' : ` You've been ${perWeekLb < 0 ? 'losing' : 'gaining'} about ${Math.abs(perWeekLb)} lb a week.`;
+  const basis = s.basis.startsWith('a formula')
+    ? ' This comes from your height, weight, age and training. It gets more accurate as you log meals and weigh-ins.'
+    : ' This comes from your meals and weigh-ins.';
+  return aim + trend + basis;
 }
 
 // --- Report for Claude ---
@@ -146,18 +229,18 @@ export function suggestTargets(
 export interface NutritionData {
   /** Every meal log, including replaced ones. */
   meals: Meal[]; processed: Processed[]; favorites: Favorite[]; weighins: Weighin[]; workouts: Workout[]; sessions: PlanSession[];
-  targets: Targets | null; facts: Facts; phase: string | null; handled: { meals?: string[]; favorites?: string[] }; library: Food[]; trainingDaysPerWeek?: number;
+  targets: Targets | null; facts: Facts; phase: string | null; handled: { meals?: string[]; favorites?: string[] }; library: Food[]; chosen?: ChosenTargets | null; trainingDaysPerWeek?: number;
 }
 
 export function nutritionReport(d: NutritionData, today: string, full = false) {
   const byId = new Map(d.processed.map((p) => [p.logId, p]));
   const views = current(d.meals).map((m) => viewMeal(m, byId.get(m.id)));
   const on = (date: string) => views.filter((v) => v.meal.date === date);
-  const oldest = addDays(today, -13);
   const seen = new Set(d.handled.meals ?? []);
   const originals = new Map(d.meals.map((m) => [m.id, m]));
   const training = isTrainingDay(today, d.workouts, d.sessions, today);
-  const target = targetFor(d.targets, training);
+  const now = activeTargets(d.targets, d.chosen);
+  const target = targetFor(now.targets, training);
   const totals = dayTotals(on(today));
 
   const report = {
@@ -185,25 +268,15 @@ export function nutritionReport(d: NutritionData, today: string, full = false) {
   };
   if (!full) return report;
 
-  const days = Array.from({ length: 14 }, (_, i) => addDays(today, -i)).map((date) => {
-    const t = dayTotals(on(date));
-    return { date, training: isTrainingDay(date, d.workouts, d.sessions, today), meals: on(date).filter((v) => v.meal.status === 'eaten').length, ...t.total, ...(t.pending ? { pending: t.pending } : {}) };
-  });
-  const trend = weightTrend(d.weighins, today);
-  // Only days that look fully logged: two meals or more, nothing pending, and a believable total.
-  const complete = days.slice(1).filter((x) => x.meals >= 2 && !x.pending && x.kcal >= 1000);
-  const avg = (k: keyof Macros) => (complete.length ? Math.round(complete.reduce((n, x) => n + x[k], 0) / complete.length) : null);
-  const measured = complete.length >= 10 && trend?.perWeekLb != null ? { avgKcal: avg('kcal')!, perWeekLb: trend.perWeekLb } : null;
-  const recentWorkouts = new Set(d.workouts.filter((w) => w.date > addDays(today, -28) && w.date <= today).map((w) => w.date)).size / 4;
-  const perWeek = d.sessions.length ? new Set(d.sessions.filter((s) => s.kind === 'lift' || s.kind === 'run').map((s) => s.date)).size : recentWorkouts || d.trainingDaysPerWeek || 3;
-  const suggested = suggestTargets(d.facts, trend?.nowLb ?? null, d.phase, Math.round(perWeek), today, measured);
+  const { days, complete, avg, trend, measured, perWeek } = habits({ ...d, meals: views }, today);
+  const suggested = suggestTargets(d.facts, trend?.nowLb ?? null, d.phase, perWeek, today, measured, trend?.perWeekLb ?? null);
   const weeklyPercent = trend?.perWeekLb != null ? Math.round((trend.perWeekLb / trend.nowLb) * 1000) / 10 : null;
 
   return {
     ...report,
-    last14Days: days.filter((x) => x.date >= oldest && x.meals),
+    last14Days: days.filter((x) => x.meals),
     average: complete.length ? { fullyLoggedDays: complete.length, kcal: avg('kcal'), proteinG: avg('proteinG'), carbsG: avg('carbsG'), fatG: avg('fatG') } : null,
     weight: trend && { ...trend, percentPerWeek: weeklyPercent, ...(weeklyPercent !== null && weeklyPercent < -1 ? { warning: 'Losing faster than 1% a week. Raise calories.' } : {}) },
-    phase: d.phase, currentTargets: d.targets, suggestedTargets: suggested,
+    phase: d.phase, currentTargets: now.targets, targetsSetBy: now.from === 'phone' ? 'the user, in the app' : now.from, suggestedTargets: suggested,
   };
 }

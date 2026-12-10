@@ -6,7 +6,7 @@ import kit from 'virtual:kit';
 import template from 'virtual:data-template';
 import { describe, expect, it } from 'vitest';
 import { amountFor, amountText, closeGap, indexFoods, isExcluded, makeItem, normalize, recognize, search, units, weightText, type Food, type Macros } from '../src/core/food.ts';
-import { dayTotals, favoriteFoods, isTrainingDay, nutritionReport, suggestTargets, targetFor, viewMeal, weightTrend, type Favorite, type Meal, type NutritionData, type Processed, type Weighin } from '../src/core/nutrition.ts';
+import { activeTargets, dayTotals, favoriteFoods, isTrainingDay, needsCare, nextMeal, nutritionReport, suggestTargets, targetFor, viewMeal, weightTrend, worthChanging, type Favorite, type Meal, type Measured, type NutritionData, type Processed, type Weighin } from '../src/core/nutrition.ts';
 import type { PlanSession, Workout } from '../src/core/workout.ts';
 import { reference } from '../src/data/reference.ts';
 
@@ -199,7 +199,7 @@ describe('targets', () => {
   });
 
   const body = { heightIn: 70, birthDate: '2000-01-01', sex: 'male' as const };
-  const suggest = (phase: string | null, days = 4, measured: { avgKcal: number; perWeekLb: number } | null = null) => {
+  const suggest = (phase: string | null, days = 4, measured: Measured | null = null) => {
     const s = suggestTargets({ body }, 180, phase, days, TODAY, measured);
     if ('missing' in s) throw new Error('missing');
     return s;
@@ -228,6 +228,65 @@ describe('targets', () => {
     expect(maintenanceKcal).toBe(2650);
     expect(basis).toMatch(/logged meals/);
     expect(suggest('maintaining', 4, { avgKcal: 1000, perWeekLb: 0 }).maintenanceKcal).toBeGreaterThanOrEqual(formula * 0.79);
+  });
+  it('never suggests too little, even on rest days or when already light', () => {
+    const small = suggestTargets({ body: { heightIn: 60, birthDate: '1980-01-01', sex: 'female' } }, 115, 'cutting', 4, TODAY);
+    if ('missing' in small) throw new Error('missing');
+    expect(small.restDay.kcal).toBeGreaterThanOrEqual(1180);
+    const thin = (phase: string) => suggestTargets({ body }, 120, phase, 4, TODAY);
+    expect((thin('cutting') as { restDay: { kcal: number } }).restDay.kcal).toBeGreaterThan(suggest('cutting').restDay.kcal * 0.8);
+    expect((thin('cutting') as { trainingDay: { kcal: number } }).trainingDay.kcal).toBe((thin('maintaining') as { trainingDay: { kcal: number } }).trainingDay.kcal);
+    const fast = suggestTargets({ body }, 180, 'cutting', 4, TODAY, null, -2.5);
+    expect((fast as { trainingDay: { kcal: number } }).trainingDay.kcal).toBeGreaterThan(suggest('cutting').trainingDay.kcal);
+  });
+  it('trusts real intake more as more days are logged', () => {
+    const at = (d: number) => suggest('maintaining', 4, { avgKcal: 2400, perWeekLb: -0.5, days: d }).maintenanceKcal;
+    const formula = suggest('maintaining').maintenanceKcal;
+    expect(Math.abs(at(7) - 2650)).toBeLessThan(Math.abs(formula - 2650));
+    expect(at(12)).toBe(2650);
+  });
+  it('uses whichever targets were set last, unless Claude locked them', () => {
+    const claude = { trainingDay: m(2000), restDay: m(1800), updatedAt: '2030-03-01T12:00:00Z' };
+    const chosen = (setAt: string) => ({ trainingDay: m(2200), restDay: m(2000), setAt });
+    const older = chosen('2030-02-28T12:00:00-05:00'), newer = chosen('2030-03-01T09:00:00-05:00');
+    expect(activeTargets(claude, older)).toEqual({ targets: claude, from: 'claude' });
+    expect(activeTargets(claude, newer)).toMatchObject({ targets: { trainingDay: m(2200) }, from: 'phone' });
+    expect(activeTargets({ ...claude, locked: true }, newer).from).toBe('claude');
+    expect(activeTargets({ trainingDay: null, restDay: null, locked: true }, newer).targets?.trainingDay).toBeNull();
+    expect(activeTargets({ trainingDay: null, restDay: null }, newer).from).toBe('phone');
+    expect(activeTargets(null, null)).toEqual({ targets: null, from: null });
+  });
+  it('offers a change only when it matters', () => {
+    const s = suggest('cutting');
+    const set = (kcal: number, daysAgo: number) => {
+      const shift = (x: typeof s.restDay) => ({ ...x, kcal: x.kcal + kcal });
+      return { trainingDay: shift(s.trainingDay), restDay: shift(s.restDay), updatedAt: `${back(daysAgo)}T12:00:00Z` };
+    };
+    expect(worthChanging(set(50, 30), s, TODAY)).toBe(false);
+    expect(worthChanging(set(150, 30), s, TODAY)).toBe(true);
+    expect(worthChanging(set(150, 3), s, TODAY)).toBe(false); // give it time
+    expect(worthChanging(set(150, 3), s, TODAY, back(1))).toBe(true); // the phase changed
+    expect(worthChanging(set(400, 3), s, TODAY)).toBe(true);
+  });
+  it("won't guess when a health condition makes it risky", () => {
+    expect(needsCare({ health: { conditions: [{ name: 'Type 2 diabetes' }] } })).toBe(true);
+    expect(needsCare({ health: { medications: [{ name: 'Insulin glargine' }] } })).toBe(true);
+    expect(needsCare({ health: { conditions: [{ name: 'Seasonal allergies' }], medications: [{ name: 'Cetirizine' }] } })).toBe(false);
+    expect(needsCare({})).toBe(false);
+  });
+  it('splits what is left into a sensible next meal', () => {
+    const target = { kcal: 2400, proteinG: 180, carbsG: 250, fatG: 75 };
+    const morning = nextMeal(target, target, 0, 3, 8)!;
+    expect(morning.mealsLeft).toBe(3);
+    expect(morning.macros).toMatchObject({ kcal: expect.closeTo(800, -2), proteinG: 60, fatG: 25 });
+    const late = nextMeal(target, target, 0, 3, 19)!;
+    expect(late.mealsLeft).toBe(1);
+    expect(late.macros.kcal).toBeLessThanOrEqual(1100); // no giant meal to catch up
+    const fatSpent = nextMeal({ kcal: 500, proteinG: 90, carbsG: 20, fatG: -10 }, target, 2, 3, 18)!;
+    expect(fatSpent.macros.fatG).toBe(0);
+    for (const x of [morning, late, fatSpent]) expect(Math.abs(x.macros.proteinG * 4 + x.macros.carbsG * 4 + x.macros.fatG * 9 - x.macros.kcal)).toBeLessThanOrEqual(5);
+    expect(nextMeal({ ...target, kcal: 100 }, target, 3, 3, 18)).toBeNull();
+    expect(nextMeal(target, target, 0, 3, 23)).toBeNull();
   });
   it('asks instead of guessing', () => {
     expect(suggestTargets({}, null, null, 3, TODAY)).toEqual({ missing: ['height', 'birth date', 'sex', 'weight'] });
@@ -274,6 +333,14 @@ describe('report for Claude', () => {
     try {
       for (const [p, t] of Object.entries({ ...template, ...kit })) put(p, t);
       expect(JSON.parse(node('.hudfit/nutrition.mjs', '--full'))).toMatchObject({ mealsToCount: [], suggestedTargets: { missing: expect.any(Array) } });
+      const settings = JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8'));
+      const macros = { kcal: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
+      put('settings.json', { ...settings, body: { heightIn: 70, birthDate: '2000-01-01', sex: 'male' }, nutritionTargets: { trainingDay: macros, restDay: macros, setAt: '2030-03-01T09:00:00-05:00' } });
+      expect(JSON.parse(node('.hudfit/nutrition.mjs', '--full'))).toMatchObject({ suggestedTargets: { missing: ['weight'] }, currentTargets: { trainingDay: macros }, targetsSetBy: 'the user, in the app' });
+      put('plans/nutrition-targets.json', { schemaVersion: 1, trainingDay: macros, restDay: macros, locked: true });
+      const check = node('.hudfit/validate.mjs');
+      expect(check).toContain('OK');
+      expect(check).not.toContain('WARNING');
       const id = '01J00000000000000000000001';
       put(`logs/meals/2030-03/${id}.json`, meal(id, { loggedAt: '2030-03-01T12:00:00Z', description: 'curry' }));
       put('logs/meals/2030-03/broken.json', '{broken');

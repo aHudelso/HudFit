@@ -26,7 +26,7 @@ Its report has everything that's new:
 | `corrections` | Meals where the user fixed the foods or amounts |
 | `newFavorites` | Meals the user wants to keep under a name |
 | `libraryIds` | Foods already in the user's library |
-| `target`, `eaten`, `left` | Today's target, what's been eaten, and what's left. `target` is null until a full `/sync` sets one. |
+| `target`, `eaten`, `left` | Today's target, what's been eaten, and what's left. `target` is null if neither you nor the user has set one yet. The app may show its own suggestion meanwhile. |
 
 If there are no meals, corrections or favorites, say so, give today's totals, and stop.
 

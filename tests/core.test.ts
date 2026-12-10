@@ -124,10 +124,10 @@ describe('uploading and downloading', () => {
     expect(await db.count('outbox')).toBe(1);
   });
   it('downloads changes and deletions, with accents and emoji intact', async () => {
-    server.write({ 'plans/schedule.json': 'café 💪', 'goals.json': 'a', 'logs/weighins/2030-01/x.json': 'skip' });
+    server.write({ 'plans/schedule.json': 'café 💪', 'goals.json': 'a', 'processed/workouts/x.json': 'skip' });
     expect(await pull(db, gh)).toBe(true);
     expect((await db.get('files', 'plans/schedule.json'))?.text).toBe('café 💪');
-    expect(await db.get('files', 'logs/weighins/2030-01/x.json')).toBeUndefined();
+    expect(await db.get('files', 'processed/workouts/x.json')).toBeUndefined();
     expect(await pull(db, gh)).toBe(false);
     server.write({ 'plans/schedule.json': null, 'goals.json': 'b' });
     await pull(db, gh);
@@ -148,7 +148,7 @@ describe('uploading and downloading', () => {
     expect((await db.get('files', 'goals.json'))?.text).toBe('new');
   });
   it('only downloads what the app needs', () => {
-    for (const p of ['goals.json', 'coach/notes/2030-01/a.json', 'profile/about-me.md', 'logs/inbox/2030-01/a.json', 'logs/meals/2030-01/a.json', 'processed/meals/a.json', '.hudfit/kit.json']) expect(wanted(p)).toBe(true);
-    for (const p of ['logs/weighins/2030-01/a.json', '.hudfit/validate.mjs', '.claude/commands/sync.md', 'CLAUDE.md', 'README.md', 'logs/media/a.jpg', 'processed/workouts/a.json', 'coach/notes/.gitkeep']) expect(wanted(p)).toBe(false);
+    for (const p of ['goals.json', 'coach/notes/2030-01/a.json', 'profile/about-me.md', 'logs/inbox/2030-01/a.json', 'logs/meals/2030-01/a.json', 'logs/weighins/2030-01/a.json', 'processed/meals/a.json', '.hudfit/kit.json']) expect(wanted(p)).toBe(true);
+    for (const p of ['.hudfit/validate.mjs', '.claude/commands/sync.md', 'CLAUDE.md', 'README.md', 'logs/media/a.jpg', 'processed/workouts/a.json', 'coach/notes/.gitkeep']) expect(wanted(p)).toBe(false);
   });
 });

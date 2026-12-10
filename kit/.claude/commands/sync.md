@@ -84,9 +84,11 @@ Follow steps 2 and 3 of `.claude/commands/sync-food.md`: count `mealsToCount`, a
 
 ### Set the daily targets (`plans/nutrition-targets.json`)
 
+The app works out `suggestedTargets` too, and the user can accept them without a sync. Whichever was set last applies, and the report's `currentTargets` already shows that one. If `targetsSetBy` is "the user, in the app", they chose those numbers, so use this same table and don't replace them just because they're newer than yours. Still check them against the health rules below, and replace them right away if they break one.
+
 | Situation | Do this |
 |---|---|
-| No targets yet | Set them from `suggestedTargets` |
+| `currentTargets` is null or empty | Set them from `suggestedTargets` |
 | The phase changed, or body stats did | Set them again from `suggestedTargets` |
 | It's been 2 weeks or more since the last change, `weight.perWeekLb` isn't null, and the trend doesn't suit the phase | Adjust calories by 100 to 200 a day, using carbs first. Cutting should lose 0.5 to 1% a week, maintaining should stay within about 0.25%, and bulking should gain about 0.25 to 0.5%. |
 | `weight.warning` is present | Raise calories now |
@@ -94,7 +96,8 @@ Follow steps 2 and 3 of `.claude/commands/sync-food.md`: count `mealsToCount`, a
 
 - **Keep protein the same every day, with more carbs on training days.** `suggestedTargets` already does this. Round to the nearest 5 g.
 - If `suggestedTargets` has `missing`, ask for it through `profile/questions.json`, and leave the targets null. Don't guess body stats.
-- Lower protein, or choose different targets, when the bio calls for it. With kidney disease, diabetes, pregnancy, a history of disordered eating, or a medication that affects food, don't set a deficit or a high protein target. Say why, and suggest their doctor or a dietitian.
+- Lower protein, or choose different targets, when the bio calls for it. With kidney disease, diabetes, pregnancy, a history of disordered eating, or a medication that affects food, don't set a deficit or a high protein target. Say why in `whyThisFits`, suggest their doctor or a dietitian, and set `"locked": true`, so the app doesn't offer other numbers. Remove `locked` if that no longer applies.
+- If `settings.json` has a `body`, copy whatever `profile/facts.json` is missing from it.
 - **`whyThisFits`:** one or two plain sentences with a real number. Say it's a starting point if it came from a formula. Set `updatedAt`.
 - If few days are fully logged (`average.fullyLoggedDays`), don't judge their eating by it. Encourage logging instead.
 

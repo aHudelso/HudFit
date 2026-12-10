@@ -6,7 +6,7 @@ import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
 import { indexFoods, type Food } from '../core/food.ts';
 import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from '../core/garmin.ts';
-import { favoriteFoods, viewMeal, type Facts, type Favorite, type Meal, type Processed, type Targets } from '../core/nutrition.ts';
+import { activeTargets, favoriteFoods, habits, needsCare, suggestTargets, viewMeal, worthChanging, type Body, type ChosenTargets, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
@@ -21,7 +21,7 @@ export interface Connection { owner: string; repo: string; token: string | null;
 
 export interface Checkin extends LogEntry { when: 'morning' | 'evening'; text?: string; manual?: Manual }
 
-export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest }
+export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest; body?: Body; nutritionTargets?: ChosenTargets }
 
 export interface Question { id: string; text: string; why?: string; askedAt: string; status: string }
 
@@ -77,9 +77,37 @@ class AppState {
     return [...own, ...favoriteFoods(waiting, this.allMeals, this.processedMeals, own), ...reference];
   });
   foodIndex = $derived(indexFoods(this.foods));
-  targets = $derived(this.json<Targets>('plans/nutrition-targets.json'));
-  diet = $derived(this.json<Facts>('profile/facts.json')?.diet ?? {});
-  foodUnit = $derived(this.json<{ foodUnit?: 'g' | 'oz' }>('settings.json')?.foodUnit ?? 'g');
+  settings = $derived(this.json<Settings>('settings.json'));
+  /** What Claude knows, plus anything the user filled in here since. */
+  facts = $derived.by((): Facts => {
+    const f = this.json<Facts>('profile/facts.json') ?? {};
+    return { ...f, body: { ...this.settings?.body, ...f.body } };
+  });
+  diet = $derived(this.facts.diet ?? {});
+  /** How the user has been eating and weighing in lately. */
+  habits = $derived.by(() => {
+    const usual = this.facts.training?.daysPerWeek;
+    return habits({
+      meals: this.meals, weighins: this.entries('weighin') as Weighin[], workouts: this.workouts, sessions: this.workoutPlan.sessions,
+      trainingDaysPerWeek: usual && (usual.min + usual.max) / 2,
+    }, this.today);
+  });
+  claudeTargets = $derived(this.json<Targets>('plans/nutrition-targets.json'));
+  private setTargets = $derived(activeTargets(this.claudeTargets, this.settings?.nutritionTargets));
+  /** Targets worked out on the phone from the latest numbers. They're only offered, unless nothing else is set. */
+  suggestion = $derived.by((): ReturnType<typeof suggestTargets> | { care: true } => {
+    if (this.claudeTargets?.locked || needsCare(this.facts)) return { care: true };
+    const { trend, measured, perWeek } = this.habits;
+    return suggestTargets(this.facts, trend?.nowLb ?? null, this.goals.phase, perWeek, this.today, measured, trend?.perWeekLb ?? null);
+  });
+  targets = $derived<Targets | null>(this.setTargets.targets ?? ('trainingDay' in this.suggestion ? this.suggestion : null));
+  targetsFrom = $derived(this.setTargets.from ?? (this.targets ? 'suggestion' : null));
+  /** A suggestion that's different enough to offer instead of the current targets. */
+  newTargets = $derived.by(() => {
+    const now = this.setTargets.targets, s = this.suggestion;
+    return now && 'trainingDay' in s && worthChanging(now, s, this.today, this.goals.phaseSince) ? s : null;
+  });
+  foodUnit = $derived(this.settings?.foodUnit ?? 'g');
   today = $derived(localDate(new Date(this.now)));
   /** Garmin's daily numbers, oldest first. */
   garmin = $derived(

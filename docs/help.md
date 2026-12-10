@@ -207,10 +207,18 @@ Good to know:
 ### Reading the rings
 Each ring fills as you get closer to the day's target. Training days have more carbs than rest days. Protein stays the same.
 
-- **No targets yet?** Claude sets them at a full `/sync`. It needs your height, weight, birth date and sex, and asks for whatever is missing.
+- **Next meal** suggests what to aim for at your next meal. It splits what's left today across the meals you usually eat, and changes as you log.
 - **Close the gap** appears later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
 - **Ideas from Claude** are suggestions, not a strict plan.
-- **Targets are estimates.** Claude adjusts them slowly as it sees your weight trend, so log meals and weigh-ins when you can.
+
+### Suggested calories and macros
+HudFit works out suggested targets by itself, even with no signal. They use your height, weight, age, sex, phase and how often you train. Once you've logged about a week of full days and a few weigh-ins, they also learn from how your weight responds to what you eat.
+
+- **If you have no targets,** HudFit uses its suggestion right away. If it's missing something, **Nutrition** asks you for it.
+- **If you already have targets,** HudFit offers new ones only when something important changes, such as your phase or weight trend. Tap **Use these** or **Keep mine**.
+- **Claude can change them too,** at a full `/sync`. Whichever was set last is what you'll see.
+- **Training days get more carbs.** If you add a workout or skip one, the day's target changes to match.
+- **They're estimates, not medical advice.** With some conditions and medications, such as diabetes or kidney disease, HudFit won't suggest any, and Claude or your doctor should help instead.
 
 ### Garmin: mornings and evenings
 To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).
@@ -275,7 +283,7 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | There's no workout plan | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then sync. |
 | My sets don't show up under **Training** | Claude needs to learn the exercise first. Sync, then look again. Sets below RPE 7 don't count. |
 | A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. Until Claude has counted it, the meal stays pending. |
-| I don't have nutrition targets | Run a full `/sync`, not `/sync-food`. Then answer any questions from Claude on **Today**. |
+| I don't have nutrition targets | Go to **Nutrition** and fill in what it asks for. |
 | Claude counted a meal wrong | Tap the meal, then **Change this meal**. |
 | `/sync-food` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |

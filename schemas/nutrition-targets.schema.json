@@ -34,6 +34,10 @@
     "whyThisFits": {
       "type": "string",
       "minLength": 1
+    },
+    "locked": {
+      "type": "boolean",
+      "description": "True if these are for health reasons, so the app shouldn't suggest other targets"
     }
   },
   "required": [

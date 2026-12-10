@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LogEntry } from '../src/core/db.ts';
 import { search, type Food } from '../src/core/food.ts';
-import { nutritionReport, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../src/core/nutrition.ts';
+import { nutritionReport, type Body, type ChosenTargets, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../src/core/nutrition.ts';
 import { workouts, type PlanSession } from '../src/core/workout.ts';
 import { reference } from '../src/data/reference.ts';
 
@@ -53,9 +53,12 @@ if (args[0] === '--find') {
     console.log('Marked all meals, favorites and weigh-ins as handled.');
   } else {
     // The cloud runs on UTC, so work out the user's own date.
-    const timeZone = json<{ timezone?: string }>('settings.json')?.timezone;
+    const settings = json<{ timezone?: string; body?: Body; nutritionTargets?: ChosenTargets }>('settings.json');
+    const timeZone = settings?.timezone;
     const today = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const facts = json<Facts & { training?: { daysPerWeek?: { min: number; max: number } } }>('profile/facts.json') ?? {};
+    const facts = json<Facts>('profile/facts.json') ?? {};
+    // The user may have filled in what was missing, in the app.
+    facts.body = { ...settings?.body, ...facts.body };
     const usual = facts.training?.daysPerWeek;
     console.log(JSON.stringify(nutritionReport({
       meals, favorites, library, handled, facts,
@@ -64,6 +67,7 @@ if (args[0] === '--find') {
       workouts: workouts(folder<LogEntry>('logs/workouts')),
       sessions: json<{ sessions?: PlanSession[] }>('plans/workout-plan.json')?.sessions ?? [],
       targets: json<Targets>('plans/nutrition-targets.json'),
+      chosen: settings?.nutritionTargets,
       phase: json<{ phase?: string | null }>('goals.json')?.phase ?? null,
       trainingDaysPerWeek: usual && (usual.min + usual.max) / 2,
     }, today, args.includes('--full')), null, 1));

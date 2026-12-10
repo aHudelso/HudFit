@@ -41,13 +41,13 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
 }
 
 /** Raise this when `wanted` changes, so phones fetch files they skipped before. */
-const WANTED_VERSION = 4;
+const WANTED_VERSION = 5;
 
 /** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
 export function wanted(path: string): boolean {
   if (path === '.hudfit/kit.json') return true;
   if (path.startsWith('.') || path.includes('/.') || !/\.(json|md)$/.test(path)) return false;
-  if (path.startsWith('logs/')) return /^logs\/(inbox|updates|workouts|meals|favorites|checkins)\//.test(path);
+  if (path.startsWith('logs/')) return /^logs\/(inbox|updates|workouts|weighins|meals|favorites|checkins)\//.test(path);
   if (path.startsWith('processed/')) return path.startsWith('processed/meals/');
   return path !== 'README.md' && path !== 'CLAUDE.md';
 }

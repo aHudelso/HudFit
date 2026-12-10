@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/settings.schema.json",
   "title": "Settings",
-  "description": "Display preferences.",
+  "description": "Display preferences, and nutrition details the user entered in the app.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -36,6 +36,51 @@
         "medium",
         "long"
       ]
+    },
+    "body": {
+      "type": "object",
+      "description": "Filled in by the user where profile/facts.json was missing it",
+      "properties": {
+        "heightIn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "birthDate": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "sex": {
+          "enum": [
+            "male",
+            "female"
+          ]
+        },
+        "goalWeightLb": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "nutritionTargets": {
+      "type": "object",
+      "description": "Suggested targets the user accepted. These apply unless nutrition-targets.json was updated later.",
+      "properties": {
+        "trainingDay": {
+          "$ref": "common.schema.json#/$defs/macros"
+        },
+        "restDay": {
+          "$ref": "common.schema.json#/$defs/macros"
+        },
+        "setAt": {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        }
+      },
+      "required": [
+        "trainingDay",
+        "restDay",
+        "setAt"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -339,6 +339,8 @@ All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`
 
 ### 5.4 Nutrition
 - **Top:** four **rings** (kcal, protein, carbs, fat) against today's target (training-day or rest-day), plus a line like "52 g protein · 610 kcal left".
+- **Suggested targets** (offline): the phone works out calories and macros from body stats, phase, training days, logged meals and the weight trend. They apply by themselves if nothing else is set. Otherwise the user is offered a change worth making, and accepts or declines it. The newer of Claude's targets and the user's choice wins. Claude can lock targets for health reasons, and the phone won't suggest any when the bio lists a condition or medication that makes a formula unsafe.
+- **Next meal:** what's left today, split over the meals the user usually eats, and updated with every log.
 - **Ring updates:**
 
   | How a meal got its macros | When it counts | Ring style |

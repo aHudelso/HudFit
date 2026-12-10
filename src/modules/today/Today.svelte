@@ -84,7 +84,7 @@
     {#if app.calendarWaiting}<p class="small waiting">{app.calendarWaiting === 1 ? '1 calendar change is' : `${app.calendarWaiting} calendar changes are`} waiting for your OK.</p>{/if}
   </a>
 {/if}
-<a class="card food" href="#/nutrition"><DaySummary date={today} /></a>
+<a class="card food" href="#/nutrition"><DaySummary date={today} link /></a>
 <GapCard />
 <Streaks />
 

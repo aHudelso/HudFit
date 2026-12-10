@@ -1,14 +1,14 @@
 <script lang="ts">
-  import Jargon from '../../app/Jargon.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from './DaySummary.svelte';
   import GapCard from './GapCard.svelte';
   import LogMeal from './LogMeal.svelte';
   import SyncFood from './SyncFood.svelte';
+  import TargetCard from './TargetCard.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { macroText, type Macros } from '../../core/food.ts';
   import { addDays, mealName, type MealView } from '../../core/nutrition.ts';
-  import { isDate, nutritionDay, today } from './day.svelte.ts';
+  import { isDate, nutritionDay, offeredTargets, today } from './day.svelte.ts';
 
   interface Idea { title: string; description?: string; date?: string; meal?: string; eatingOut?: boolean; macros?: Macros }
 
@@ -24,6 +24,8 @@
     date === now ? 'Today' : date === addDays(now, -1) ? 'Yesterday' : date === addDays(now, 1) ? 'Tomorrow'
     : new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }),
   );
+  /** Something about targets to decide or fill in, so show it near the top. */
+  const needsYou = $derived(!!offeredTargets() || !app.targets);
   let error = $state('');
 
   async function save(fields: Record<string, unknown>) {
@@ -55,6 +57,7 @@
 </div>
 
 <section class="card"><DaySummary {date} /></section>
+{#if date === now && needsYou}<TargetCard />{/if}
 <LogMeal {date} />
 {#if date === now}<GapCard />{/if}
 
@@ -88,9 +91,7 @@
     {/each}
   </section>
 {/if}
-{#if app.targets?.whyThisFits}
-  <section class="card"><h2>Why these targets</h2><p class="muted"><Jargon text={app.targets.whyThisFits} /></p></section>
-{/if}
+{#if date !== now || !needsYou}<TargetCard />{/if}
 <StatusChip />
 
 <style>

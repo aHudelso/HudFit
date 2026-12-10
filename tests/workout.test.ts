@@ -74,7 +74,7 @@ describe('workout history', () => {
   });
   it('downloads workouts to the phone', () => {
     expect(wanted('logs/workouts/2030-01/X.json')).toBe(true);
-    expect(wanted('logs/weighins/2030-01/X.json')).toBe(false);
+    expect(wanted('logs/weighins/2030-01/X.json')).toBe(true);
   });
 });
 
