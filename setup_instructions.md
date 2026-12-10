@@ -1,6 +1,6 @@
 # Setting up HudFit
 
-This takes about 30 minutes. Part 1 is on your computer, and the rest is easiest **on your iPhone**.
+This takes about 30 minutes, plus 20 more if you have a Garmin watch (Part 7). Parts 1 and 7 need a computer, and the rest is easiest **on your iPhone**.
 
 You'll end up with two GitHub repos (a repo is a project folder on GitHub):
 
@@ -144,6 +144,89 @@ Turn **Wi-Fi off** for this, so you know it works at the gym.
 
 ---
 
+## Part 7: Connect Garmin
+
+This lets Claude read your sleep, HRV, stress, steps and runs. It takes about 20 minutes. **Use a computer for 7c to 7e**, because Claude's settings are easier to reach there.
+
+Claude can only read your Garmin data. It can't change anything.
+
+### 7a. Get your watch ready
+1. **Wear your watch to bed.** HRV status takes about 3 weeks of nights before it shows up.
+2. On your iPhone, check that the **Garmin Connect** app shows last night's sleep. If it doesn't, finish setting up your watch there first.
+3. So that your watch can sync by itself, open the iPhone's **Settings → General → Background App Refresh** and turn on **Connect** (that's Garmin Connect). In **Settings → Privacy & Security → Bluetooth**, make sure **Connect** is on.
+
+Your watch sends data to your phone, and your phone sends it to Garmin. If something is missing, opening Garmin Connect usually fixes it.
+
+### 7b. Get your Garmin key
+Skip this if you already have one saved.
+
+1. Sign in at **connect.garmin.com**, then open **connect.garmin.com/app/settings/personalApiToken**
+2. Create a **Personal API key**, and choose how long it lasts. **90 or 180 days** is a good balance between safety and convenience. Garmin emails you about a week before it expires.
+3. **Copy it into a password manager.** Garmin shows it only once.
+
+**Treat it like a password.** Anyone who has it can see your health data and where you run. Don't paste it into a chat with Claude, or into HudFit. If it ever leaks, delete it on that same Garmin page, and it stops working.
+
+### 7c. Make a HudFit environment (computer)
+An **environment** is the set of rules for the computer that Claude borrows in the cloud. Yours will be allowed to reach Garmin and not much else.
+
+1. Go to **claude.ai/code**. Under the message box, click the **first button in the row**. It probably says **Default**.
+2. Click **New environment**, and name it `HudFit`.
+3. Click **Network access** and choose **Limited**.
+   - In **Allowed domains**, enter `personal.connectapi.garmin.com`
+   - Uncheck **Allow package managers**. HudFit doesn't need them.
+4. Click **Add environment**.
+
+### 7d. Add your key, hidden (computer)
+This keeps the key where even Claude can't see it. It's the safest way, but it may not work with Garmin. The next step will tell you.
+
+1. Click that same button under the message box. Point at **HudFit** and click the **settings icon** on its right.
+2. Click **Network secrets**, then **Add secret**.
+3. Fill in:
+   - **Secret type:** leave it on **Bearer**
+   - **Allowed websites:** `personal.connectapi.garmin.com`
+   - **Custom headers:** leave the name as `Authorization`. **Change the prefix from `Bearer` to `ApiKey`.** Paste your key as the value.
+4. Click **Add**.
+
+### 7e. Test it
+1. Make sure HudFit has Claude's latest instructions: open the app, and if **Today** shows **Update them**, tap it.
+2. Start a **new** session in Claude → **Code**, with your **private data repo** and the **HudFit** environment chosen.
+3. Send `/garmin-test`
+
+| Claude says | Do this |
+|---|---|
+| **It works** | Go to 7f. |
+| **It doesn't work with a hidden key** | Delete the network secret (7d). Then click **Environment variables** in the same window, and add this line with your own key: `GARMIN_API_KEY=your-key`. Click **Save changes**, start a **new** session, and test again. |
+| **Garmin didn't accept the key** | Copy it again. Check for missing characters or extra spaces. |
+| **It can't reach Garmin** | Check the spelling in **Allowed domains** (7c), and that the session is using **HudFit**. |
+
+With the second option, Claude's sessions in that environment *could* read the key, so keep the environment to yourself and use it only for HudFit.
+
+### 7f. Try the morning sync (iPhone)
+1. Open **Garmin Connect** and check that last night's sleep is there.
+2. In HudFit, tap **Morning sync** on **Today**. It's there until 2 pm. (Later in the day, start a session yourself and send `/morning`.)
+3. **Before you send it,** check that the environment says **HudFit**. Otherwise Claude can't reach Garmin.
+4. When Claude finishes, go back to HudFit. **This morning** should show your sleep and HRV.
+
+### 7g. Turn on the evening update (computer)
+1. Go to **claude.ai/code/routines** and click **New task** or **New**. If you see **Local** and **Cloud**, choose **Cloud**.
+2. Fill in:
+   - **Name:** `HudFit evening`
+   - **Instructions:** `Run the HudFit evening update. Follow the steps in .claude/commands/evening.md, and push the result to the main branch.`
+   - **Trigger:** **Schedule**, daily, at **9:05 PM**
+   - **Repository:** your private data repo
+   - **Cloud environment:** **HudFit**. (If you don't see this or the repository, look under **Advanced settings**.)
+   - **Connectors** (under **Advanced settings**): remove them all. It doesn't need any.
+3. Click **Create**.
+4. Click **Run now** to test it. After a minute or two, HudFit should show **This evening** on Today.
+
+It uses a little of your Claude plan each night. To pause it, use the switch on its page.
+
+### When your key expires
+1. Delete the old key on Garmin's page, and make a new one (7b).
+2. Replace it in the **HudFit** environment, the same way you added it.
+
+---
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -156,6 +239,8 @@ Turn **Wi-Fi off** for this, so you know it works at the gym.
 | HudFit asks to connect again | Open it from the home screen icon, not Safari. |
 | `/sync` isn't recognized | Send: *Follow the steps in .claude/commands/sync.md* |
 | Claude synced, but nothing shows in HudFit | Ask that Claude session: *Did you push to main?* |
+| Claude says it can't get Garmin data | Check that the session is using the **HudFit** environment, then send `/garmin-test` (Part 7). |
+| There's no evening update | Open **claude.ai/code/routines**, click **HudFit evening**, and look at its last run. |
 | You lost your phone | GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → **HudFit phone** → Delete. |
 
-**Garmin and Google Calendar** are set up later, in Phases 6 and 7.
+**Google Calendar** is set up later, in Phase 7.

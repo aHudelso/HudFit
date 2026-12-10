@@ -67,29 +67,6 @@
         ],
         "additionalProperties": false
       }
-    },
-    "cardio": {
-      "type": "object",
-      "properties": {
-        "source": {
-          "enum": [
-            "garmin"
-          ]
-        },
-        "status": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Garmin's label"
-        },
-        "vo2max": {
-          "type": "number",
-          "minimum": 0
-        },
-        "date": {
-          "$ref": "common.schema.json#/$defs/date"
-        }
-      },
-      "additionalProperties": false
     }
   },
   "required": [

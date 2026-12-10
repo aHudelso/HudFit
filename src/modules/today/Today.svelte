@@ -1,16 +1,18 @@
 <script lang="ts">
+  import EveningCard from './EveningCard.svelte';
+  import MorningCard from './MorningCard.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from '../nutrition/DaySummary.svelte';
   import GapCard from '../nutrition/GapCard.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
+  import { CARDIO } from '../../core/garmin.ts';
   import { STATUS } from '../../core/training.ts';
-  import { isDone } from '../../core/workout.ts';
   import { ago, daysUntil, localDate } from '../../core/dates.ts';
 
   interface Note { id: string; createdAt: string; kind: string; text: string; showUntil?: string }
 
-  const today = $derived(localDate(new Date(app.now)));
+  const today = $derived(app.today);
   const heading = $derived(new Date(app.now).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
   const session = $derived(app.workoutPlan.sessions.find((s) => s.date === today));
   const notes = $derived(
@@ -18,9 +20,11 @@
       .filter((p) => p.startsWith('coach/notes/'))
       .map((p) => app.json<Note>(p))
       .filter((n): n is Note => !!n?.text && (!n.showUntil || n.showUntil >= today))
-      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-      .slice(0, 3),
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
   );
+  /** Claude's morning and evening notes go in their own cards. */
+  const noteFor = (kind: string) => notes.find((n) => n.kind === kind && localDate(new Date(n.createdAt)) === today)?.text;
+  const messages = $derived(notes.filter((n) => n.kind !== 'morning' && n.kind !== 'evening').slice(0, 3));
   const tokenDays = $derived(app.conn?.tokenExpires ? daysUntil(app.conn.tokenExpires, today) : null);
   let updating = $state(false);
   let updateError = $state('');
@@ -40,6 +44,9 @@
 <p class="muted">{heading}</p>
 <StatusChip />
 
+<EveningCard note={noteFor('evening')} />
+<MorningCard note={noteFor('morning')} />
+
 <a class="card phase" href="#/goals">
   <span class="muted">Phase</span>
   <b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set yet'}</b>
@@ -48,6 +55,12 @@
   <a class="card phase" href="#/training">
     <span class="muted">Training</span>
     <b>{STATUS[app.trainingStatus.status][0]}</b>
+  </a>
+{/if}
+{#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
+  <a class="card phase" href="#/training">
+    <span class="muted">Cardio</span>
+    <b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b>
   </a>
 {/if}
 
@@ -59,7 +72,8 @@
 {:else if session}
   <a class="card phase" href="#/workout">
     <span class="muted">Today's plan</span>
-    <b>{session.title}{isDone(session, app.workouts) ? ' ✓' : ''}</b>
+    <b>{session.title}{app.done(session) ? ' ✓' : ''}</b>
+    {#if session.adjusted && !app.done(session)}<span class="small adjusted">{session.adjusted}</span>{/if}
   </a>
 {/if}
 
@@ -103,7 +117,7 @@
 
 <section class="card">
   <h2>From Claude</h2>
-  {#each notes as n (n.id)}
+  {#each messages as n (n.id)}
     <div>
       <p class="note">{n.text}</p>
       <p class="muted small">{ago(n.createdAt, app.now)}</p>
@@ -126,7 +140,8 @@
 </section>
 
 <style>
-  .phase { display: flex; justify-content: space-between; color: var(--ink); text-decoration: none; }
+  .phase { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink); text-decoration: none; }
+  .adjusted { flex-basis: 100%; overflow-wrap: anywhere; }
   .food { color: var(--ink); text-decoration: none; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

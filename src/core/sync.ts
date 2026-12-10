@@ -3,7 +3,7 @@ import { GitHubError, type GitHub, type TreeEntry } from './github.ts';
 import { ulid } from './ids.ts';
 
 /** Log types the app can save, and the folder each one goes in. */
-const FOLDERS = { inbox: 'inbox', update: 'updates', weighin: 'weighins', workout: 'workouts', meal: 'meals', favorite: 'favorites' } as const;
+const FOLDERS = { inbox: 'inbox', update: 'updates', weighin: 'weighins', workout: 'workouts', meal: 'meals', favorite: 'favorites', checkin: 'checkins' } as const;
 export type LogType = keyof typeof FOLDERS;
 
 export const logFolder = (type: LogType) => `logs/${FOLDERS[type]}/`;
@@ -41,13 +41,13 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
 }
 
 /** Raise this when `wanted` changes, so phones fetch files they skipped before. */
-const WANTED_VERSION = 3;
+const WANTED_VERSION = 4;
 
 /** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
 export function wanted(path: string): boolean {
   if (path === '.hudfit/kit.json') return true;
   if (path.startsWith('.') || path.includes('/.') || !/\.(json|md)$/.test(path)) return false;
-  if (path.startsWith('logs/')) return /^logs\/(inbox|updates|workouts|meals|favorites)\//.test(path);
+  if (path.startsWith('logs/')) return /^logs\/(inbox|updates|workouts|meals|favorites|checkins)\//.test(path);
   if (path.startsWith('processed/')) return path.startsWith('processed/meals/');
   return path !== 'README.md' && path !== 'CLAUDE.md';
 }

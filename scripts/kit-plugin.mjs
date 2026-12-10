@@ -1,5 +1,5 @@
 // Builds the "kit": the files HudFit installs in a user's private data repo so
-// Claude can sync there (instructions, commands, schemas, validator, training and nutrition numbers).
+// Claude can sync there (instructions, commands, schemas, validator, and training, nutrition and Garmin numbers).
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -37,6 +37,7 @@ export async function buildKit() {
   files['.hudfit/validate.mjs'] = await bundle('validate-src.mjs');
   files['.hudfit/training.mjs'] = await bundle('training-src.ts');
   files['.hudfit/nutrition.mjs'] = await bundle('nutrition-src.ts');
+  files['.hudfit/garmin.mjs'] = await bundle('garmin-src.ts');
   const version = createHash('sha256').update(JSON.stringify(Object.entries(files).sort())).digest('hex').slice(0, 12);
   files['.hudfit/kit.json'] = JSON.stringify({ version }, null, 2) + '\n';
   return { version, files };

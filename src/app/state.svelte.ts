@@ -5,14 +5,17 @@ import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
 import { indexFoods, type Food } from '../core/food.ts';
+import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from '../core/garmin.ts';
 import { favoriteFoods, viewMeal, type Facts, type Favorite, type Meal, type Processed, type Targets } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
-import { current, workouts, type Draft, type LibraryExercise, type Rest, type WorkoutPlan } from '../core/workout.ts';
+import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
 import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
+
+export interface Checkin extends LogEntry { when: 'morning' | 'evening'; text?: string; manual?: Manual }
 
 export interface Question { id: string; text: string; why?: string; askedAt: string; status: string }
 
@@ -71,6 +74,18 @@ class AppState {
   targets = $derived(this.json<Targets>('plans/nutrition-targets.json'));
   diet = $derived(this.json<Facts>('profile/facts.json')?.diet ?? {});
   foodUnit = $derived(this.json<{ foodUnit?: 'g' | 'oz' }>('settings.json')?.foodUnit ?? 'g');
+  today = $derived(localDate(new Date(this.now)));
+  /** Garmin's daily numbers, oldest first. */
+  garmin = $derived(
+    Object.keys(this.files).filter((p) => p.startsWith('external/garmin/')).map((p) => this.json<GarminDay>(p))
+      .filter((d): d is GarminDay => !!d?.date).sort((a, b) => a.date.localeCompare(b.date)),
+  );
+  garminStatus = $derived(this.json<{ garmin?: { lastOkDate?: string; error?: string } }>('sync-state.json')?.garmin);
+  checkins = $derived(this.entries('checkin') as Checkin[]);
+  /** Today's numbers from Garmin, plus any the user typed in. */
+  garminToday = $derived(withManual(this.garmin.find((d) => d.date === this.today), this.checkins.find((c) => c.date === this.today && c.when === 'morning')?.manual, this.today));
+  recovery = $derived(recovery(this.garmin, this.garminToday));
+  cardio = $derived(cardio(this.garmin, this.today));
   kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
 
   private db!: Db;
@@ -129,6 +144,11 @@ class AppState {
     }
     for (const e of this.logs) if (e.type === type) all.set(e.id, e);
     return [...all.values()];
+  }
+
+  /** Whether a planned session has been done. Runs count once Garmin has one for that day. */
+  done(s: PlanSession): boolean {
+    return isDone(s, this.workouts) || (s.kind === 'run' && this.garmin.some((d) => d.date === s.date && d.activities?.some(isRun)));
   }
 
   /** Saves an entry on the phone. It uploads by itself when there's a connection. */

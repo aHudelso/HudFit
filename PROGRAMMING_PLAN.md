@@ -13,7 +13,7 @@ HudFit is a personal **lifestyle and fitness web app for iPhone**, with Claude a
 - Logs **strength workouts** like a training notebook: exercise on the left, each set as reps × weight on the right, a note on any set, effort (RPE) per exercise, and "how strong did I feel" at the end. Total workout volume is tracked over time.
 - Logs **meals by description**. It shows daily **calorie, protein, carb and fat** rings that update immediately for known foods, and suggests foods to close any gap ("You need 50 g protein: 160 g cooked chicken or 190 g lean beef…").
 - Stores **goals** in priority order, plus an **About me bio** that Claude writes and keeps current from your personal updates (schedule, diet, medications, preferences).
-- Pulls **Garmin** sleep, HRV, stress and readiness data: sleep when you start the morning sync, daily stats automatically every evening. It keeps **its own training status** for lifting, because Garmin doesn't track weightlifting well.
+- Pulls **Garmin** sleep, HRV and stress data: sleep when you start the morning sync, daily stats automatically every evening. It keeps **its own training status** for lifting, because Garmin doesn't track weightlifting well.
 - Plans your week around **Google Calendar**, and puts workouts and other things you commit to on your calendar, which gives you phone reminders.
 - Has a **Claude inbox** (Feedback module) for ideas, questions and bugs. Each item is acknowledged at sync and worked through in planning sessions.
 - Gives **science-based recommendations**, with the sources visible in the app.
@@ -107,14 +107,14 @@ Nothing personal is stored on either one. Each session clones `hudfit-data`, wor
 | **`/sync-food`** | Several times a day, as your nutrition coach | Reads new meal logs only. Itemizes unrecognized meals into macros, updates the food library, refreshes today's remaining macros and the "close the gap" suggestions, and gives a short coaching note. Doesn't look at workouts. | Fast, about a minute after the session starts |
 | **`/sync`** | Daily or whenever you like (full) | Everything below. | A few minutes |
 | **`/plan-session`** | When you have time (usually on a computer) | Goes through the **feedback backlog one item at a time**, plus lifestyle and program changes. Saves decisions. | Conversation |
-| **`/morning`** | **You start it** after you wake up and your watch has synced to your phone | Pulls last night's Garmin sleep, HRV, Body Battery, readiness and resting HR, plus final numbers for yesterday. Adjusts **today's** workout if recovery is poor. Posts the morning card. | Quick |
+| **`/morning`** | **You start it** after you wake up and your watch has synced to your phone | Pulls last night's Garmin sleep, HRV, Body Battery and resting HR, plus final numbers for yesterday. Adjusts **today's** workout if recovery is poor. Posts the morning card. | Quick |
 | **Evening run** (scheduled) | Automatic, **9:00 pm** every day | Pulls the day's Garmin stress, Body Battery, steps and intensity minutes. Posts the evening snapshot. | Automatic |
 
 The evening run uses a Claude Code scheduled cloud task. The morning is manual so it never reads an unfinished night of sleep. If you skip it, the next `/sync` or evening run fills in the missing sleep data. (A web app on its own can't talk to Garmin: the data has to be fetched during a Claude Code run.)
 
 **The full `/sync` loop:**
 1. Clone or pull `hudfit-data`. Collect everything new since the last sync.
-2. Pull outside data: Garmin (last 14 days, to fill gaps) and Google Calendar (next 14 days).
+2. Pull outside data: Garmin (last 4 weeks, to fill gaps) and Google Calendar (next 14 days).
 3. **Update the bio first:** merge personal updates into `profile/about-me.md` and `profile/facts.json`. Add or close Claude's questions.
 4. **Nutrition:** same as `/sync-food`, plus review of recent days and adjustment of targets against the weight trend.
 5. **Training:** review workouts (volume per workout and per muscle group, RPE, "how strong I felt" scores, notes on sets), update training status, PRs, streaks and the deload check. Write **next week's workout plan**, including **run days** and progression rules.
@@ -128,20 +128,15 @@ The evening run uses a Claude Code scheduled cloud task. The morning is manual s
 
 ### 2.4 Garmin data (D7)
 
-**Garmin's official API isn't a practical option for an individual right now.** Garmin's developer program FAQ describes it as being for business use, and developer forums and integrators report that new applications are paused ([Garmin program FAQ](https://developer.garmin.com/gc-developer-program/program-faq), [overview](https://developer.garmin.com/gc-developer-program/overview), [Terra on the pause](https://tryterra.co/blog/garmin-connect-developer-program-pause)). There isn't a free personal API key that gets sleep and HRV data.
+**HudFit uses Garmin's official [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/)**, which lets an individual read their own data. It opened to individuals in October 2026, and replaces the original plan to use an unofficial Python library, whose logins Garmin had started blocking.
 
-**Plan: your option B, with the unofficial `garminconnect` Python library.**
-- It signs in as you to Garmin Connect, the same way the Garmin app does, and reads sleep score and duration, HRV status, Body Battery, stress, resting HR, training readiness, VO2 max, Garmin training status, and activities (runs).
-- **Credential handling:** you sign in on your **personal computer**, entering the password and any one-time code yourself. The library saves a login token and renews it. If it stops working, you repeat that sign-in. Your password never goes to Claude, the cloud or a repo.
-- **Is storing the token in the cloud secure?** Reasonably, but not completely:
-  - It works like a password. Garmin has no read-only version, so anyone holding it could see your Garmin health data and run locations until you revoke it.
-  - A cloud environment's variables can be read by anyone who uses that environment, including every Claude session in it. Claude's protected "network secrets" probably don't fit, because Garmin's library has to handle the token itself.
-  - Protections: an environment used only by you and only for HudFit, with internet access limited to the sites it needs. If it may have leaked, revoke it in your Garmin account settings.
-- **Manual mornings don't remove the need for the token.** The 9 pm automatic run needs one wherever it runs.
-- **Decision: cloud.** The fallback, if cloud logins don't work, is to run the Garmin pulls on your personal computer, so the token never leaves it. The catch is that the computer must be on at 9 pm, and you'd start `/morning` there too.
-- **Reliability risks:** it's unofficial, so a Garmin change can break it, and Garmin could block cloud logins. If renewing the token replaces it, the cloud copy could go stale. **Phase 6 starts with a test** of all three.
-- **Fallback:** if a pull fails, the morning card asks for the few key numbers by hand (sleep score, HRV status) or a screenshot. The app never depends on Garmin to work.
-- If Garmin reopens its program to individuals later, switching over is a contained change.
+- **What it has:** sleep score and duration, HRV, Body Battery, stress, resting HR, steps, intensity minutes, VO2 max, and activities (runs).
+- **What it doesn't have:** Garmin's training readiness and training status. HudFit estimates **recovery** and **cardio status** itself (`src/core/garmin.ts`).
+- **How it works:** `.hudfit/garmin.mjs` trades the user's key for a 24-hour pass, downloads the last 4 weeks in 8 small requests, and saves one file per day. Activity names and GPS locations are never saved.
+- **The key:** each user makes their own. It's read-only and can be deleted any time, but anyone holding it could see their health data and run locations. It lasts up to a year.
+- **Where the key lives:** in a cloud environment used only for HudFit, which can reach only Garmin and GitHub. First choice is a **network secret**, which Claude can't read. It may not work, because Garmin's sign-in needs two different headers on the same site. The fallback is an **environment variable**, which sessions in that environment can read. `/garmin-test` shows which one works.
+- **Other risks:** Garmin doesn't publish usage limits, and can limit or change the service.
+- **Fallback:** if a pull fails, the user can type in sleep score, hours and HRV status. The app never depends on Garmin to work.
 
 ### 2.5 Google Calendar (D8, D9)
 
@@ -164,7 +159,7 @@ The evening run uses a Claude Code scheduled cloud task. The morning is manual s
 | Schemas | **JSON Schema** + `ajv` | One source of truth. A bad file blocks the sync commit. |
 | IDs | **ULID** | Sort by time, safe to create offline |
 | Food data | **USDA FoodData Central** (public domain), trimmed to about 300 common foods | Macros per 100 g, offline |
-| Garmin | `garminconnect` (Python), run during Claude Code sessions | Section 2.4 |
+| Garmin | Garmin's Personal API, read during Claude Code sessions | Section 2.4 |
 | Deploy | GitHub Actions → GitHub Pages | Free |
 
 ### 2.7 Data layout (`hudfit-data`, private)
@@ -249,7 +244,7 @@ hudfit/
 | D4 | Meals | Library and quick-add foods count instantly. Unrecognized meals are calculated by Claude at `/sync-food`. Live in-app Claude is a later option. |
 | D5 | Sync cadence | `/sync-food` as often as you like, full `/sync` daily or as needed. Garmin: **manual `/morning`**, **automatic evening run at 9 pm**. Workouts planned **1 week** ahead. Volume tracked over 7–14 days. |
 | D6 | Planning | Sync acknowledges each inbox item with a short summary and saves it to the backlog. `/plan-session` goes through the backlog one item at a time. |
-| D7 | Garmin | Unofficial `garminconnect` library with a saved token, stored in the HudFit **cloud environment** (Section 2.4). The official API isn't open to individuals. |
+| D7 | Garmin | Garmin's official **Personal API**, with the key stored in the HudFit **cloud environment** (Section 2.4). |
 | D8–D9 | Calendar | Read with the connector (or API fallback). Claude proposes the week and writes workouts and commitments to a "HudFit" calendar **only after you say OK**. No planning-session events. |
 | D10 | Set entry | Notebook-style table: exercise on the left, sets as reps × weight on the right, each set logged separately, a note button on every set. Total volume per workout. |
 | D11 | Effort | **RPE 1–10 per exercise.** 10 = failure (0 reps left), 1 = easier than a warm-up. |
@@ -260,7 +255,7 @@ hudfit/
 | D16 | Units | Body weight and lifts in **lb**. Food in **g or oz**, whichever is more natural. |
 | D17 | Meals | **(b) Meal ideas and recommendations** to hit targets. No meal-prep plans or shopping lists in v1. |
 | D18 | Body weight | Weigh in at the gym at the start of a workout. Trend shown as a rolling average that drops old readings. |
-| D19 | Home screen | Today: plan, diet summary, Claude's messages, Garmin morning data, **phase** (cutting / maintaining / bulking), the app's **training status** and Garmin's **cardio status**. |
+| D19 | Home screen | Today: plan, diet summary, Claude's messages, Garmin morning data, **phase** (cutting / maintaining / bulking), and the app's own **training** and **cardio status**. |
 | D20 | Look | Dark mode, blue, name "HudFit", placeholder icon until there's a logo |
 | D21 | Lock | None for now |
 | D22 | Friends / competitions | Not in v1 |
@@ -288,8 +283,8 @@ None right now. New ones will be listed here as they come up.
 All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Goals · More** (Inbox, Help, Progress later, Science, Settings, Export).
 
 ### 5.1 Today (home)
-- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) and **cardio status** (Garmin's training status and VO2 max).
-- **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, readiness, plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
+- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) and **cardio status** (the app's own, from VO2 max and recent cardio).
+- **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, recovery (the app's own estimate), plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
 - **Today's plan:** workout or run card, schedule blocks, recovery block on rest days.
 - **Diet summary:** four rings, the remaining macros, and a "close the gap" card when one applies.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
@@ -386,7 +381,7 @@ These won't be built in v1, but v1 collects the data they need, so they start wi
 - **Strength trends:** estimated 1RM and volume per lift over time.
 - **Stagnation detection:** flags a lift with no progress over 4–6 weeks, taking phase into account. In a cut, holding strength counts as success. In a bulk or maintain phase, a plateau gets a recommended change.
 - **Body composition check:** weight trend against what the phase expects (for example 0.5–1% per week loss in a cut). Flags when it's off.
-- **Cardio:** VO2 max, run volume and Garmin training-status trends.
+- **Cardio:** VO2 max and run volume trends.
 - **AI insights:** a few plain-language observations Claude writes at each full sync ("Upper-body pressing is up 8% in 4 weeks; legs flat, probably because Thursday leg days get skipped").
 
 **Recovery module**
@@ -418,8 +413,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **2. Goals, About me, Inbox** ✅ | Goals + phase, personal updates, starter questionnaire, bio screen, facts, Claude's questions, Claude inbox + backlog, `/plan-session` | You write an update and an inbox item, sync, and see your bio plus Claude's reply |
 | **3. Workout notebook** ✅ | Plan view, notebook table, per-set notes, RPE, rest setting, weigh-in, end-of-workout rating, live volume, exercise library, history | A full gym session can be logged offline |
 | **4. Training intelligence** ✅ | Weekly plan with run days, progression engine, volume per muscle group (7/14 days), training status, deload logic, substitutes | Next week's plan and weights come from your logs |
-| **5. Nutrition** (built, needs your test) | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
-| **6. Garmin + Today** | **Garmin cloud-login test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
+| **5. Nutrition** ✅ | Rings, library aliases, reference DB + builder, quick add, portion calculator, close-the-gap, meal ideas, corrections, `/sync-food` | A day of eating can be logged. Known foods update rings instantly, the rest after `/sync-food`. |
+| **6. Garmin + Today** (built, needs your test) | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
 | **7. Calendar + schedule** | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
 | **Later** | Progress module → Recovery module → Live Ask Claude → friend onboarding → competitions | — |
@@ -439,8 +434,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | Token on the phone is exposed | Fine-grained, one repo, contents only, expiring, revocable instantly |
 | Another site you publish on GitHub Pages reads the app's storage (they share an address) | Only publish code you trust under the same GitHub account |
 | Personal data lands in the public repo | Deploy workflow fails if data paths or secrets appear. Data only ever lives in the private repo. |
-| Garmin token in the cloud is exposed | HudFit-only environment, limited internet access, revoke in Garmin settings. |
-| Unofficial Garmin access breaks or is blocked from the cloud | Tested first in Phase 6. Fallbacks: pull from your personal computer, manual fields, screenshot. |
+| Garmin key in the cloud is exposed | Read-only key, HudFit-only environment, limited internet access, delete it on Garmin Connect. |
+| Garmin access breaks, or doesn't work from the cloud | `/garmin-test` checks it. Fallback: type the numbers in. |
 | Calendar connector not available in cloud sessions | Google Calendar API script with a stored authorization |
 | Pro plan usage limits (shared with all other Claude use) | Keep `/sync-food` and `/morning` small. Known foods and app suggestions need no Claude at all. |
 | Cloud session can't push to `main` | Settled in Phase 1 (merge step or a sync branch). The personal computer works as a backup. |
@@ -454,5 +449,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 5**: sync to get nutrition targets, log a day of eating, then run `/sync-food`.
-2. Once that works, we start **Phase 6**: Garmin and the Today screen. It begins with a Garmin login test.
+1. You test **Phase 6**: follow Part 7 of `setup_instructions.md`, then run `/morning` and the evening update.
+2. Once that works, we start **Phase 7**: calendar and schedule.

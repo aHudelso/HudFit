@@ -33,7 +33,25 @@
 | **Recovering** | You're in a lighter period so your body can catch up. |
 | **Detraining** | You've trained too little recently to hold your progress. |
 
-Garmin's cardio status is separate and uses Garmin's own labels.
+### Recovery and cardio
+
+These are HudFit's own estimates from your Garmin data, so they may not match your watch.
+
+| Recovery | Meaning |
+|---|---|
+| **Good** | Go ahead as planned. |
+| **Fair** | Train, but ease off if it feels harder than usual. |
+| **Low** | A lighter day would help. |
+
+Recovery looks at your sleep, HRV, resting heart rate and Body Battery. It needs at least two of them.
+
+| Cardio | Meaning |
+|---|---|
+| **Improving** | Your VO2 max is up by 1 or more in the last 4 weeks. |
+| **Maintaining** | You're holding steady. |
+| **Slipping** | Your VO2 max is down by 1 or more. |
+| **Ramping up fast** | You did over 50% more cardio than usual this week. Build up gradually. |
+| **Detraining** | You haven't done cardio in two weeks. |
 
 ### Nutrition
 
@@ -58,7 +76,7 @@ Garmin's cardio status is separate and uses Garmin's own labels.
 | **Body Battery** | Garmin's 0–100 estimate of your energy. |
 | **Sleep score** | Garmin's 0–100 rating of last night's sleep. |
 | **Stress** | Garmin's 0–100 estimate, based on your heart's signals. It can't tell mental stress from physical stress. |
-| **Training readiness** | Garmin's 0–100 estimate of how ready you are for hard training. |
+| **Training readiness** | Garmin's 0–100 estimate of how ready you are for hard training. HudFit can't get it, so it estimates your recovery instead. |
 | **Intensity minutes** | Minutes of moderate or vigorous activity. Vigorous minutes count double. |
 | **Easy run** | A pace at which you could hold a conversation. |
 | **Tempo run** | Comfortably hard: you can only speak a few words at a time. |
@@ -75,7 +93,9 @@ Garmin's cardio status is separate and uses Garmin's own labels.
 | **GitHub** | The service that hosts the app and stores your data. |
 | **Repo** | Repository: a project folder on GitHub. Yours is private. |
 | **Token** | A password-like key that lets the app reach your data. Never share it. |
-| **API** | Application Programming Interface: how two programs talk to each other. HudFit uses GitHub's to save your data. |
+| **API** | Application Programming Interface: how two programs talk to each other. HudFit uses GitHub's to save your data, and Garmin's to read your health numbers. |
+| **Garmin key** | Also called a Personal API key. It lets Claude read your Garmin data. Keep it as private as a password. |
+| **Environment** | The settings for the computer Claude borrows in the cloud. Yours is called **HudFit**, and holds your Garmin key. |
 | **PWA** | Progressive Web App: a website that installs on your home screen and works offline. |
 
 ## How to use HudFit
@@ -90,21 +110,22 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 
 | Command | When |
 |---|---|
-| `/morning` | **Coming soon.** After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep and adjusts today's workout if needed. |
+| `/morning` | After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep, and lightens today's workout if your recovery is low. You can also tap **Morning sync** on Today. |
 | `/sync-food` | After logging meals the app didn't recognize. Claude counts them and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
-| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week, looks at your goals, and replies to your inbox messages. |
+| `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
+| `/garmin-test` | If Garmin data stops coming in. It checks the connection without changing anything. |
 
-**Coming soon:** the evening Garmin update, which runs by itself at 9:00 pm.
+The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
-- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. *Coming soon: recovery data.*
-- **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status and the sets you've done for each muscle.
+- **Today:** your phase, plan, food so far, messages and questions from Claude, and the buttons to sync or start a planning session. It also has your sleep and recovery in the morning, and a summary of your day in the evening.
+- **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync.
-- **Settings** (under More): test your connection, or replace your token.
+- **Settings** (under More): test your connection, replace your token, or see when Garmin last updated.
 
 ### How to log a workout
 1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
@@ -167,6 +188,23 @@ Each ring fills as you get closer to the day's target. Training days have more c
 - **Ideas from Claude** are suggestions, not a strict plan.
 - **Targets are estimates.** Claude adjusts them slowly as it sees your weight trend, so log meals and weigh-ins when you can.
 
+### Garmin: mornings and evenings
+To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).
+
+**In the morning**
+1. Open **Garmin Connect** so your watch syncs.
+2. On **Today**, tap **Morning sync**. In Claude, check that the environment says **HudFit**, then send it.
+3. **This morning** shows your sleep, HRV, Body Battery, resting heart rate and recovery. If today's workout was made lighter, the plan says why. Claude never makes it harder.
+
+**In the evening,** at about 9 pm, **This evening** appears by itself with your steps, intensity minutes, stress and Body Battery.
+
+Good to know:
+- **Check-ins are optional.** Use **How do you feel?** and **How was today?** to tell Claude what the numbers can't.
+- **No Garmin data?** Tap **Enter it myself** to type in your sleep and HRV.
+- **Runs count by themselves.** A planned run is checked off once Garmin has a run from that day.
+- **Skipped a morning?** The next sync fills it in.
+- **Privacy:** HudFit doesn't save your GPS routes or the names of your activities.
+
 ### How your bio works
 1. Save an update in **About me**, or answer the questionnaire.
 2. It waits under **Added to your bio at the next sync**.
@@ -195,6 +233,10 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | Claude counted a meal wrong | Tap the meal, then **Change this meal**. |
 | `/sync-food` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
+| Claude can't get my Garmin data | Make sure the session is using the **HudFit** environment, then send `/garmin-test`. Your key may have expired. |
+| HRV is missing | Garmin needs about 3 weeks of wearing your watch to bed. Some watches don't have it. |
+| The evening update didn't appear | On a computer, open **claude.ai/code/routines** and check the last run of **HudFit evening**. |
+| `/morning` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again in a new session. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |
 
 Can't find something? Ask in the Claude inbox.

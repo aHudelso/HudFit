@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '../../app/state.svelte.ts';
   import { ago, localDate } from '../../core/dates.ts';
+  import { CARDIO, hoursText } from '../../core/garmin.ts';
   import { MUSCLES, muscleSets, STATUS, WEEKLY_SETS, weeks, within } from '../../core/training.ts';
 
   let days = $state(7);
@@ -12,6 +13,8 @@
   const scale = $derived(Math.max(aim.max * 1.1, ...Object.values(muscles.sets)));
   const pct = (n: number) => `${(n / scale) * 100}%`;
   const recent = $derived(weeks(app.workouts, today, 4));
+  const cardio = $derived(app.cardio);
+  const activity = (type: string) => { const s = type.replaceAll('_', ' '); return s[0].toUpperCase() + s.slice(1); };
   const day = (d: string) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 </script>
 
@@ -56,6 +59,26 @@
     </tbody>
   </table>
 </section>
+
+{#if app.garmin.length}
+  <section class="card">
+    <h2>Cardio: {CARDIO[cardio.status][0].toLowerCase()}</h2>
+    <p>{CARDIO[cardio.status][1]}</p>
+    {#if cardio.vo2max}<p><span class="muted">VO2 max:</span> <b>{cardio.vo2max}</b>{#if cardio.vo2maxChange}<span class="muted small">{' '}({cardio.vo2maxChange > 0 ? '+' : ''}{cardio.vo2maxChange} in the last 4 weeks)</span>{/if}</p>{/if}
+    {#if cardio.activities.length}
+      <p><span class="muted">Last 7 days:</span> <b>{hoursText(cardio.minutesLast7Days)}</b><span class="muted small">{' '}(usual week: {hoursText(cardio.minutesUsualWeek)})</span></p>
+      <table>
+        <thead><tr><th scope="col">Activity</th><th scope="col">Time</th><th scope="col">Distance</th></tr></thead>
+        <tbody>
+          {#each cardio.activities.slice(0, 5) as a, i (i)}
+            <tr><th scope="row">{day(a.date)}<br /><span class="small">{activity(a.type)}</span></th><td>{a.minutes ? `${a.minutes} min` : '–'}</td><td>{a.distanceMi ? `${a.distanceMi} mi` : '–'}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+    <p class="muted small">HudFit's own estimate, from your Garmin data.</p>
+  </section>
+{/if}
 
 <style>
   .warn { color: var(--warn); }

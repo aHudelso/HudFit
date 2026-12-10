@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/garmin-day.schema.json",
   "title": "Garmin day",
-  "description": "One day of Garmin data. Sleep is filed under the morning you woke up. Missing numbers are left out.",
+  "description": "One day of Garmin data, written by .hudfit/garmin.mjs. Sleep is filed under the morning you woke up. Missing numbers are left out.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -26,6 +26,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1440
+        },
+        "needMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "How much sleep Garmin suggested"
         }
       },
       "additionalProperties": false
@@ -35,13 +41,22 @@
       "properties": {
         "status": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Garmin's label in lowercase: balanced, unbalanced, low or poor"
         },
         "lastNightMs": {
           "type": "number",
           "minimum": 0
         },
         "weeklyAvgMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "normalLowMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "normalHighMs": {
           "type": "number",
           "minimum": 0
         }
@@ -78,26 +93,18 @@
       "type": "integer",
       "minimum": 0
     },
-    "readiness": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 100
-    },
     "steps": {
       "type": "integer",
       "minimum": 0
     },
     "intensityMinutes": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Vigorous minutes count twice"
     },
     "vo2max": {
       "type": "number",
       "minimum": 0
-    },
-    "trainingStatus": {
-      "type": "string",
-      "minLength": 1
     },
     "activities": {
       "type": "array",
@@ -126,6 +133,11 @@
           "avgHr": {
             "type": "integer",
             "minimum": 0
+          },
+          "load": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Garmin's training load"
           }
         },
         "required": [
@@ -134,7 +146,8 @@
           "startedAt"
         ],
         "additionalProperties": false
-      }
+      },
+      "description": "No names or locations, because they can show where someone lives"
     }
   },
   "required": [

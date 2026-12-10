@@ -65,6 +65,11 @@ Claude follows this page when making recommendations, and says so when your own 
 
 **Evidence: strong** for the hours. The workout adjustment is practical. [15]
 
+### Recovery and cardio estimates
+**Guidance:** HudFit rates recovery as good, fair or low from your sleep, HRV, resting heart rate and Body Battery, compared with your own normal where possible. It can make a workout lighter, but never harder.
+
+**Evidence: practical.** The cutoffs are HudFit's own rules of thumb, and watch readings are estimates. How you feel matters as much as the numbers.
+
 ### Stretching and mobility
 **Guidance:** Stretch for flexibility or because it feels good. Don't count on it to speed recovery.
 

@@ -4,7 +4,7 @@
   import { localDate } from '../../core/dates.ts';
   import { nextSets } from '../../core/progression.ts';
   import { STATUS } from '../../core/training.ts';
-  import { doneSets, draftFromLog, draftFromPlan, history, isDone, minutes, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
+  import { doneSets, draftFromLog, draftFromPlan, history, minutes, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
 
   const today = $derived(localDate(new Date(app.now)));
   const all = $derived(app.workouts);
@@ -55,7 +55,7 @@
     {#if plan.deload && !ended}<p class="warn">This is a lighter week, so your body can recover.</p>{/if}
     {#if plan.whyThisFits && sessions.length}<p class="muted">{plan.whyThisFits}</p>{/if}
     {#each sessions as s (s.id + s.date)}
-      {@const done = isDone(s, all)}
+      {@const done = app.done(s)}
       <div class="session">
         <div>
           <b>{s.title}</b>{#if done}<span class="done">{' '}✓ Done</span>{/if}

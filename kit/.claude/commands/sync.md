@@ -4,7 +4,7 @@ description: Read what's new from the phone, count meals, update the bio, plan t
 
 Run a HudFit sync. Follow `CLAUDE.md` throughout.
 
-This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, goals and inbox messages**. Garmin data and calendar schedules come in later versions, so don't write those files yet.
+This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, Garmin data, goals and inbox messages**. Calendar schedules come in a later version, so don't write those files yet.
 
 ## 1. Get the latest
 
@@ -26,6 +26,7 @@ Read `sync-state.json`. An entry is new if its ID isn't in the matching `handled
 | `logs/meals/` | `handledLogs.meals` |
 | `logs/favorites/` | `handledLogs.favorites` |
 | `logs/inbox/` | `handledLogs.inbox` |
+| `logs/checkins/` | `handledLogs.checkins` |
 
 Ignore entries that a later entry deletes or replaces, but still mark both as handled.
 
@@ -33,9 +34,13 @@ Run `node .hudfit/training.mjs` and keep its report for steps 4 to 7. Run it aga
 
 Run `node .hudfit/nutrition.mjs --full` too, for step 5. It reads the meals and weigh-ins for you, so don't open those logs.
 
+Run `node .hudfit/garmin.mjs`. It gets the last 4 weeks of Garmin data, and lists new check-ins as `newCheckins`. Use its report in steps 4 to 7. If `garmin.ok` is false, mention the `problem` in your report and carry on without it.
+
 Then read `goals.json`, `profile/about-me.md`, `profile/facts.json`, `profile/questions.json`, `libraries/exercises.json`, `coach/goal-progress.json` and `coach/inbox-status.json`.
 
 ## 3. Update the bio (if there are new updates)
+
+If a check-in mentions something lasting, such as an injury or a new schedule, treat it as an update too.
 
 Do this first, because everything else depends on it. Work through the updates from oldest to newest, by `loggedAt`. **When two conflict, the newer one wins.**
 
@@ -52,7 +57,7 @@ Do this first, because everything else depends on it. Work through the updates f
    - If the user typed their own name for an exercise that's already in the library, add their wording to its `aliases` instead of making a duplicate. Don't give two exercises the same alias.
    - If you can't tell what it is ("the hip machine by the window"), ask through `profile/questions.json`, and leave it out for now.
 2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
-3. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume` and `cardio`.
+3. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume`. The app works out cardio status by itself.
 4. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
 
 `logs/` is never edited, even to fix a typo.
@@ -85,7 +90,7 @@ Write 3 to 5 ideas that fill what the user usually misses in `average`, such as 
 
 Update `coach/goal-progress.json`:
 
-- One entry per **active** goal. Judge progress from workout logs, what the user has told you, meals and the weight trend. Garmin data isn't available yet. Without enough to go on, such as fewer than 3 workouts with that lift, use `"trend": "unknown"` and a short, useful summary, such as what you'll track. Never invent progress.
+- One entry per **active** goal. Judge progress from workout logs, what the user has told you, meals, the weight trend, and Garmin's sleep, runs and VO2 max. Without enough to go on, such as fewer than 3 workouts with that lift, use `"trend": "unknown"` and a short, useful summary, such as what you'll track. Never invent progress.
 - **`suggestedPhase`:** include it only if `phase` is null or clearly works against the top goals. Explain why in a sentence, following `.hudfit/science.md`. Otherwise remove it.
 
 ## 7. Plan the workouts
@@ -113,7 +118,7 @@ Use `profile/facts.json`, the bio and the goals, in priority order.
 - **Exercises:** only with their equipment. Prefer what they like and already log, and avoid what they dislike. Keep the main lifts the same for 4 to 6 weeks so progress can be seen.
 - **Injuries and pain:** choose exercises that avoid them. Never plan through pain.
 - **Sets:** follow `.hudfit/science.md`. Compare with the report's `hardSetsPerMuscle`, and raise a muscle by no more than about 2 to 4 sets a week. Start beginners, and anyone coming back from 2 weeks off, at the low end.
-- **Runs:** include them if the user runs or has an endurance goal. Give simple instructions ("30 min easy"), keep about 80% easy, and keep hard runs away from heavy leg days. Run logs aren't available yet, so go by what the user has said, and increase slowly.
+- **Runs:** include them if the user runs or has an endurance goal. Give simple instructions ("30 min easy"), keep about 80% easy, and keep hard runs away from heavy leg days. Go by the Garmin report's `cardio.activities`, which lists the runs they've really done. Raise weekly minutes by no more than about 10 to 20%, and less if `cardio.status` is `ramping`.
 - **Travel:** only if the user mentioned it. Set `travel: true`, and plan light runs, bodyweight work or rest.
 
 If you don't know their days, equipment or experience, plan 3 short full-body workouts, say so in `whyThisFits`, and ask.
@@ -134,7 +139,7 @@ If you don't know their days, equipment or experience, plan 3 short full-body wo
 
 ### Lighter weeks (deloads)
 
-If the report's `deload.suggested` is true, make the new plan a lighter week, unless its signs have an obvious cause, such as being ill. Don't plan two in a row.
+If the report's `deload.suggested` is true, make the new plan a lighter week, unless its signs have an obvious cause, such as being ill. One sign is enough if Garmin agrees: compare `averages.last7Days` with `threeWeeksBefore` for a clear drop in sleep or HRV, or a rise in resting heart rate. Don't plan two in a row.
 
 - Set `deload: true`, and **start each lift's `id` with `deload-`**, such as `deload-push-2030-01-16`. This keeps the light weights from becoming the new normal.
 - Cut the sets by about half and the weight by about 10%, with a `targetRpe` of 5 to 6 and the `hold` rule.
@@ -160,10 +165,10 @@ If anything was new, add **one** coach note at `coach/notes/YYYY-MM/<new id>.jso
 
 ## 10. Record the sync
 
-In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else. Then run `node .hudfit/nutrition.mjs --handled`, which adds the meal, favorite and weigh-in IDs for you.
+In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else. Then run `node .hudfit/nutrition.mjs --handled`, which adds the meal, favorite and weigh-in IDs for you, and `node .hudfit/garmin.mjs --handled` for the check-ins.
 
 ## 11. Check, save and report
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.
-3. Reply with a short report: what changed in the bio, what you noticed in the workouts and meals, any new targets and why, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.
+3. Reply with a short report: what changed in the bio, what you noticed in the workouts, meals and recovery, any new targets and why, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.

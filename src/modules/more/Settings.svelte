@@ -40,6 +40,16 @@
 </section>
 
 <section class="card">
+  <h2>Garmin</h2>
+  <dl>
+    <dt>Last update</dt><dd>{app.garminStatus?.lastOkDate ?? 'Not set up yet'}</dd>
+    <dt>Days saved</dt><dd>{app.garmin.length}</dd>
+  </dl>
+  {#if app.garminStatus?.error}<p class="error">{app.garminStatus.error}</p>{/if}
+  <p class="muted small">Your Garmin key is kept in Claude's cloud, not in this app. Help has the setup steps.</p>
+</section>
+
+<section class="card">
   <h2>About</h2>
   <dl>
     <dt>Version</dt><dd>{new Date(__BUILD_TIME__).toLocaleString()}</dd>
