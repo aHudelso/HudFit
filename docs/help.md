@@ -113,6 +113,7 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | Command | When |
 |---|---|
 | `/morning` | After you wake up and your watch has synced to the Garmin Connect app. Brings in last night's sleep, and lightens today's workout if your recovery is low. You can also tap **Morning sync** on Today. |
+| `/garmin` | Any time you want today's Garmin numbers so far: activities, steps, heart rate, stress and Body Battery. It doesn't touch last night's sleep, which is `/morning`'s job. Check that the environment says **HudFit** before sending it. |
 | `/sync-food` | After logging meals the app didn't recognize. Claude counts them, refreshes the **Overview** on Nutrition, and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
 | `/inbox` | When you want answers to your inbox messages without a full sync. It uses less of your Claude usage. You can also tap **Send to Claude now** in the Claude inbox. |
 | `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week around your calendar, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
@@ -125,7 +126,7 @@ The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
 - **Today:** from the top, today's schedule and plan, your food so far, your phase, training, cardio and recovery, **This morning**, **This evening**, **Insights** from your Garmin data, streaks, messages from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**, and **Recovery** to open **This morning**.
-- **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** and **From Claude** can be folded the same way once they have something in them. HudFit remembers which ones you left open.
+- **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** (called **Today so far** before 8 pm) and **From Claude** can be folded the same way once they have something in them. HudFit remembers which ones you left open.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
@@ -224,8 +225,8 @@ Good to know:
 Each ring fills as you get closer to the day's target. Training days have more carbs than rest days. Protein stays the same.
 
 - **Next meal** suggests what to aim for at your next meal. It splits what's left today across the meals you usually eat, and changes as you log.
-- **Close the gap** appears on **Nutrition**, just above **Ideas from Claude**, later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
-- **Ideas from Claude** are suggestions, not a strict plan.
+- **Close the gap** appears on **Nutrition**, under **Sync food**, later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
+- **Ideas from Claude** are suggestions, not a strict plan. They're at the bottom of **Nutrition**, under your targets, folded to their title. Tap the title to open them. HudFit remembers whether you left them open.
 
 ### The overview
 Under the rings, **Overview** sums up how your last few days of eating went against your targets, and what to eat more or less of. It looks at training days and rest days separately, because their targets differ.
@@ -265,6 +266,8 @@ To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructi
 3. **This morning** shows your sleep, HRV, Body Battery, resting heart rate and recovery. It starts folded to one line, so tap its title to see everything. Your recovery also shows in a word at the top of Today: **Recovered**, **Ease off** or **Take it easy**. If today's workout was made lighter, the plan says why. Claude never makes it harder.
 
 **In the evening,** at about 9 pm, **This evening** appears by itself with your steps, intensity minutes, stress and Body Battery.
+
+**During the day,** send `/garmin` to bring in your numbers so far. They show on Today under **Today so far**, which becomes **This evening** at 8 pm.
 
 **Insights** on Today shows your trends: steps, sleep score, sleep, HRV, resting heart rate, stress, Body Battery and intensity minutes. Each number is your daily average for the period you choose (3 days, 1 week, 2 weeks or 1 month). The arrow compares it with your normal, which is your average over the 4 weeks before that period.
 

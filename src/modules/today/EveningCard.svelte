@@ -7,8 +7,15 @@
   import { localDate } from '../../core/dates.ts';
 
   let { note }: { note?: string } = $props();
-  const run = $derived(app.json<{ runs?: { evening?: { lastRunAt: string; ok: boolean; message?: string } } }>('sync-state.json')?.runs?.evening);
-  const ran = $derived(!!run && localDate(new Date(run.lastRunAt)) === app.today);
+  interface Run { lastRunAt: string; ok: boolean; message?: string }
+  /** The nightly update, or /garmin, whichever ran last today. */
+  const run = $derived.by(() => {
+    const runs = app.json<{ runs?: { evening?: Run; garmin?: Run } }>('sync-state.json')?.runs;
+    return [runs?.evening, runs?.garmin].filter((r): r is Run => !!r?.lastRunAt && localDate(new Date(r.lastRunAt)) === app.today)
+      .sort((a, b) => Date.parse(b.lastRunAt) - Date.parse(a.lastRunAt))[0];
+  });
+  const ran = $derived(!!run);
+  const title = $derived(new Date(app.now).getHours() >= 20 ? 'This evening' : 'Today so far');
   const day = $derived(ran ? app.garmin.find((d) => d.date === app.today) : undefined);
   const battery = $derived(day?.bodyBattery);
   const tiles = $derived([
@@ -31,15 +38,15 @@
   {#if day}<Tiles {tiles} />{/if}
   {#if ran && run && !run.ok}<p class="warn">{run.message ?? "Claude couldn't get today's Garmin data."}</p>{/if}
   {#if note}<p class="note"><Jargon text={note} /></p>{/if}
-  {#if !ran}<p class="muted">Today's Garmin numbers appear after the evening update.</p>{/if}
+  {#if !ran}<p class="muted">Today's Garmin numbers appear after the evening update, or send <b>/garmin</b> to get them now.</p>{/if}
   <CheckIn when="evening" />
 {/snippet}
 
 {#if content}
-  <Fold id="evening" title="This evening" {summary}>{@render body()}</Fold>
+  <Fold id="evening" {title} {summary}>{@render body()}</Fold>
 {:else if ran || new Date(app.now).getHours() >= 20}
   <section class="card">
-    <h2>This evening</h2>
+    <h2>{title}</h2>
     {@render body()}
   </section>
 {/if}

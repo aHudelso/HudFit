@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Fold from '../../app/Fold.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from './DaySummary.svelte';
   import GapCard from './GapCard.svelte';
@@ -80,9 +81,9 @@
 <SyncFood />
 
 {#if date === now}<GapCard />{/if}
+{#if date !== now || !needsYou}<TargetCard />{/if}
 {#if ideas.length}
-  <section class="card">
-    <h2>Ideas from Claude</h2>
+  <Fold id="ideas" title="Ideas from Claude" start={false}>
     {#each ideas as i, n (n)}
       <div class="idea">
         <b>{i.title}</b>
@@ -91,9 +92,8 @@
         <button class="quiet" onclick={() => planIdea(i)}>Plan it</button>
       </div>
     {/each}
-  </section>
+  </Fold>
 {/if}
-{#if date !== now || !needsYou}<TargetCard />{/if}
 <StatusChip />
 
 <style>

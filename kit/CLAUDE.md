@@ -15,6 +15,7 @@ The HudFit app installs and replaces this file, `.claude/commands/` and `.hudfit
 | `/morning` or "morning sync" | `.claude/commands/morning.md`. In this repo, it never means any other kind of morning brief. |
 | `/calendar` or "add it to my calendar" | `.claude/commands/calendar.md` |
 | `/calendar-test` or "test my calendar" | `.claude/commands/calendar-test.md` |
+| `/garmin` or "sync Garmin" | `.claude/commands/garmin.md` |
 | `/garmin-test` or "test Garmin" | `.claude/commands/garmin-test.md` |
 | `/evening` (runs by itself at night) | `.claude/commands/evening.md` |
 

@@ -109,6 +109,7 @@ Nothing personal is stored on either one. Each session clones `hudfit-data`, wor
 | **`/inbox`** | When you want inbox answers without a full sync | Answers new inbox messages only, and leaves anything that needs a full sync marked for the next one. | Fast |
 | **`/plan-session`** | When you have time (usually on a computer) | Goes through the **feedback backlog one item at a time**, plus lifestyle and program changes. Saves decisions. | Conversation |
 | **`/morning`** | **You start it** after you wake up and your watch has synced to your phone | Pulls last night's Garmin sleep, HRV, Body Battery and resting HR, plus final numbers for yesterday. Adjusts **today's** workout if recovery is poor. Posts the morning card. | Quick |
+| **`/garmin`** | **You start it**, any time of day | Pulls the day so far: activities, steps, heart rate, stress and Body Battery. Leaves sleep, recovery and the workout to `/morning`, and writes no coach note. Shows on Today as "Today so far" ("This evening" after 8 pm). | Quick |
 | **Evening run** (scheduled) | Automatic, **9:00 pm** every day | Pulls the day's Garmin stress, Body Battery, steps and intensity minutes. Posts the evening snapshot. | Automatic |
 
 The evening run uses a Claude Code scheduled cloud task. The morning is manual so it never reads an unfinished night of sleep. If you skip it, the next `/sync` or evening run fills in the missing sleep data. (A web app on its own can't talk to Garmin: the data has to be fetched during a Claude Code run.)
@@ -295,7 +296,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 - **Diet summary:** four rings and the remaining macros. Tap to open Nutrition. "Close the gap" is only on the Nutrition screen.
 - **Insights** (below the evening card): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
-- **Evening card** (from the scheduled run): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
+- **Evening card** (from the scheduled run, or `/garmin` earlier in the day, when it's titled "Today so far" until 8 pm): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
 - Sync status chip.
 
 ### 5.2 Goals (Goals + About me)
@@ -359,8 +360,8 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 - **Scan a nutrition label:** take a photo and enter the servings eaten. The phone reads the label itself (Tesseract, downloaded on first use, then works offline) and the user checks the numbers before saving. If it can't, Claude reads the photo at the next sync. Either way, the photo is saved in the private repo at `logs/media/`.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
-- **"Close the gap" suggestions** (offline, just above Claude's meal ideas, which are ways to fill the gap): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
-- **Meal ideas** (D17-b): Claude's suggestions for hitting today's and the week's targets, including what to order when eating out. Suggestions, not a strict plan.
+- **"Close the gap" suggestions** (offline, under Sync food): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
+- **Meal ideas** (D17-b): Claude's suggestions for hitting today's and the week's targets, including what to order when eating out. Suggestions, not a strict plan. At the bottom of Nutrition under Targets, folded to their title until tapped; the app remembers whether they were left open.
 - **Day view and corrections:** tap a meal to see its items and fix them ("2 eggs, not 3"). The phone recalculates right away, and Claude learns from it at the next sync.
 - **Save as favorite** with an alias.
 - **Food data:** `src/data/foods.json` (about 200 USDA-based foods, macros per 100 g, cooked/raw, common portions), plus your `libraries/foods.json`, which Claude grows and which always wins over the reference data.

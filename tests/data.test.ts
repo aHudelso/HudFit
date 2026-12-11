@@ -66,7 +66,7 @@ describe('validator', () => {
   });
   it('accepts the nutrition overview and inbox replies between syncs', () => {
     put('coach/nutrition-overview.json', '{"schemaVersion":1,"updatedAt":"2030-01-15T20:00:00Z","text":"A good week."}');
-    put('sync-state.json', '{"schemaVersion":1,"runs":{"inbox":{"lastRunAt":"2030-01-15T20:00:00Z","ok":true}},"handledLogs":{"inbox":["01J00000000000000000000001"]}}');
+    put('sync-state.json', '{"schemaVersion":1,"runs":{"inbox":{"lastRunAt":"2030-01-15T20:00:00Z","ok":true},"garmin":{"lastRunAt":"2030-01-15T13:00:00Z","ok":false,"message":"Garmin was unreachable"}},"handledLogs":{"inbox":["01J00000000000000000000001"]}}');
     expect(run()).toMatchObject({ code: 0 });
     put('coach/nutrition-overview.json', '{"schemaVersion":1,"updatedAt":"2030-01-15T20:00:00Z","text":""}');
     expect(run().code).toBe(1);

@@ -17,7 +17,8 @@
           "inbox",
           "plan-session",
           "morning",
-          "evening"
+          "evening",
+          "garmin"
         ]
       },
       "additionalProperties": {
