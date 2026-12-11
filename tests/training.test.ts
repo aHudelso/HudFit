@@ -146,7 +146,10 @@ describe('report for Claude', () => {
       const run = () => JSON.parse(execFileSync(process.execPath, ['.hudfit/training.mjs'], { cwd: dir, encoding: 'utf8' }));
       expect(run()).toMatchObject({ suggestedStatus: 'not-enough-data', currentPlan: null });
       const now = new Date().toISOString();
-      put('logs/workouts/2030-01/a.json', JSON.stringify({ ...workout(0, [log(sets(100, 10))]), date: now.slice(0, 10), startedAt: now }));
+      // Today in the data repo's time zone, as the script works it out. The UTC date can be a day ahead.
+      const zone = JSON.parse(template['settings.json']).timezone;
+      const date = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      put('logs/workouts/2030-01/a.json', JSON.stringify({ ...workout(0, [log(sets(100, 10))]), date, startedAt: now }));
       put('logs/workouts/2030-01/b.json', '{broken');
       expect(run().exercises).toHaveLength(1);
       expect(run().exercisesNotInLibrary).toEqual(['Press']);
