@@ -271,7 +271,7 @@ To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructi
 - These are HudFit's own trends from your Garmin data, not Garmin's, so they may not match the Garmin Connect app. The card is hidden if there's no Garmin data.
 
 Good to know:
-- **Check-ins are optional.** Use **How do you feel?** and **How was today?** to tell Claude what the numbers can't.
+- **Check-ins are optional.** Use **How do you feel?** and **How was today?** to tell Claude what the numbers can't. A long one shows its first two lines. Tap **Show more** to read it all.
 - **No Garmin data?** Tap **Enter it myself** to type in your sleep and HRV.
 - **Runs count by themselves.** A planned run is checked off once Garmin has a run from that day.
 - **Skipped a morning?** The next sync fills it in.

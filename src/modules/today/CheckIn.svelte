@@ -15,6 +15,14 @@
   let score = $state('');
   let hours = $state('');
   let hrv = $state('');
+  /** A long note shows two lines until it's tapped open. */
+  let expanded = $state(false);
+  let long = $state(false);
+  let shown = $state<HTMLElement>();
+  $effect(() => {
+    void saved?.text;
+    if (shown && !expanded) long = shown.scrollHeight > shown.clientHeight + 1;
+  });
 
   function edit() {
     text = saved?.text ?? '';
@@ -71,7 +79,12 @@
     </div>
   </form>
 {:else}
-  {#if saved?.text}<p class="note"><span class="muted">You:</span> {saved.text}</p>{/if}
+  {#if saved?.text}
+    <div class="said">
+      <p class="note" class:clamped={!expanded} bind:this={shown}><span class="muted">You:</span> {saved.text}</p>
+      {#if long}<button type="button" class="more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</button>{/if}
+    </div>
+  {/if}
   <button class="quiet" onclick={edit}>{saved ? 'Change your check-in' : numbers ? 'Enter it myself' : prompt}</button>
 {/if}
 
@@ -79,4 +92,7 @@
   form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .said { display: grid; justify-items: start; }
+  .more { background: none; color: var(--accent); font-size: 14px; font-weight: 500; min-height: 44px; padding: 0; }
 </style>
