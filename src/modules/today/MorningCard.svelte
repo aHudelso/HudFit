@@ -1,5 +1,6 @@
 <script lang="ts">
   import CheckIn from './CheckIn.svelte';
+  import Fold from '../../app/Fold.svelte';
   import Jargon from '../../app/Jargon.svelte';
   import Tiles from './Tiles.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
@@ -17,11 +18,16 @@
     day?.bodyBattery?.atWake !== undefined ? { label: 'Body Battery', term: 'Body Battery', value: String(day.bodyBattery.atWake), about: 'When you woke up' } : null,
     day?.restingHr ? { label: 'Resting heart rate', term: 'RHR', value: String(day.restingHr), about: 'Beats per minute' } : null,
   ]);
+  /** What the card says when it's folded down. */
+  const summary = $derived([
+    app.recovery.level ? `Recovery: ${RECOVERY[app.recovery.level][0]}` : '',
+    day?.sleep?.minutes ? `${hoursText(day.sleep.minutes)} sleep` : day?.sleep?.score ? `Sleep score ${day.sleep.score}` : '',
+    !app.recovery.level && day?.hrv?.status ? `HRV ${day.hrv.status}` : '',
+  ].filter(Boolean).join(' · '));
 </script>
 
 {#if ready}
-  <section class="card">
-    <h2>This morning</h2>
+  <Fold id="morning" title="This morning" {summary} start={false}>
     <Tiles {tiles} />
     {#if app.recovery.level}
       {@const [label, about] = RECOVERY[app.recovery.level]}
@@ -29,7 +35,7 @@
     {/if}
     {#if note}<p class="note"><Jargon text={note} /></p>{/if}
     <CheckIn when="morning" />
-  </section>
+  </Fold>
 {:else if hour >= 4 && hour < 14}
   <section class="card">
     <h2>Good morning</h2>

@@ -287,13 +287,13 @@ None right now. New ones will be listed here as they come up.
 All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Goals · More** (Inbox, Help, Progress later, Science, Settings, Export).
 
 ### 5.1 Today (home)
-Top to bottom: status strip, Insights, morning card, evening card, today's plan and schedule, diet summary, streaks, then Claude's messages and the sync buttons.
+Top to bottom: today's schedule and plan, diet summary, status strip, morning card, evening card, Insights, streaks, then alerts, Claude's questions, Claude's messages and the sync buttons. The morning card starts folded to a one-line summary (recovery and sleep). The evening card and Claude's messages fold once they have content. Each section remembers whether it was left open.
 
-- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) **cardio status** (the app's own, from VO2 max and recent cardio), and **recovery** in a word (*Recovered · Ease off · Take it easy*) once there's an estimate. Tapping recovery scrolls to the morning card.
+- **Status strip:** current **phase** (Cutting / Maintaining / Bulking, set from goals, changeable by you), **training status** (the app's own, for lifting: *Productive · Maintaining · Overreaching · Recovering · Detraining*, from volume, RPE and performance trends) **cardio status** (the app's own, from VO2 max and recent cardio), and **recovery** in a word (*Recovered · Ease off · Take it easy*) once there's an estimate. Tapping recovery opens the morning card and scrolls to it.
 - **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, recovery (the app's own estimate), plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
 - **Today's plan:** workout or run card, schedule blocks, recovery block on rest days.
 - **Diet summary:** four rings and the remaining macros. Tap to open Nutrition. "Close the gap" is only on the Nutrition screen.
-- **Insights** (just below the status strip): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
+- **Insights** (below the evening card): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
 - **Evening card** (from the scheduled run): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
 - Sync status chip.
@@ -359,7 +359,7 @@ Top to bottom: status strip, Insights, morning card, evening card, today's plan 
 - **Scan a nutrition label:** take a photo and enter the servings eaten. The phone reads the label itself (Tesseract, downloaded on first use, then works offline) and the user checks the numbers before saving. If it can't, Claude reads the photo at the next sync. Either way, the photo is saved in the private repo at `logs/media/`.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
-- **"Close the gap" suggestions** (offline): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
+- **"Close the gap" suggestions** (offline, just above Claude's meal ideas, which are ways to fill the gap): when a gap is meaningful, a card suggests amounts of several foods that fill it ("160 g chicken · 190 g lean beef · 2 scoops whey…"). They're ranked by protein per calorie, checked against the calories and fat left, limited to foods you like, and skip anything your bio excludes. Tap one to log it as planned.
 - **Meal ideas** (D17-b): Claude's suggestions for hitting today's and the week's targets, including what to order when eating out. Suggestions, not a strict plan.
 - **Day view and corrections:** tap a meal to see its items and fix them ("2 eggs, not 3"). The phone recalculates right away, and Claude learns from it at the next sync.
 - **Save as favorite** with an alias.
@@ -368,6 +368,7 @@ Top to bottom: status strip, Insights, morning card, evening card, today's plan 
 ### 5.5 Claude inbox (the Feedback module)
 - One text box and a **Submit** button that puts the message in the outbox for Claude. Optional tag: *Idea · Question · Bug · Lifestyle.*
 - At sync, Claude **acknowledges each item** with a short summary of possible answers, solutions or features. Questions get answered directly. Replies appear under each item in the app.
+- **Collapsed by default:** each conversation shows two lines of the first message and a **Replied** or **Waiting** marker. Claude's reply shows only after tapping **Show**.
 - **Edit or delete** a message until Claude has replied. An edit is a new entry that replaces the old one.
 - **Reply** to Claude's answer to make it a thread. Each reply is a new entry that names the thread's first message. The sync reads the whole thread and answers the latest message, so small decisions don't have to wait for a planning session.
 - **Send to Claude now:** when a message is waiting, a button uploads anything pending and opens the Claude app with **`/inbox`**. It answers only the inbox, to save usage: no Garmin, calendar, reports, plan or target changes. What needs a full sync is answered as far as possible and marked with `nextSync` in `coach/inbox-status.json`, and the next `/sync` finishes it. The app shows "Claude will do the rest at your next full sync".

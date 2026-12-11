@@ -2,7 +2,7 @@
   import Jargon from '../../app/Jargon.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { ago } from '../../core/dates.ts';
-  import type { Thread, ThreadMessage } from '../../core/inbox.ts';
+  import { waiting, type Thread, type ThreadMessage } from '../../core/inbox.ts';
   import { openBox, setBox } from './box.svelte.ts';
 
   let { thread }: { thread: Thread } = $props();
@@ -11,6 +11,12 @@
   let saving = $state(false);
   const answered = $derived(thread.messages.some((m) => m.reply));
   const isOpen = (kind: 'edit' | 'reply', id: string) => openBox()?.kind === kind && openBox()?.id === id;
+  /** Closed, a conversation shows two lines of the first message and whether Claude has answered. */
+  let expanded = $state(false);
+  const writing = $derived(isOpen('reply', thread.id) || thread.messages.some((m) => isOpen('edit', m.message.id)));
+  const shown = $derived(expanded || writing);
+  const replied = $derived(answered && !waiting(thread));
+  const first = $derived(thread.messages[0].message);
 
   async function save(fields: Record<string, unknown>) {
     saving = true;
@@ -56,6 +62,16 @@
 {/snippet}
 
 <article class="card">
+  <div class="top">
+    <span class="marker" class:replied>{replied ? (thread.followUp ? 'Replied · more at next sync' : 'Replied') : 'Waiting'}</span>
+    {#if !writing}
+      <button type="button" class="link" aria-expanded={shown} aria-label={shown ? 'Hide conversation' : 'Show conversation'} onclick={() => (expanded = !expanded)}>{shown ? 'Hide' : 'Show'}</button>
+    {/if}
+  </div>
+  {#if !shown}
+    <p class="text clamped">{first.text}</p>
+    <p class="muted small">{thread.tag ? `${thread.tag} · ` : ''}{ago(first.loggedAt, app.now)}{thread.messages.length > 1 ? ` · ${thread.messages.length} messages` : ''}</p>
+  {:else}
   {#each thread.messages as m, i (m.message.id)}
     {@const first = i === 0}
     <div class="message" class:later={!first}>
@@ -87,6 +103,7 @@
   {:else if answered}
     <button class="quiet" onclick={() => open('reply', thread.id)}>Reply</button>
   {/if}
+  {/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </article>
 
@@ -94,6 +111,10 @@
   .message { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
   .later { border-top: 1px solid var(--line); padding-top: 12px; }
   .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -10px -12px -10px 0; }
+  .marker { font-size: 14px; font-weight: 600; color: var(--warn); }
+  .marker.replied { color: var(--good); }
   .reply { background: var(--bg); border-radius: 10px; padding: 12px; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
   .actions { display: flex; margin-right: -12px; }

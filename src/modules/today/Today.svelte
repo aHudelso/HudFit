@@ -1,5 +1,7 @@
 <script lang="ts">
   import EveningCard from './EveningCard.svelte';
+  import Fold from '../../app/Fold.svelte';
+  import { setOpen } from '../../app/fold.svelte.ts';
   import Jargon from '../../app/Jargon.svelte';
   import Streaks from './Streaks.svelte';
   import MorningCard from './MorningCard.svelte';
@@ -35,7 +37,11 @@
   const tokenDays = $derived(app.conn?.tokenExpires ? daysUntil(app.conn.tokenExpires, today) : null);
   /** One word for the status row. The full picture is in This morning. */
   const recoveryWord = $derived(app.recovery.level && ({ good: 'Recovered', fair: 'Ease off', low: 'Take it easy' } as const)[app.recovery.level]);
-  const toMorning = () => document.getElementById('morning')?.firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /** Opens This morning and scrolls to it. */
+  function toMorning() {
+    setOpen('morning', true);
+    document.getElementById('fold-morning')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   let updating = $state(false);
   let updateError = $state('');
 
@@ -53,23 +59,14 @@
 
 <div class="top"><p class="muted">{heading}</p><StatusChip /></div>
 
-<nav class="card status" aria-label="Your status">
-  <a href="#/goals"><span class="muted small">Phase</span><b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set'}</b></a>
-  {#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
-    <a href="#/training"><span class="muted small">Training</span><b>{STATUS[app.trainingStatus.status][0]}</b></a>
-  {/if}
-  {#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
-    <a href="#/training"><span class="muted small">Cardio</span><b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b></a>
-  {/if}
-  {#if recoveryWord}
-    <button type="button" onclick={toMorning} aria-label="Recovery: {recoveryWord}. Show This morning"><span class="muted small">Recovery</span><b>{recoveryWord}</b></button>
-  {/if}
-</nav>
-
-<Insights />
-<div id="morning"><MorningCard note={noteFor('morning')} /></div>
-<EveningCard note={noteFor('evening')} />
-
+{#if hasWeek}
+  <a class="card food" href="#/week">
+    <span class="week"><h2>Today's schedule</h2><span class="muted small">My week ›</span></span>
+    {#if trip}<p class="small">✈️ {trip.note ?? 'Traveling'}</p>{/if}
+    <DayItems {items} />
+    {#if app.calendarWaiting}<p class="small waiting">{app.calendarWaiting === 1 ? '1 calendar change is' : `${app.calendarWaiting} calendar changes are`} waiting for your OK.</p>{/if}
+  </a>
+{/if}
 {#if app.draft}
   <section class="card">
     <h2>Workout in progress</h2>
@@ -83,15 +80,23 @@
   </a>
 {/if}
 
-{#if hasWeek}
-  <a class="card food" href="#/week">
-    <span class="week"><h2>Today's schedule</h2><span class="muted small">My week ›</span></span>
-    {#if trip}<p class="small">✈️ {trip.note ?? 'Traveling'}</p>{/if}
-    <DayItems {items} />
-    {#if app.calendarWaiting}<p class="small waiting">{app.calendarWaiting === 1 ? '1 calendar change is' : `${app.calendarWaiting} calendar changes are`} waiting for your OK.</p>{/if}
-  </a>
-{/if}
 <a class="card food" href="#/nutrition"><DaySummary date={today} link /></a>
+<nav class="card status" aria-label="Your status">
+  <a href="#/goals"><span class="muted small">Phase</span><b>{app.goals.phase ? PHASES[app.goals.phase] : 'Not set'}</b></a>
+  {#if app.trainingStatus.status !== 'not-enough-data' && STATUS[app.trainingStatus.status]}
+    <a href="#/training"><span class="muted small">Training</span><b>{STATUS[app.trainingStatus.status][0]}</b></a>
+  {/if}
+  {#if app.cardio.status !== 'not-enough-data' || app.cardio.vo2max}
+    <a href="#/training"><span class="muted small">Cardio</span><b>{app.cardio.status !== 'not-enough-data' ? CARDIO[app.cardio.status][0] : `VO2 max ${app.cardio.vo2max}`}</b></a>
+  {/if}
+  {#if recoveryWord}
+    <button type="button" onclick={toMorning} aria-label="Recovery: {recoveryWord}. Show This morning"><span class="muted small">Recovery</span><b>{recoveryWord}</b></button>
+  {/if}
+</nav>
+
+<MorningCard note={noteFor('morning')} />
+<EveningCard note={noteFor('evening')} />
+<Insights />
 <Streaks />
 
 {#if app.problem}
@@ -129,8 +134,7 @@
   </section>
 {/if}
 
-<section class="card">
-  <h2>From Claude</h2>
+{#snippet fromClaude()}
   {#each messages as n (n.id)}
     <div>
       <p class="note"><Jargon text={n.text} /></p>
@@ -140,7 +144,15 @@
     <p class="muted">No messages yet. Send Claude something, then sync.</p>
   {/each}
   <a class="button quiet" href="#/inbox">Send Claude a message</a>
-</section>
+{/snippet}
+{#if messages.length}
+  <Fold id="claude" title="From Claude" summary={`${ago(messages[0].createdAt, app.now)}: ${messages[0].text}`}>{@render fromClaude()}</Fold>
+{:else}
+  <section class="card">
+    <h2>From Claude</h2>
+    {@render fromClaude()}
+  </section>
+{/if}
 
 <section class="card">
   <h2>Sync with Claude</h2>
@@ -158,8 +170,6 @@
   .status { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
   .status a, .status button { display: grid; align-content: start; justify-items: start; min-height: 44px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
   .status button { background: none; border-radius: 0; padding: 0; font: inherit; font-weight: 400; text-align: left; }
-  #morning { display: contents; }
-  #morning > :global(*) { scroll-margin-top: 12px; }
   .phase { display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink); text-decoration: none; }
   .adjusted { flex-basis: 100%; overflow-wrap: anywhere; }
   .week { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
