@@ -9,4 +9,4 @@ Test the Garmin connection. Don't change, commit or push anything.
 
 Never print the Garmin key, look at it, or ask for it in chat. Don't list the environment's variables. If the key needs changing, the user does that in the environment's settings.
 
-If `.hudfit/garmin.mjs` doesn't exist, tell the user to open HudFit, tap **Update them** on Today, and try again in a new session.
+If `.hudfit/garmin.mjs` doesn't exist, tell the user to open HudFit, tap **New Claude instructions** at the top of the screen, and try again in a new session.

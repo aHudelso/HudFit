@@ -30,7 +30,7 @@
       {/if}
     {/each}
     {#if app.kitOutdated}
-      <p class="muted">First, go to Today and tap <b>Update them</b>.</p>
+      <p class="muted">First, tap <b>New Claude instructions</b> at the top of the screen.</p>
     {:else if app.calendarStatus?.lastOkAt}
       <p class="muted small">Opens Claude with the command ready. Sending it is your OK to change your HudFit calendar.</p>
       <a class="button primary" href={claudeLink(command)} target="_blank" rel="noopener">Update my calendar</a>

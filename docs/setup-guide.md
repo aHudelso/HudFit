@@ -4,6 +4,8 @@ HudFit keeps your workouts, meals and goals in **your own private storage** on G
 
 **You'll need** about 20 minutes, an iPhone, and an AI assistant (step 6 says which ones work). Do this on your iPhone if you can.
 
+**Want to look around first?** On HudFit's first screen, tap **Preview with sample data**. Every screen fills with made-up workouts, meals and messages from Claude. Nothing you enter in the preview is saved, and uploading and syncing are turned off. Tap **Set up my token** at the top when you're ready.
+
 ## 1. Put HudFit on your home screen
 
 Skip this if you already opened HudFit from your home screen.

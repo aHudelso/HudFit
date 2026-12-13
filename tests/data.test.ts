@@ -8,6 +8,7 @@ import addFormats from 'ajv-formats';
 import kit from 'virtual:kit';
 import template from 'virtual:data-template';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sampleData } from '../src/core/sample.ts';
 
 const ajv = new Ajv({ strict: false });
 addFormats(ajv);
@@ -50,6 +51,12 @@ describe('validator', () => {
 
   it('passes a freshly set-up data repo', () => {
     expect(run()).toMatchObject({ code: 0, out: expect.stringContaining('OK') });
+  });
+  it('passes the preview\'s sample data, with no warnings', () => {
+    for (const [p, t] of Object.entries(sampleData(new Date(), 'America/New_York', 'test'))) put(p, t);
+    const { code, out } = run();
+    expect(out).not.toMatch(/warn/i);
+    expect(code, out).toBe(0);
   });
   it('prints usable IDs', () => {
     expect(run('--ulid').out.trim()).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);

@@ -40,7 +40,7 @@
   <section class="card">
     <h2>Good morning</h2>
     {#if app.kitOutdated}
-      <p class="muted">To bring in your Garmin data, first tap <b>Update them</b> below.</p>
+      <p class="muted">To bring in your Garmin data, first tap <b>New Claude instructions</b> at the top of the screen.</p>
     {:else}
       {#if app.garminStatus?.error}<p class="warn">Last time, Garmin didn't work: {app.garminStatus.error}</p>{/if}
       <p class="muted">Open Garmin Connect so your watch syncs. Then send Claude the morning sync to see how you slept.</p>

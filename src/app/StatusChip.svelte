@@ -4,15 +4,16 @@
 
   const waiting = $derived(app.pending ? `${app.pending} ${app.pending === 1 ? 'item' : 'items'} waiting to upload` : '');
   const text = $derived(
-    app.busy ? 'Updating…'
+    app.preview ? 'Preview · nothing uploads'
+    : app.busy ? 'Updating…'
     : app.problem ? 'Upload problem'
     : app.offline ? (waiting ? `Offline · ${waiting}` : 'Offline')
     : waiting || (app.lastSync ? `Up to date · ${ago(app.lastSync, app.now)}` : 'Not updated yet'),
   );
 </script>
 
-<button class="chip" class:bad={app.problem} onclick={() => app.sync()} disabled={app.busy} aria-live="polite">
-  <span class="dot" class:ok={!app.problem && !app.offline && !app.pending}></span>{text}
+<button class="chip" class:bad={app.problem} onclick={() => app.syncNow()} disabled={app.busy} aria-live="polite">
+  <span class="dot" class:ok={!app.preview && !app.problem && !app.offline && !app.pending}></span>{text}
 </button>
 
 <style>

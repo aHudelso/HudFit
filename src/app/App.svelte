@@ -21,6 +21,8 @@
   import Training from '../modules/workout/Training.svelte';
   import Workout from '../modules/workout/Workout.svelte';
   import GlossarySheet from './GlossarySheet.svelte';
+  import KitBanner from './KitBanner.svelte';
+  import PreviewBar from './PreviewBar.svelte';
   import Setup from './Setup.svelte';
   import { app } from './state.svelte.ts';
   import { update } from './update.svelte.ts';
@@ -94,6 +96,8 @@
     {#if update.ready}
       <button class="banner" onclick={() => update.apply()}>A new version is ready. Tap to update.</button>
     {/if}
+    <KitBanner />
+    <PreviewBar />
     {#if app.storageError}
       <p class="card warn">HudFit can't save on this device. Turn off Private Browsing, then reopen the app.</p>
     {:else}

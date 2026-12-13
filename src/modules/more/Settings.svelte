@@ -66,7 +66,7 @@
   <h2>Connection</h2>
   <dl>
     <dt>Data <Term term="Repo" text="repo" /></dt><dd>{app.repoName}</dd>
-    <dt><Term term="Token" /></dt><dd>Saved on this phone{app.conn?.tokenExpires ? `, expires ${app.conn.tokenExpires}` : ''}</dd>
+    <dt><Term term="Token" /></dt><dd>{app.preview ? 'None. This is a preview.' : 'Saved on this phone'}{app.conn?.tokenExpires ? `, expires ${app.conn.tokenExpires}` : ''}</dd>
   </dl>
   <StatusChip />
   {#if app.problem}<p class="error">{app.problem}</p>{/if}

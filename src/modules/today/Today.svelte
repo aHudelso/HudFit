@@ -42,19 +42,7 @@
     setOpen('morning', true);
     document.getElementById('fold-morning')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  let updating = $state(false);
-  let updateError = $state('');
 
-  async function updateKit() {
-    updating = true;
-    updateError = '';
-    try {
-      await app.updateKit();
-    } catch {
-      updateError = "That didn't work. Check your connection and try again.";
-    }
-    updating = false;
-  }
 </script>
 
 <div class="top"><p class="muted">{heading}</p><StatusChip /></div>
@@ -110,13 +98,6 @@
   <div class="card warn">
     <p>Your GitHub token {tokenDays < 0 ? 'has expired' : tokenDays === 0 ? 'expires today' : `expires in ${tokenDays} ${tokenDays === 1 ? 'day' : 'days'}`}. Make a new one, then reconnect.</p>
     <a class="button quiet" href="#/setup">Reconnect</a>
-  </div>
-{/if}
-{#if app.kitOutdated}
-  <div class="card">
-    <p>HudFit has new instructions for Claude.</p>
-    <button class="quiet" onclick={updateKit} disabled={updating || app.busy}>{updating ? 'Updating…' : 'Update them'}</button>
-    {#if updateError}<p class="error">{updateError}</p>{/if}
   </div>
 {/if}
 

@@ -88,7 +88,7 @@ Recovery looks at your sleep, HRV, resting heart rate and Body Battery. It needs
 |---|---|
 | **Sync** | Claude reads your new logs, then updates your plans and messages. |
 | **Upload** | Your phone sends its logs to your private storage. This is automatic when you're online, and it is not the same as a sync. |
-| **Sync files** | Instructions for Claude that HudFit keeps in your private repo. The app tells you when there's an update. |
+| **Sync files** | Instructions for Claude that HudFit keeps in your private repo. When there's an update, a **New Claude instructions** banner appears at the top of the app. Tap it to install them. |
 | **ZIP file** | Many files packed into one. Tap it in the iPhone's Files app to unpack it. |
 | **Outbox** | Logs saved on your phone that are waiting to upload. |
 | **GitHub** | The service that hosts the app and stores your data. |
@@ -125,6 +125,8 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 The **evening update** runs by itself at about 9 pm.
 
 ### Each part of the app
+- **Banners at the top:** **A new version is ready** updates the app itself. **New Claude instructions** means HudFit has new or improved commands for Claude: tap it to install them in your private repo, before your next sync.
+- **Preview:** before you connect, **Preview with sample data** on the first screen shows the whole app filled with made-up data. Nothing you enter there is saved or uploaded later, and syncing is turned off. Tap **Set up my token** to leave it.
 - **Today:** from the top, today's schedule and plan, your food so far, your phase, training, cardio and recovery, **This morning**, **This evening**, **Insights** from your Garmin data, streaks, messages from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**, and **Recovery** to open **This morning**.
 - **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** (called **Today so far** before 8 pm) and **From Claude** can be folded the same way once they have something in them. HudFit remembers which ones you left open.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
@@ -195,6 +197,7 @@ Claude may plan a lighter week (a **deload**) when you show two or more signs of
 There are four ways, all on **Nutrition**:
 
 - **Describe it.** Type what you ate, such as "2 eggs and a banana", and tap **I ate this**. If the app knows every food *and* every amount, it counts right away. Otherwise the meal is **pending** until Claude counts it at the next `/sync-food`.
+  - **Add photos:** tap the camera button next to **What did you eat?**, then **Take photo** or **Choose from library**. You can add up to 6, and tap **×** on one to remove it. A meal with photos still needs a few words describing it. Claude counts it at the next `/sync-food`, using the photos to judge portions.
 - **Scan a nutrition label.** Take a photo of the label, and enter how many servings you ate, such as 1.5. See **Scanning a label** below.
 - **Quick add.** Search for foods and enter the amounts in grams, ounces or portions. It always counts right away.
 - **Portions.** Choose what you need, such as 50 g of protein, and a food. The app tells you how much to eat.
@@ -202,7 +205,6 @@ There are four ways, all on **Nutrition**:
 Good to know:
 - **Tap Plan it** for something you haven't eaten yet. It doesn't count until you tap **I ate this**.
 - **Be specific to help Claude.** "Large bowl of chili, about 2 cups, with cheese" gets a better count than "chili".
-- **Want to show Claude a photo?** Add it to your `/sync-food` message in the Claude app.
 - **Rough estimate:** for a pending meal, you can enter your own guess. It counts right away and shows as **dashes** on the rings, until Claude replaces it.
 - **Fix a mistake:** tap the meal, then **Change this meal**. Your version always wins over Claude's.
 - **Favorites:** tap a meal you eat often, and save it under a name like "usual shake". Next time, just type that name.
@@ -324,14 +326,14 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | The app says the token is invalid or expired | Make a new token in GitHub, then go to **Settings → Use a new token**. |
 | HudFit asks to connect again | Open it from your home screen, not Safari. They have separate storage. |
 | My update isn't in my bio | Make sure it has uploaded, then run `/sync`. |
-| `/plan-session` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
+| `/plan-session` isn't recognized | If **New Claude instructions** shows at the top of HudFit, tap it. Then try again. |
 | Some sets are missing from a workout | Only confirmed (blue) sets are saved. Open the workout under **History** and tap **Correct this workout**. |
-| There's no workout plan | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then sync. |
+| There's no workout plan | If **New Claude instructions** shows at the top of HudFit, tap it. Then sync. |
 | My sets don't show up under **Training** | Claude needs to learn the exercise first. Sync, then look again. Sets below RPE 7 don't count. |
 | A meal is stuck on "pending" | Make sure it has uploaded, then run `/sync-food`. Until Claude has counted it, the meal stays pending. |
 | I don't have nutrition targets | Go to **Nutrition** and fill in what it asks for. |
 | Claude counted a meal wrong | Tap the meal, then **Change this meal**. |
-| `/sync-food` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again. |
+| `/sync-food` isn't recognized | If **New Claude instructions** shows at the top of HudFit, tap it. Then try again. |
 | Sleep data is missing | Open Garmin Connect so your watch syncs, then run `/morning`. |
 | Claude can't get my Garmin data | Make sure the session is using the **HudFit** environment, then send `/garmin-test`. Your key may have expired. |
 | HRV is missing | Garmin needs about 3 weeks of wearing your watch to bed. Some watches don't have it. |
@@ -339,7 +341,7 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | Claude can't see my calendar | Send `/calendar-test` in a new session. If it doesn't work, reconnect Google Calendar at **claude.ai/customize/connectors**. |
 | I don't get workout reminders | Check that the event is on your **HudFit** calendar, that the calendar is checked in the Google Calendar app, and that the app can send notifications. |
 | My schedule is out of date | Claude reads your calendar only when you sync. |
-| `/morning` isn't recognized | On **Today**, tap **Update them** if HudFit has new instructions for Claude. Then try again in a new session. |
+| `/morning` isn't recognized | If **New Claude instructions** shows at the top of HudFit, tap it. Then try again in a new session. |
 | My streak looks wrong | Garmin data and meal counts only update when you sync. Also check that your workouts are logged on the right day. |
 | Claude's dates are a day off | Go to **Settings**. If it says Claude is using a different time zone, tap the button to fix it. |
 | I lost my phone | Delete the token in your GitHub settings. Everything already uploaded is safe. |

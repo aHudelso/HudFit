@@ -106,6 +106,7 @@
     <h2>{mealName(view)}</h2>
     {#if view.macros}<p>{macroText(view.macros)}</p>{/if}
     {#if SOURCES[view.from]}<p class="muted small">{SOURCES[view.from]}{view.from === 'claude' && view.confidence === 'low' ? ' (rough guess)' : ''}</p>{/if}
+    {#if view.meal.photos?.length && !view.meal.label}<p class="muted small">{view.meal.photos.length} {view.meal.photos.length === 1 ? 'photo' : 'photos'}, for Claude to look at when counting this meal.</p>{/if}
     {#if view.meal.label && !view.items.length}<p class="muted">{view.meal.label.servings} {view.meal.label.servings === 1 ? 'serving' : 'servings'}, from the label you photographed.</p>{/if}
     {#if view.note}<p class="muted">{view.note}</p>{/if}
     {#if view.items.length}

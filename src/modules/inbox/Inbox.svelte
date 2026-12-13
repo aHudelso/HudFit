@@ -53,7 +53,7 @@
     <h2>Send to Claude now</h2>
     <p class="muted">Claude answers {unanswered === 1 ? 'your message' : `your ${unanswered} messages`} without a full sync, which uses less of your Claude usage.</p>
     {#if app.kitOutdated}
-      <p class="muted">First, go to Today and tap <b>Update them</b>.</p>
+      <p class="muted">First, tap <b>New Claude instructions</b> at the top of the screen.</p>
       <a class="button quiet" href="#/today">Go to Today</a>
     {:else if app.pending}
       <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>

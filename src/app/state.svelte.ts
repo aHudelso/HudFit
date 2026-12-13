@@ -1,6 +1,6 @@
 import kitVersion from 'virtual:kit-version';
 import { localDate, localIso } from '../core/dates.ts';
-import { openDb, type Db, type LogEntry } from '../core/db.ts';
+import { deleteDb, openDb, PREVIEW_DB, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
@@ -13,6 +13,7 @@ import { collectData } from '../core/export.ts';
 import { inboxThreads, type InboxStatus } from '../core/inbox.ts';
 import { streaks } from '../core/streaks.ts';
 import { zip } from '../core/zip.ts';
+import { sampleData } from '../core/sample.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
@@ -41,8 +42,12 @@ class AppState {
   storageError = $state(false);
   /** Ticks every minute, so "5 min ago" stays right. */
   now = $state(Date.now());
+  /** Showing made-up data before setup. Nothing typed in a preview is kept or uploaded. */
+  preview = $state(false);
+  /** Set when something the preview can't do was tapped, so the app can explain why. */
+  tokenNeeded = $state(false);
 
-  connected = $derived(!!this.conn?.token);
+  connected = $derived(!!this.conn?.token || this.preview);
   repoName = $derived(this.conn ? `${this.conn.owner}/${this.conn.repo}` : '');
   /** The workout being logged right now. */
   draft = $state<Draft | null>(null);
@@ -149,18 +154,16 @@ class AppState {
   /** Changes to the HudFit calendar that are waiting for the user's OK. */
   calendarChanges = $derived(calendarChanges(this.schedule, this.today, localIso(new Date(this.now)).slice(11, 16)));
   calendarWaiting = $derived(this.calendarChanges.add.length + this.calendarChanges.move.length + this.calendarChanges.remove.length);
-  kitOutdated = $derived(this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
+  kitOutdated = $derived(!this.preview && this.connected && '.hudfit/kit.json' in this.files && this.json<{ version: string }>('.hudfit/kit.json')?.version !== kitVersion);
 
   private db!: Db;
   private again = false;
 
   async start(): Promise<void> {
     try {
-      this.db = await openDb();
-      this.conn = ((await this.db.get('kv', 'connection')) as Connection | undefined) ?? null;
-      this.lastSync = ((await this.db.get('kv', 'lastSync')) as string | undefined) ?? null;
-      this.draft = ((await this.db.get('kv', 'workoutDraft')) as Draft | undefined) ?? null;
-      await this.reload();
+      // A preview left open when the app was closed is thrown away.
+      await deleteDb(PREVIEW_DB).catch(() => {});
+      await this.open(await openDb());
     } catch {
       this.storageError = true;
     }
@@ -177,11 +180,56 @@ class AppState {
     this.sync();
   }
 
+  private async open(db: Db): Promise<void> {
+    this.db = db;
+    this.conn = ((await db.get('kv', 'connection')) as Connection | undefined) ?? null;
+    this.lastSync = ((await db.get('kv', 'lastSync')) as string | undefined) ?? null;
+    this.draft = ((await db.get('kv', 'workoutDraft')) as Draft | undefined) ?? null;
+    this.problem = null;
+    await this.reload();
+  }
+
   private async reload(): Promise<void> {
     this.files = Object.fromEntries((await this.db.getAll('files')).map((f) => [f.path, f.text]));
     this.logs = await this.db.getAll('logs');
-    // Photos upload with the entry they belong to, so they aren't counted.
-    this.pending = (await this.db.getAllKeys('outbox')).filter((path) => !path.startsWith('logs/media/')).length;
+    // Photos upload with the entry they belong to, so they aren't counted. A preview never uploads.
+    this.pending = this.preview ? 0 : (await this.db.getAllKeys('outbox')).filter((path) => !path.startsWith('logs/media/')).length;
+  }
+
+  /** Opens the app with made-up data, in storage of its own that's deleted afterwards. */
+  async startPreview(): Promise<void> {
+    if (this.preview || this.busy) return;
+    const real = this.db;
+    await deleteDb(PREVIEW_DB);
+    const db = await openDb(PREVIEW_DB);
+    const now = new Date();
+    const files = sampleData(now, phoneTimeZone(), kitVersion);
+    const tx = db.transaction(['files', 'kv'], 'readwrite');
+    await Promise.all([
+      ...Object.entries(files).map(([path, text]) => tx.objectStore('files').put({ path, sha: 'preview', text })),
+      tx.objectStore('kv').put(now.toISOString(), 'lastSync'),
+      tx.done,
+    ]);
+    real.close();
+    this.preview = true;
+    await this.open(db);
+  }
+
+  /** Leaves the preview and deletes everything in it. */
+  async endPreview(): Promise<void> {
+    if (!this.preview) return;
+    this.db.close();
+    this.preview = false;
+    this.tokenNeeded = false;
+    await deleteDb(PREVIEW_DB).catch(() => {});
+    await this.open(await openDb());
+  }
+
+  /** Stops anything that needs GitHub during a preview, and explains why. */
+  private needsToken(): void {
+    if (!this.preview) return;
+    this.tokenNeeded = true;
+    throw new Error(TOKEN_NEEDED);
   }
 
   /** Reads a JSON file from the data repo. Null if it's missing or broken. */
@@ -247,6 +295,7 @@ class AppState {
 
   /** All the user's data, as a ZIP file. */
   async exportZip(): Promise<{ bytes: Uint8Array<ArrayBuffer>; count: number; complete: boolean }> {
+    this.needsToken();
     const { files, complete } = await collectData(this.db, this.client());
     return { bytes: zip(files), count: files.size, complete };
   }
@@ -256,9 +305,15 @@ class AppState {
     return new GitHub({ owner, repo, token: token! });
   }
 
+  /** For the sync button. In a preview it explains that uploading needs a token. */
+  syncNow(): void {
+    if (this.preview) this.tokenNeeded = true;
+    else void this.sync();
+  }
+
   /** Uploads what's waiting, then downloads what's new. */
   async sync(): Promise<void> {
-    if (!this.connected) return;
+    if (!this.connected || this.preview) return;
     if (this.busy) {
       this.again = true;
       return;
@@ -285,6 +340,7 @@ class AppState {
   }
 
   async connect(conn: Connection & { token: string }, done: (s: SetupStep) => void): Promise<void> {
+    await this.endPreview();
     if (this.busy) throw new Error('Still busy with the last upload. Please try again in a moment.');
     this.busy = true;
     try {
@@ -312,16 +368,20 @@ class AppState {
 
   /** Puts the latest instructions for Claude into the data repo. */
   async updateKit(): Promise<void> {
+    this.needsToken();
     await this.connect({ ...this.conn!, token: this.conn!.token! }, () => {});
   }
 
   async forgetToken(): Promise<void> {
+    this.needsToken();
     const conn = { ...this.conn!, token: null, tokenExpires: null };
     await this.db.put('kv', conn, 'connection');
     this.conn = conn;
     this.problem = null;
   }
 }
+
+export const TOKEN_NEEDED = 'This is a preview. Uploading to GitHub and syncing with Claude need your own data repo and token.';
 
 export const phoneTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 

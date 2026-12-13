@@ -21,6 +21,17 @@
     ['read', 'HudFit can read it back'],
   ];
 
+  /** Opens the app with made-up data, so it can be explored before setup. */
+  async function preview() {
+    error = '';
+    try {
+      await app.startPreview();
+      location.hash = '#/today';
+    } catch {
+      error = "The preview couldn't open. Please try again.";
+    }
+  }
+
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     error = '';
@@ -88,11 +99,15 @@
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </form>
-  {#if !app.connected}<a class="center" href="#/help">What is this? Open Help</a>{/if}
+  {#if !app.connected}
+    <button class="link center" onclick={preview} disabled={working}>Preview with sample data</button>
+    <a class="center" href="#/help">What is this? Open Help</a>
+  {/if}
 {/if}
 
 <style>
   .checks { list-style: none; padding: 0; display: grid; gap: 8px; color: var(--muted); }
   .checks .ok { color: var(--good); }
   .center { text-align: center; padding: 12px; }
+  .link { background: none; color: var(--accent); font-weight: 400; min-height: 44px; }
 </style>

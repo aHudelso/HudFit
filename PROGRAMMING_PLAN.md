@@ -96,7 +96,7 @@ Why the token is safe to keep on the phone:
 
 ### 2.3 Sync: commands, schedule, and where it runs
 
-Sync commands are Claude Code slash commands that **HudFit installs in your private `hudfit-data` repo**, along with Claude's coaching rules, the schemas and a validator. Together they're called the **kit** (source: `kit/`), and the app offers to update them when they change. Syncs open **only** the private repo, so personal data can't end up in the public one. They run the same way in either place:
+Sync commands are Claude Code slash commands that **HudFit installs in your private `hudfit-data` repo**, along with Claude's coaching rules, the schemas and a validator. Together they're called the **kit** (source: `kit/`), and when they change the app shows a "New Claude instructions" banner at the top of every screen; tapping it installs them. Syncs open **only** the private repo, so personal data can't end up in the public one. They run the same way in either place:
 - **Cloud session:** in the Claude iOS app → Claude Code → session on `hudfit-data`. Works over cellular, and your computer can be off.
 - **Personal computer:** Claude Code on that machine.
 
@@ -287,6 +287,8 @@ None right now. New ones will be listed here as they come up.
 
 All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Goals · More** (Inbox, Help, Progress later, Science, Settings, Export).
 
+**Banners** sit above every screen: "A new version is ready" (the app) and "New Claude instructions, tap to install" (the kit, when `.hudfit/kit.json` differs from the app's).
+
 ### 5.1 Today (home)
 Top to bottom: today's schedule and plan, diet summary, status strip, morning card, evening card, Insights, streaks, then alerts, Claude's questions, Claude's messages and the sync buttons. The morning card starts folded to a one-line summary (recovery and sleep). The evening card and Claude's messages fold once they have content. Each section remembers whether it was left open.
 
@@ -356,7 +358,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
   | Your own rough estimate ("~600 kcal, 40 g protein"), optional | Instantly | Striped until Claude confirms |
   | Unrecognized free text | After `/sync-food` | Shown as "1 meal pending" |
 
-- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). To show Claude a photo of a meal, add it to your `/sync-food` message. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
+- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). A camera button beside the description adds photos (**Take photo** or **Choose from library**, up to 6, shown as thumbnails). They're saved at `logs/media/` and listed in the meal's `photos`. A meal with photos still needs a description, and always goes to Claude to count, so it can look at them. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
 - **Scan a nutrition label:** take a photo and enter the servings eaten. The phone reads the label itself (Tesseract, downloaded on first use, then works offline) and the user checks the numbers before saving. If it can't, Claude reads the photo at the next sync. Either way, the photo is saved in the private repo at `logs/media/`.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
@@ -378,6 +380,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 
 ### 5.6 Settings and export
 - Setup: GitHub repo + token, units, Garmin status (last successful pull), calendar status.
+- **Preview with sample data** (on the setup screen, before connecting): the app opens with made-up data from `src/core/sample.ts`, a week of workouts, meals, Garmin days and Claude's replies, in separate phone storage that's deleted when the preview ends or the app restarts. A banner says "Preview only. Nothing you enter here is saved", with **Set up my token**. Uploading and syncing are off, and tapping them explains that a token is needed.
 - **Export:** one tap downloads all data as a ZIP.
 - **Science page:** `docs/science.md` shown in the app, with sources.
 
@@ -465,5 +468,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now) and Insights on Today.
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner and the preview.
 2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).

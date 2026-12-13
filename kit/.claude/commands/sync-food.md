@@ -45,6 +45,8 @@ For each meal in `mealsToCount`, write `processed/meals/YYYY-MM/<logId>.json`, u
 
 **A scanned label:** if a meal has `label`, the user photographed the food's nutrition label. Open each path in `photos` and read the amounts for one serving, then multiply by `label.servings`, which is how many servings they ate. Use one item, with an amount of that many `portion`s named `serving`, and `high` confidence if you could read it clearly. If you can't read it, use `description` and your best guess, mark it `low`, and say so in `note`.
 
+**Meal photos:** if a meal has `photos` but no `label`, they're pictures of the meal itself. Open each one and use it with `description` to tell what's there and how much: plate size, portions, sauces and drinks. The description comes first if they disagree. Photos make a count more reliable, so you can raise `confidence` when they show the amounts clearly.
+
 If the user gave an estimate (`userEstimate`), use it as a hint, but itemize the meal yourself. If a photo comes with the message, use that too. If you can't tell what something was, make your best guess and mark it `low`. The user can correct it in the app.
 
 ## 3. Update the library

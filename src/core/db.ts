@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 /** A file waiting to be uploaded. `rev` changes each time the same path is saved again. Photos are stored as `base64`. */
 export interface OutboxItem { path: string; text: string; rev: string; base64?: boolean }
@@ -13,6 +13,10 @@ interface Schema extends DBSchema {
   files: { key: string; value: DataFile };
 }
 export type Db = IDBPDatabase<Schema>;
+
+/** Separate storage for a preview with made-up data. It's deleted whenever a preview ends or the app starts. */
+export const PREVIEW_DB = 'hudfit-preview';
+export const deleteDb = (name: string): Promise<void> => deleteDB(name);
 
 export function openDb(name = 'hudfit'): Promise<Db> {
   return openDB<Schema>(name, 1, {
