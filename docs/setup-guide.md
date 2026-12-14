@@ -10,8 +10,8 @@ HudFit keeps your workouts, meals and goals in **your own private storage** on G
 
 Skip this if you already opened HudFit from your home screen.
 
-1. Open HudFit in **Safari**.
-2. Tap **Share** (a square with an arrow pointing up), then **Add to Home Screen** → **Add**.
+1. Open HudFit in your browser.
+2. Use the browser's **Share** or menu button and choose **Add to Home Screen**, then **Add**. In Safari on iPhone, for example, **Share** is the square with an arrow pointing up.
 3. Open HudFit from your home screen, and come back to this guide. From now on, always open it there.
 
 ## 2. Make a GitHub account

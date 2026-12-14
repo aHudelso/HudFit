@@ -84,9 +84,9 @@
     {/each}
   </div>
   {#if suggested}
-    <p class="muted">Claude suggests <b>{PHASES[suggested.phase]?.toLowerCase()}</b>: {suggested.why}</p>
+    <p class="muted">{app.assistant} suggests <b>{PHASES[suggested.phase]?.toLowerCase()}</b>: {suggested.why}</p>
   {:else if !app.goals.phase}
-    <p class="muted">Cutting loses fat, bulking builds muscle, and maintaining stays the same. Not sure? Claude can suggest one at your next sync.</p>
+    <p class="muted">Cutting loses fat, bulking builds muscle, and maintaining stays the same. Not sure? {app.assistant} can suggest one at your next sync.</p>
   {/if}
 </section>
 

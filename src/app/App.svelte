@@ -43,9 +43,9 @@
     meal: { title: 'Meal', view: Meal, tab: 'nutrition', parent: 'nutrition' },
     goals: { title: 'Goals', view: Goals, tab: 'goals' },
     about: { title: 'About me', view: AboutMe, tab: 'goals' },
-    questionnaire: { title: 'Tell Claude about you', view: Questionnaire, tab: 'goals', parent: 'about' },
+    questionnaire: { title: 'Tell {assistant} about you', view: Questionnaire, tab: 'goals', parent: 'about' },
     more: { title: 'More', view: More, tab: 'more' },
-    inbox: { title: 'Claude inbox', view: Inbox, tab: 'more' },
+    inbox: { title: '{assistant} inbox', view: Inbox, tab: 'more' },
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
     guide: { title: 'Setup guide', view: Doc, props: { doc: 'guide' }, tab: 'more' },
     science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },
@@ -90,7 +90,7 @@
 {#if app.ready}
   <header>
     {#if back}<a class="back" href="#/{back}" aria-label="Back">‹</a>{/if}
-    <h1>{id === 'setup' && !app.connected ? 'HudFit' : page.title}</h1>
+    <h1>{id === 'setup' && !app.connected ? 'HudFit' : page.title.replace('{assistant}', app.assistant)}</h1>
   </header>
   <main class:tabbed={app.connected}>
     {#if update.ready}

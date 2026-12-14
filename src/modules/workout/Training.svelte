@@ -24,8 +24,8 @@
   <h2>{label[0]}</h2>
   <p><Jargon text={status.reason ?? label[1]} /></p>
   {#if status.reason && status.status !== 'not-enough-data'}<p class="muted small">{label[0]} means: {label[1]}</p>{/if}
-  {#if status.deloadSuggested}<p class="warn">Claude suggests a lighter week (<Term term="Deload" text="deload" />).</p>{/if}
-  {#if status.updatedAt}<p class="muted small">From Claude, {ago(status.updatedAt, app.now)}</p>{/if}
+  {#if status.deloadSuggested}<p class="warn">{app.assistant} suggests a lighter week (<Term term="Deload" text="deload" />).</p>{/if}
+  {#if status.updatedAt}<p class="muted small">Updated {ago(status.updatedAt, app.now)}</p>{/if}
 </section>
 
 <section class="card">
@@ -47,7 +47,7 @@
     {/each}
   </ul>
   <p class="muted small"><span class="key" aria-hidden="true"></span>Shaded: {aim.min}–{aim.max} sets, the range for building muscle. Muscles you aren't focusing on can be lower. Sets below <Term term="RPE" /> 7 don't count.</p>
-  {#if muscles.unmatched.length}<p class="muted small">Not counted until Claude learns {muscles.unmatched.length === 1 ? 'it' : 'them'} at a sync: {muscles.unmatched.join(', ')}</p>{/if}
+  {#if muscles.unmatched.length}<p class="muted small">Not counted until {app.assistant} learns {muscles.unmatched.length === 1 ? 'it' : 'them'} at a sync: {muscles.unmatched.join(', ')}</p>{/if}
 </section>
 
 <section class="card">

@@ -4,7 +4,7 @@ import { ulid } from './ids.ts';
 
 export type Rest = 'short' | 'medium' | 'long';
 export interface SetLog { reps: number; weightLb: number; warmup?: boolean; note?: string }
-export interface ExerciseLog { name: string; exerciseId?: string; rpe?: number; note?: string; sets: SetLog[] }
+export interface ExerciseLog { name: string; exerciseId?: string; rpe?: number; note?: string; sets: SetLog[]; swappedFrom?: { name: string; exerciseId?: string }; photos?: string[] }
 export interface Workout extends LogEntry {
   startedAt: string; endedAt: string; exercises: ExerciseLog[];
   plannedSessionId?: string; rest?: Rest; strengthRating?: number; note?: string;
@@ -23,7 +23,11 @@ export interface WorkoutPlan { createdAt?: string; startDate?: string; endDate?:
 
 /** A workout being logged right now. Only sets marked `done` are saved to the log. */
 export interface DraftSet { reps: number | null; weightLb: number | null; warmup: boolean; note: string; done: boolean }
-export interface DraftExercise { key: string; name: string; exerciseId?: string; rpe?: number; note: string; sets: DraftSet[]; targetRpe?: number; planNote?: string; substitutes?: { exerciseId: string; name: string }[] }
+export interface DraftExercise { key: string; name: string; exerciseId?: string; rpe?: number; note: string; sets: DraftSet[]; targetRpe?: number; planNote?: string; substitutes?: { exerciseId: string; name: string }[];
+  /** Set when it replaced a planned exercise for the day. */
+  swappedFrom?: { name: string; exerciseId?: string };
+  /** Photos of the equipment for an exercise the user added. `base64` is there until it's saved with the workout. */
+  photos?: { path: string; base64?: string }[] }
 export interface Draft {
   id: string; startedAt: string; lastSetAt?: string; rest: Rest; exercises: DraftExercise[]; strengthRating?: number; note: string;
   plannedSessionId?: string; weighed?: number;
@@ -122,12 +126,18 @@ export function draftFromLog(w: Workout, rest: Rest): Draft {
 export function draftToEdit(w: Workout): Draft {
   return {
     ...newDraft(w.rest), startedAt: w.startedAt, endedAt: w.endedAt, replaces: w.id, strengthRating: w.strengthRating, note: w.note ?? '', plannedSessionId: w.plannedSessionId,
-    exercises: w.exercises.map((x) => ({ ...draftExercise(x), rpe: x.rpe, note: x.note ?? '', sets: x.sets.map((s) => ({ ...toDraftSet(s, true), note: s.note ?? '' })) })),
+    exercises: w.exercises.map((x) => ({
+      ...draftExercise(x), rpe: x.rpe, note: x.note ?? '', sets: x.sets.map((s) => ({ ...toDraftSet(s, true), note: s.note ?? '' })),
+      ...(x.swappedFrom ? { swappedFrom: x.swappedFrom } : {}), ...(x.photos?.length ? { photos: x.photos.map((path) => ({ path })) } : {}),
+    })),
   };
 }
 
 export const doneSets = (d: Draft) => d.exercises.reduce((n, x) => n + x.sets.filter((s) => s.done).length, 0);
 export const undoneSets = (d: Draft) => d.exercises.reduce((n, x) => n + x.sets.filter((s) => !s.done).length, 0);
+
+/** Photos in a draft that still have to upload with it. */
+export const newPhotos = (d: Draft) => d.exercises.flatMap((x) => (x.sets.some((s) => s.done) ? (x.photos ?? []) : [])).filter((p): p is { path: string; base64: string } => !!p.base64);
 
 /** Turns a draft into a finished log, leaving out sets that weren't done. */
 export function finish(d: Draft, now = new Date()): Record<string, unknown> {
@@ -138,7 +148,10 @@ export function finish(d: Draft, now = new Date()): Record<string, unknown> {
       reps: s.reps!, weightLb: s.weightLb ?? 0, ...(s.warmup ? { warmup: true } : {}), ...(s.note.trim() ? { note: s.note.trim() } : {}),
     }));
     if (!sets.length) return [];
-    return [{ name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}), ...(x.rpe ? { rpe: x.rpe } : {}), ...(x.note.trim() ? { note: x.note.trim() } : {}), sets }];
+    return [{
+      name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}), ...(x.rpe ? { rpe: x.rpe } : {}), ...(x.note.trim() ? { note: x.note.trim() } : {}),
+      ...(x.swappedFrom ? { swappedFrom: x.swappedFrom } : {}), ...(x.photos?.length ? { photos: x.photos.map((p) => p.path) } : {}), sets,
+    }];
   });
   return {
     id: d.id, date: d.startedAt.slice(0, 10), startedAt: d.startedAt, endedAt: d.endedAt ?? (late ? d.lastSetAt : localIso(now)), exercises, rest: d.rest,

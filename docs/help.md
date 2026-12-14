@@ -129,16 +129,16 @@ The **evening update** runs by itself at about 9 pm.
 - **Banners at the top:** **A new version is ready** updates the app itself. **New Claude instructions** means HudFit has new or improved commands for Claude: tap it to install them in your private repo, before your next sync.
 - **Preview:** before you connect, **Preview with sample data** on the first screen shows the whole app filled with made-up data. Nothing you enter there is saved or uploaded later, and syncing is turned off. Tap **Set up my token** to leave it.
 - **Today:** from the top, today's schedule and plan, your food so far, your phase, training, cardio and recovery, **This morning**, **This evening**, **Insights** from your Garmin data, streaks, messages from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**, and **Recovery** to open **This morning**.
-- **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** (called **Today so far** before 8 pm) and **From Claude** can be folded the same way once they have something in them. HudFit remembers which ones you left open.
+- **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** (called **Today so far** before 8 pm) and **Recommendations** (your coach's messages) can be folded the same way once they have something in them. HudFit remembers which ones you left open.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
-- **Claude inbox** (under More): send Claude ideas, questions or bugs. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
+- **Claude inbox** (under More, named after your assistant): send Claude ideas, questions or bugs. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
 - **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
 - **Export my data** (under More): save a copy of everything.
-- **Settings** (under More): choose grams or ounces and your usual rest time, test your connection, replace your token, or see when Garmin and Google Calendar last updated.
+- **Settings** (under More): choose grams or ounces, your usual rest time, and the **Assistant name** the app uses for your AI coach (Claude unless you change it), test your connection, replace your token, or see when Garmin and Google Calendar last updated.
 
 ### How to log a workout
 1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
@@ -151,7 +151,7 @@ The **evening update** runs by itself at about 9 pm.
 Good to know:
 - **It works with no signal,** and the workout in progress is saved if the app closes.
 - **Dashed sets aren't saved.** Only blue ones are.
-- **Machine taken?** In a planned workout, tap the exercise's name to swap it.
+- **Machine taken?** Tap the exercise's name, then **Swap exercise**. The plan's suggestions are at the top. Below them, search every exercise, or tap **Add new exercise** to type a name and, if you like, take a photo of the equipment. Then log your sets as usual. A swap is for that day only: your plan stays the same, and Claude learns a new exercise's muscles at the next sync.
 - **Dumbbells:** enter the weight of one dumbbell.
 - **Bodyweight:** leave the weight blank. It shows as **BW**.
 - **Notes:** each set has a note box. Tap an exercise's name to add a note to the whole exercise, or to remove it. An orange dot means a set has a note.
@@ -198,7 +198,8 @@ Claude may plan a lighter week (a **deload**) when you show two or more signs of
 There are four ways, all on **Nutrition**:
 
 - **Describe it.** Type what you ate, such as "2 eggs and a banana", and tap **I ate this**. If the app knows every food *and* every amount, it counts right away. Otherwise the meal is **pending** until Claude counts it at the next `/sync-food`.
-  - **Add photos:** tap the camera button next to **What did you eat?**, then **Take photo** or **Choose from library**. You can add up to 6, and tap **×** on one to remove it. A meal with photos still needs a few words describing it. Claude counts it at the next `/sync-food`, using the photos to judge portions.
+  - **Add photos:** tap the camera button next to **What did you eat?**. Your phone's picker opens, where you can choose photos or take a new one. You can add up to 6, and tap **×** on one to remove it. A meal with photos still needs a few words describing it. Claude counts it at the next `/sync-food`, using the photos to judge portions.
+  - **See them later:** logged meals show their photos as small thumbnails. Tap one to see it full size. To add or remove photos afterwards, tap the meal, then **Change this meal**. Photos you've viewed stay on your phone, so they show offline too.
 - **Scan a nutrition label.** Take a photo of the label, and enter how many servings you ate, such as 1.5. See **Scanning a label** below.
 - **Quick add.** Search for foods and enter the amounts in grams, ounces or portions. It always counts right away.
 - **Portions.** Choose what you need, such as 50 g of protein, and a food. The app tells you how much to eat.
@@ -229,7 +230,7 @@ Each ring fills as you get closer to the day's target. Training days have more c
 
 - **Next meal** suggests what to aim for at your next meal. It splits what's left today across the meals you usually eat, and changes as you log.
 - **Close the gap** appears on **Nutrition**, under **Sync food**, later in the day if you're short on protein or carbs. It suggests amounts of foods that fit the calories and fat you have left, and skips anything your bio says you avoid. **Always check suggestions yourself if you have a food allergy.**
-- **Ideas from Claude** are suggestions, not a strict plan. They're at the bottom of **Nutrition**, under your targets, folded to their title. Tap the title to open them. HudFit remembers whether you left them open.
+- **Meal ideas** are Claude's suggestions, not a strict plan. They're at the bottom of **Nutrition**, under your targets, folded to their title. Tap the title to open them. HudFit remembers whether you left them open.
 
 ### The overview
 Under the rings, **Overview** sums up how your last few days of eating went against your targets, and what to eat more or less of. It looks at training days and rest days separately, because their targets differ.
@@ -325,7 +326,7 @@ Pick **Cutting** to lose fat, **Bulking** to build muscle, or **Maintaining** to
 | "Items waiting to upload" won't clear | Check your connection, then tap the status. |
 | Claude synced, but nothing changed in the app | Tap the status to download again. If that doesn't help, ask that Claude session whether it pushed to `main`. |
 | The app says the token is invalid or expired | Make a new token in GitHub, then go to **Settings → Use a new token**. |
-| HudFit asks to connect again | Open it from your home screen, not Safari. They have separate storage. |
+| HudFit asks to connect again | Open it from your home screen, not the browser. They have separate storage. |
 | My update isn't in my bio | Make sure it has uploaded, then run `/sync`. |
 | `/plan-session` isn't recognized | If **New Claude instructions** shows at the top of HudFit, tap it. Then try again. |
 | Some sets are missing from a workout | Only confirmed (blue) sets are saved. Open the workout under **History** and tap **Correct this workout**. |

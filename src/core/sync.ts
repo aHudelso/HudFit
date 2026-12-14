@@ -15,11 +15,13 @@ export const photoPath = (date: string, id = ulid()) => `logs/media/${date.slice
 
 /** Saves a log on the phone and queues it for upload, along with its photos, so nothing can be lost. */
 export async function saveLog(db: Db, type: LogType, entry: LogEntry, photos: Photo[] = []): Promise<void> {
-  const tx = db.transaction(['logs', 'outbox'], 'readwrite');
+  const tx = db.transaction(['logs', 'outbox', 'media'], 'readwrite');
   await Promise.all([
     tx.objectStore('logs').put(entry),
     tx.objectStore('outbox').put({ path: logPath(type, entry), text: JSON.stringify(entry, null, 2) + '\n', rev: ulid() }),
     ...photos.map((p) => tx.objectStore('outbox').put({ path: p.path, text: p.base64, base64: true, rev: ulid() })),
+    // A copy stays on the phone after it uploads.
+    ...photos.map((p) => tx.objectStore('media').put({ path: p.path, base64: p.base64 })),
     tx.done,
   ]);
 }
@@ -47,7 +49,7 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
 }
 
 /** Raise this when `wanted` changes, so phones fetch files they skipped before. */
-const WANTED_VERSION = 5;
+const WANTED_VERSION = 6;
 
 /** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
 export function wanted(path: string): boolean {
@@ -63,7 +65,10 @@ export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<
   const head = commit ?? (await gh.headCommit());
   const marker = `${head} v${WANTED_VERSION}`;
   if ((await db.get('kv', 'pulledCommit')) === marker) return false;
-  const remote = (await gh.list(head)).filter((e) => wanted(e.path));
+  const all = await gh.list(head);
+  const remote = all.filter((e) => wanted(e.path));
+  // Photos aren't downloaded, but where to find each one is kept, so a photo can be fetched when it's shown.
+  const photos = Object.fromEntries(all.filter((e) => e.path.startsWith('logs/media/') && /\.jpe?g$/i.test(e.path)).map((e) => [e.path, e.sha]));
   const local = new Map((await db.getAll('files')).map((f) => [f.path, f.sha]));
   const changed = remote.filter((e) => local.get(e.path) !== e.sha);
 
@@ -82,8 +87,26 @@ export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<
   for (const e of changed) if (!waiting.has(e.path)) tx.objectStore('files').put({ path: e.path, sha: e.sha, text: texts.get(e.path)! });
   for (const path of local.keys()) if (!keep.has(path) && !waiting.has(path)) tx.objectStore('files').delete(path);
   tx.objectStore('kv').put(marker, 'pulledCommit');
+  tx.objectStore('kv').put(photos, 'photoShas');
   await tx.done;
   return true;
+}
+
+/**
+ * A photo from the data repo, as base64. Uses the phone's copy, or one waiting to upload,
+ * or else downloads it and keeps a copy. Null if it can't be found or fetched right now.
+ */
+export async function loadPhoto(db: Db, path: string, gh: GitHub | null): Promise<string | null> {
+  const kept = (await db.get('media', path)) ?? (await db.get('outbox', path).then((o) => o?.base64 ? { path, base64: o.text } : undefined));
+  if (kept) return kept.base64;
+  const sha = ((await db.get('kv', 'photoShas')) as Record<string, string> | undefined)?.[path];
+  if (!gh || !sha) return null;
+  const bytes = await gh.readBytes(sha);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const base64 = btoa(bin);
+  await db.put('media', { path, base64 });
+  return base64;
 }
 
 export type SetupStep = 'token' | 'private' | 'write' | 'read';

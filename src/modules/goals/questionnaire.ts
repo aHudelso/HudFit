@@ -40,14 +40,14 @@ export const questionnaire: Section[] = [
   },
   {
     topic: 'Health',
-    note: 'Claude plans around these, and checks supplements against them. It never gives advice about prescriptions.',
+    note: 'Your coach plans around these, and checks supplements against them. It never gives advice about prescriptions.',
     fields: [
       { id: 'medications', label: 'Medications and supplements', kind: 'text', hint: 'Names and doses' },
       { id: 'conditions', label: 'Health conditions', kind: 'text' },
       { id: 'injuries', label: 'Injuries or pain', kind: 'text' },
     ],
   },
-  { topic: 'Anything else', fields: [{ id: 'other', label: 'What else should Claude know?', kind: 'text' }] },
+  { topic: 'Anything else', fields: [{ id: 'other', label: 'What else should your coach know?', kind: 'text' }] },
 ];
 
 /** Turns the answers into one update per section, skipping anything blank. */

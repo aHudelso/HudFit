@@ -7,7 +7,7 @@
 
 {#if waiting}
   <section class="card">
-    <h2>{waiting} {waiting === 1 ? 'meal' : 'meals'} for Claude to count</h2>
+    <h2>{waiting} {waiting === 1 ? 'meal' : 'meals'} for {app.assistant} to count</h2>
     {#if app.kitOutdated}
       <p class="muted">First, tap <b>New Claude instructions</b> at the top of the screen.</p>
       <a class="button quiet" href="#/today">Go to Today</a>

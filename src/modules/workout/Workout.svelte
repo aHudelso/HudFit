@@ -51,9 +51,9 @@
   <section class="card">
     <h2>Your plan</h2>
     {#if ended}
-      <p class="warn">This plan has ended. Sync with Claude to get a new one.</p>
+      <p class="warn">This plan has ended. Sync with {app.assistant} to get a new one.</p>
     {:else if !plan.sessions.length}
-      <p class="muted">No plan yet. Claude writes one when you sync.</p>
+      <p class="muted">No plan yet. {app.assistant} writes one when you sync.</p>
     {/if}
     {#if plan.deload && !ended}<p class="warn">This is a lighter week (<Term term="Deload" text="deload" />), so your body can recover.</p>{/if}
     {#if plan.travel && !ended}<p class="warn">This plan is built around your trip.</p>{/if}

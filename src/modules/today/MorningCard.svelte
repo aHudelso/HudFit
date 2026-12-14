@@ -43,7 +43,7 @@
       <p class="muted">To bring in your Garmin data, first tap <b>New Claude instructions</b> at the top of the screen.</p>
     {:else}
       {#if app.garminStatus?.error}<p class="warn">Last time, Garmin didn't work: {app.garminStatus.error}</p>{/if}
-      <p class="muted">Open Garmin Connect so your watch syncs. Then send Claude the morning sync to see how you slept.</p>
+      <p class="muted">Open Garmin Connect so your watch syncs. Then send {app.assistant} the morning sync to see how you slept.</p>
       {#if app.pending}
         <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>
       {:else}

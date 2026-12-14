@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Photos from '../../app/Photos.svelte';
   import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
@@ -44,6 +45,8 @@
   {#each w.exercises as x, n (n)}
     <article class="card">
       <div class="top"><a href="#/exercise/{encodeURIComponent(exerciseKey(app.library, x))}">{x.name}</a>{#if x.rpe}<span class="muted rpe"><Term term="RPE" /> {x.rpe}</span>{/if}</div>
+      {#if x.swappedFrom}<p class="muted small">Swapped from {x.swappedFrom.name}</p>{/if}
+      {#if x.photos?.length}<Photos paths={x.photos} label="Equipment photo" />{/if}
       {#if x.note}<p class="note">{x.note}</p>{/if}
       <ul>
         {#each x.sets as s, i (i)}

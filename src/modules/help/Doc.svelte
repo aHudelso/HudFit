@@ -70,7 +70,7 @@
   </div>
 {/if}
 {/if}
-{#if !found}<p class="muted">Nothing found. Try another word, or ask in the Claude inbox.</p>{/if}
+{#if !found}<p class="muted">Nothing found. Try another word, or ask in the {app.assistant} inbox.</p>{/if}
 <div class="doc" bind:this={body}>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html html}

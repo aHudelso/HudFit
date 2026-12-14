@@ -33,7 +33,7 @@
   async function edit({ message, locked }: ThreadMessage) {
     const text = openBox()?.text.trim();
     if (!text || saving) return;
-    if (locked) return void (error = "Claude has already replied to this, so it can't be changed. Copy what you need into a reply instead.");
+    if (locked) return void (error = `${app.assistant} has already replied to this, so it can't be changed. Copy what you need into a reply instead.`);
     if (text === message.text) return setBox(null);
     const { id: replaces, loggedAt, date, tag, replyTo } = message;
     await save({ replaces, loggedAt, date, text, ...(tag ? { tag } : {}), ...(replyTo ? { replyTo } : {}) });
@@ -91,13 +91,13 @@
         </div>
       {/if}
       {#if m.reply}
-        <p class="text reply"><b>Claude:</b> <Jargon text={m.reply} /></p>
+        <p class="text reply"><b>{app.assistant}:</b> <Jargon text={m.reply} /></p>
       {:else if !m.locked && (!first || !thread.status)}
-        <p class="muted small">Claude will reply at the next sync, or when you tap <b>Send to Claude now</b>.</p>
+        <p class="muted small">{app.assistant} will reply at the next sync, or when you tap <b>Send to {app.assistant} now</b>.</p>
       {/if}
     </div>
   {/each}
-  {#if thread.followUp}<p class="muted small follow">Claude will do the rest at your next full sync.</p>{/if}
+  {#if thread.followUp}<p class="muted small follow">{app.assistant} will do the rest at your next full sync.</p>{/if}
   {#if isOpen('reply', thread.id)}
     {@render box('Your reply', 'Send', reply)}
   {:else if answered}

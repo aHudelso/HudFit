@@ -32,10 +32,10 @@
     {#if app.kitOutdated}
       <p class="muted">First, tap <b>New Claude instructions</b> at the top of the screen.</p>
     {:else if app.calendarStatus?.lastOkAt}
-      <p class="muted small">Opens Claude with the command ready. Sending it is your OK to change your HudFit calendar.</p>
+      <p class="muted small">Opens the Claude app with the command ready. Sending it is your OK to change your HudFit calendar.</p>
       <a class="button primary" href={claudeLink(command)} target="_blank" rel="noopener">Update my calendar</a>
     {:else}
-      <p class="muted">To get reminders on your phone, connect Google Calendar to Claude. <a href="#/help">Help</a> explains how.</p>
+      <p class="muted">To get reminders on your phone, connect Google Calendar in the Claude app. <a href="#/help">Help</a> explains how.</p>
     {/if}
   </section>
 {/if}
@@ -50,8 +50,8 @@
 {/each}
 
 <section class="card">
-  <p class="muted small">Blue items are from HudFit. {app.calendar.pulledAt ? `Your calendar was last read ${ago(app.calendar.pulledAt, app.now)}.` : 'Claude plans your week when you sync.'}</p>
-  <a class="button quiet" href="#/inbox">Ask Claude for a change</a>
+  <p class="muted small">Blue items are from HudFit. {app.calendar.pulledAt ? `Your calendar was last read ${ago(app.calendar.pulledAt, app.now)}.` : `${app.assistant} plans your week when you sync.`}</p>
+  <a class="button quiet" href="#/inbox">Ask {app.assistant} for a change</a>
 </section>
 
 <style>

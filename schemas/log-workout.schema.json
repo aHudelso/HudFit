@@ -65,6 +65,33 @@
             "type": "string",
             "minLength": 1
           },
+          "swappedFrom": {
+            "type": "object",
+            "description": "The planned exercise this one replaced for the day. A swap never changes the plan.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "exerciseId": {
+                "$ref": "common.schema.json#/$defs/slug"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^logs/media/.+\\.jpe?g$"
+            },
+            "description": "Photos of the equipment, for an exercise the user added",
+            "minItems": 1
+          },
           "sets": {
             "type": "array",
             "items": {
@@ -178,6 +205,35 @@
               "reps": 9,
               "weightLb": 50,
               "note": "Used straps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000002",
+      "type": "workout",
+      "loggedAt": "2030-01-15T18:30:00-05:00",
+      "date": "2030-01-15",
+      "startedAt": "2030-01-15T17:40:00-05:00",
+      "endedAt": "2030-01-15T18:28:00-05:00",
+      "strengthRating": 4,
+      "rest": "medium",
+      "exercises": [
+        {
+          "name": "Plate-loaded chest press",
+          "swappedFrom": {
+            "name": "Incline DB press",
+            "exerciseId": "incline-db-press"
+          },
+          "photos": [
+            "logs/media/2030-01/01J00000000000000000000003.jpg"
+          ],
+          "sets": [
+            {
+              "reps": 10,
+              "weightLb": 90
             }
           ]
         }

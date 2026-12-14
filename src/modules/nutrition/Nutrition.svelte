@@ -1,5 +1,6 @@
 <script lang="ts">
   import Fold from '../../app/Fold.svelte';
+  import Photos from '../../app/Photos.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import DaySummary from './DaySummary.svelte';
   import GapCard from './GapCard.svelte';
@@ -50,6 +51,7 @@
     <span class="name">{mealName(m)}</span>
     <span class="muted small">{m.macros ? macroText(m.macros) : 'Pending'}{m.from === 'estimate' ? ' (estimate)' : ''}</span>
   </a>
+  {#if m.meal.photos?.length}<div class="pics"><Photos paths={m.meal.photos} small label="Meal photo" /></div>{/if}
 {/snippet}
 
 <div class="days">
@@ -83,7 +85,7 @@
 {#if date === now}<GapCard />{/if}
 {#if date !== now || !needsYou}<TargetCard />{/if}
 {#if ideas.length}
-  <Fold id="ideas" title="Ideas from Claude" start={false}>
+  <Fold id="ideas" title="Meal ideas" start={false}>
     {#each ideas as i, n (n)}
       <div class="idea">
         <b>{i.title}</b>
@@ -99,6 +101,7 @@
 <style>
   .days { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; text-align: center; }
   .days .button { padding: 0; font-size: 24px; }
+  .pics { padding: 6px 0 4px; }
   .meal { display: grid; gap: 2px; color: var(--ink); text-decoration: none; padding: 10px 0 2px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   .name { font-weight: 600; }
   .idea { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 import { readLabel, type LabelFacts } from '../../core/label.ts';
 
 /** Big enough for Claude to read, and small enough to upload with a weak signal. */
-const SAVED = 1568;
+const SAVED = 1600;
 /** Sizes to read it at. The second try, for when the first misses something, smooths out grainy photos. */
 const READING = [2000, 1400];
 

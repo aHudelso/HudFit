@@ -63,7 +63,7 @@
   {#if glp1}
     <p class="small muted">Your medication can lower your appetite, so eat protein first, and don't force the rest. Tell your prescriber if you can't keep food down or lose weight very fast.</p>
   {:else if healthOnFile}
-    <p class="small muted">These don't consider your medications or health conditions. If you're not sure, ask Claude first.</p>
+    <p class="small muted">These don't consider your medications or health conditions. If you're not sure, ask {app.assistant} first.</p>
   {/if}
 {/snippet}
 {#snippet rows(t: { trainingDay: Macros | null; restDay: Macros | null })}

@@ -13,7 +13,7 @@
     message = '';
     try {
       await app.updateKit();
-      message = 'The connection works, and Claude has the latest instructions.';
+      message = `The connection works, and ${app.assistant} has the latest instructions.`;
     } catch (e) {
       message = explain(e);
     }
@@ -27,6 +27,12 @@
     } catch {
       saveError = "That couldn't be saved. Please try again.";
     }
+  }
+  let name = $state(app.settings?.assistantName ?? '');
+  const nameChanged = $derived(name.trim() !== (app.settings?.assistantName ?? ''));
+  async function saveName(e: SubmitEvent) {
+    e.preventDefault();
+    await set({ assistantName: name.trim() || undefined });
   }
   const timeZone = $derived(app.json<Settings>('settings.json')?.timezone);
   const place = (zone: string) => zone.replaceAll('_', ' ');
@@ -53,9 +59,17 @@
       {#each [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']] as const as [id, label] (id)}<button class:on={app.defaultRest === id} aria-pressed={app.defaultRest === id} onclick={() => set({ defaultRest: id })}>{label}</button>{/each}
     </div>
   </div>
+  <form class="pref" onsubmit={saveName}>
+    <label for="assistant-name">Assistant name</label>
+    <div class="name">
+      <input id="assistant-name" bind:value={name} maxlength="30" placeholder="Claude" autocomplete="off" />
+      <button class="quiet" disabled={!nameChanged}>Save</button>
+    </div>
+    <p class="muted small">What HudFit calls your AI coach. Leave it empty for Claude.</p>
+  </form>
   {#if timeZone && timeZone !== phoneTimeZone()}
     <div class="pref">
-      <p>Claude is using <b>{place(timeZone)}</b> time, but this phone is on <b>{place(phoneTimeZone())}</b> time.</p>
+      <p>{app.assistant} is using <b>{place(timeZone)}</b> time, but this phone is on <b>{place(phoneTimeZone())}</b> time.</p>
       <button class="quiet" onclick={() => set({ timezone: phoneTimeZone() })}>Use {place(phoneTimeZone())}</button>
     </div>
   {/if}
@@ -92,7 +106,7 @@
     <dt>Last read</dt><dd>{app.calendarStatus?.lastOkAt ? ago(app.calendarStatus.lastOkAt, app.now) : 'Not set up yet'}</dd>
   </dl>
   {#if app.calendarStatus?.error}<p class="error">{app.calendarStatus.error}</p>{/if}
-  <p class="muted small">Claude reads your calendar when you sync. You connect it in Claude, not in this app. Help has the setup steps.</p>
+  <p class="muted small">{app.assistant} reads your calendar when you sync. You connect it in the Claude app, not in this one. Help has the setup steps.</p>
 </section>
 
 <section class="card">
@@ -106,6 +120,8 @@
 
 <style>
   .pref { display: grid; gap: 8px; }
+  .name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .pref p { margin: 0; }
   .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
   .pick button { padding: 0 4px; background: var(--bg); color: var(--muted); }
   .pick button.on { background: var(--accent-soft); color: var(--ink); }

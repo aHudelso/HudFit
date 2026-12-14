@@ -103,13 +103,13 @@
 
 {#if !app.entries('update').length && !app.handledUpdates.size}
   <section class="card">
-    <h2>Help Claude get to know you</h2>
+    <h2>Help {app.assistant} get to know you</h2>
     <p class="muted">A short questionnaire, so your plans fit your life. Skip anything you like.</p>
     <a class="button primary" href="#/questionnaire">Start</a>
   </section>
 {:else if app.questions.length}
   <section class="card">
-    <h2>Claude has {app.questions.length === 1 ? 'a question' : `${app.questions.length} questions`}</h2>
+    <h2>{app.assistant} has {app.questions.length === 1 ? 'a question' : `${app.questions.length} questions`}</h2>
     <p>{app.questions[0].text}</p>
     <a class="button quiet" href="#/about">Answer</a>
   </section>
@@ -122,21 +122,21 @@
       <p class="muted small">{ago(n.createdAt, app.now)}</p>
     </div>
   {:else}
-    <p class="muted">No messages yet. Send Claude something, then sync.</p>
+    <p class="muted">No messages yet. Send {app.assistant} something, then sync.</p>
   {/each}
-  <a class="button quiet" href="#/inbox">Send Claude a message</a>
+  <a class="button quiet" href="#/inbox">Send {app.assistant} a message</a>
 {/snippet}
 {#if messages.length}
-  <Fold id="claude" title="From Claude" summary={`${ago(messages[0].createdAt, app.now)}: ${messages[0].text}`}>{@render fromClaude()}</Fold>
+  <Fold id="claude" title="Recommendations" summary={`${ago(messages[0].createdAt, app.now)}: ${messages[0].text}`}>{@render fromClaude()}</Fold>
 {:else}
   <section class="card">
-    <h2>From Claude</h2>
+    <h2>Recommendations</h2>
     {@render fromClaude()}
   </section>
 {/if}
 
 <section class="card">
-  <h2>Sync with Claude</h2>
+  <h2>Sync with {app.assistant}</h2>
   <p class="muted">Opens the Claude app with the command ready. Send it there, then come back.</p>
   {#if app.pending}
     <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>

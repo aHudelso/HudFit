@@ -36,7 +36,7 @@
 <dialog bind:this={sheet} aria-labelledby="token-title" onclose={() => (app.tokenNeeded = false)} onclick={(e) => e.target === sheet && sheet?.close()}>
   <div class="box">
     <h2 id="token-title">This needs a token</h2>
-    <p>Uploading to GitHub and syncing with Claude only work once HudFit is connected to your own private data repo, with a GitHub token.</p>
+    <p>Uploading to GitHub and syncing with your AI coach only work once HudFit is connected to your own private data repo, with a GitHub token.</p>
     <p class="muted">The setup guide walks you through it, click by click.</p>
     <div class="row">
       <button onclick={() => sheet?.close()}>Keep looking</button>

@@ -12,7 +12,7 @@
   {#each matches as f (`${f.source}/${f.id}`)}
     <button onclick={() => onpick(f)}><span>{f.name}</span>{#if f.source === 'library'}<span class="muted small">Yours</span>{/if}</button>
   {:else}
-    {#if query.trim()}<p class="muted">No match. Describe it under <b>Log a meal</b> instead, and Claude will count it.</p>{/if}
+    {#if query.trim()}<p class="muted">No match. Describe it under <b>Log a meal</b> instead, and {app.assistant} will count it.</p>{/if}
   {/each}
 </div>
 

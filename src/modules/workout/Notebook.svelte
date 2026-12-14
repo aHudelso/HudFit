@@ -1,9 +1,13 @@
 <script lang="ts">
   import { app } from '../../app/state.svelte.ts';
   import { localIso } from '../../core/dates.ts';
-  import { doneSets, draftExercise, exerciseKey, finish, history, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
+  import { doneSets, draftExercise, exerciseKey, finish, history, newPhotos, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
   import Term from '../../app/Term.svelte';
   import Picker from './Picker.svelte';
+  import Swap from './Swap.svelte';
+  import type { NewPhoto } from '../../app/photos.ts';
+  import { localDate } from '../../core/dates.ts';
+  import { photoPath } from '../../core/sync.ts';
   import SetEditor from './SetEditor.svelte';
 
   const RPE: [number, string][] = [[10, "couldn't do more"], [9, '1 rep left'], [8, '2 reps left'], [7, '3 reps left'], [6, '4 reps left'], [5, 'medium'], [4, 'fairly easy'], [3, 'easy'], [2, 'very easy'], [1, 'like a warm-up']];
@@ -12,6 +16,7 @@
   const d = $derived(app.draft);
   let open = $state<{ key: string; i: number } | null>(null);
   let details = $state<string | null>(null);
+  let swapping = $state<string | null>(null);
   let adding = $state(false);
   let finishing = $state(false);
   let saving = $state(false);
@@ -52,13 +57,23 @@
     app.draft!.exercises = app.draft!.exercises.filter((e) => e.key !== x.key);
     open = null;
   }
-  function swap(x: DraftExercise, to: { exerciseId: string; name: string }) {
+  /** Replaces an exercise for today only. The plan doesn't change. */
+  function swap(x: DraftExercise, to: { name: string; exerciseId?: string }, photos: NewPhoto[] = []) {
     const fresh = draftExercise(to);
     const last = lastTime(fresh)?.exercise.sets.find((s) => !s.warmup);
-    const sets = x.sets.map((s) => ({ ...s, weightLb: s.warmup ? null : (last?.weightLb ?? null) }));
+    const sets = x.sets.map((s) => ({ ...s, weightLb: s.warmup ? null : (last?.weightLb ?? null), done: false }));
     const i = app.draft!.exercises.findIndex((e) => e.key === x.key);
-    app.draft!.exercises[i] = { ...fresh, sets, targetRpe: x.targetRpe };
-    details = null;
+    // Remember what was planned, even after a second swap.
+    const from = x.swappedFrom ?? { name: x.name, ...(x.exerciseId ? { exerciseId: x.exerciseId } : {}) };
+    const day = localDate(new Date(app.draft!.startedAt));
+    app.draft!.exercises[i] = {
+      ...fresh, sets: sets.length ? sets : [{ reps: null, weightLb: null, warmup: false, note: '', done: false }], targetRpe: x.targetRpe, substitutes: x.substitutes,
+      ...(from.name !== fresh.name ? { swappedFrom: from } : {}),
+      ...(photos.length ? { photos: photos.map((p) => ({ path: photoPath(day), base64: p.base64 })) } : {}),
+    };
+    photos.forEach((p) => URL.revokeObjectURL(p.url));
+    [details, swapping] = [null, null];
+    open = { key: fresh.key, i: Math.max(0, app.draft!.exercises[i].sets.findIndex((s) => !s.warmup)) };
   }
 
   const lb = $derived(num(weight));
@@ -78,7 +93,8 @@
     error = '';
     const { id, replaces } = app.draft;
     try {
-      await app.log('workout', finish($state.snapshot(app.draft)));
+      const draft = $state.snapshot(app.draft);
+      await app.log('workout', finish(draft), newPhotos(draft));
       await app.saveDraft(null);
       location.replace(`#/past/${id}`);
     } catch {
@@ -125,7 +141,12 @@
 
       {#if details === x.key}
         <label>Note<input id="note-{x.key}" bind:value={x.note} placeholder="Machine setting, how it felt…" /></label>
-        {#each x.substitutes ?? [] as s (s.name)}<button class="quiet" onclick={() => swap(x, s)}>Swap for {s.name}</button>{/each}
+        {#if swapping === x.key}
+          <Swap exercise={x} onswap={(to, photos) => swap(x, to, photos)} oncancel={() => (swapping = null)} />
+        {:else}
+          {#if x.swappedFrom}<p class="muted small">Swapped from {x.swappedFrom.name}</p>{/if}
+          <button class="quiet" onclick={() => (swapping = x.key)}>Swap exercise</button>
+        {/if}
         <button class="danger" onclick={() => removeExercise(x)}>Remove exercise</button>
       {/if}
 

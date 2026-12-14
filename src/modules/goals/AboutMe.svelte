@@ -48,7 +48,7 @@
 {#if !started}
   <section class="card">
     <h2>Start here</h2>
-    <p class="muted">Answer a short questionnaire, and Claude will write your bio at the next sync.</p>
+    <p class="muted">Answer a short questionnaire, and {app.assistant} will write your bio at the next sync.</p>
     <a class="button primary" href="#/questionnaire">Start the questionnaire</a>
   </section>
 {/if}
@@ -56,7 +56,7 @@
 {#each app.questions as q (q.id)}
   <form class="card" onsubmit={(e) => answer(e, q.id)}>
     <label>
-      <span>Claude asks: {q.text}</span>
+      <span>{app.assistant} asks: {q.text}</span>
       {#if q.why}<span class="muted">{q.why}</span>{/if}
       <textarea id="answer-{q.id}" rows="2" bind:value={answers[q.id]}></textarea>
     </label>
@@ -89,7 +89,7 @@
 <section class="card">
   <h2>Your bio</h2>
   <Markdown text={bio} />
-  <p class="muted small">Claude writes this from your updates. If something's wrong, save a correction above.</p>
+  <p class="muted small">{app.assistant} writes this from your updates. If something's wrong, save a correction above.</p>
 </section>
 {#if started}<a class="center" href="#/questionnaire">Answer the questionnaire again</a>{/if}
 

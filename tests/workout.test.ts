@@ -4,7 +4,7 @@ import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
 import type { LogEntry } from '../src/core/db.ts';
 import { logPath, wanted } from '../src/core/sync.ts';
-import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
+import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, newPhotos, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
 import { nextSets } from '../src/core/progression.ts';
 import { builtIn, mergeLibrary, search } from '../src/modules/workout/library.ts';
 
@@ -32,6 +32,18 @@ function draft(): Draft {
 }
 
 describe('finishing a workout', () => {
+  it('keeps a swap to a new exercise, with its photo, through saving and correcting', () => {
+    const d = draft();
+    d.exercises[0] = { ...d.exercises[0], name: 'Plate-loaded leg press', exerciseId: undefined, swappedFrom: { name: 'Leg press', exerciseId: 'leg-press' }, photos: [{ path: 'logs/media/2030-01/a.jpg', base64: 'AAAA' }] };
+    expect(newPhotos(d)).toEqual([{ path: 'logs/media/2030-01/a.jpg', base64: 'AAAA' }]);
+    const w = saved(finish(d));
+    valid(w);
+    expect(w.exercises[0]).toMatchObject({ name: 'Plate-loaded leg press', swappedFrom: { name: 'Leg press', exerciseId: 'leg-press' }, photos: ['logs/media/2030-01/a.jpg'] });
+    expect(w.exercises[0].exerciseId).toBeUndefined();
+    const again = draftToEdit(w);
+    expect(newPhotos(again)).toEqual([]);
+    expect(saved(finish(again)).exercises[0]).toMatchObject({ swappedFrom: { name: 'Leg press' }, photos: ['logs/media/2030-01/a.jpg'] });
+  });
   it('saves only confirmed sets, in a valid log', () => {
     const w = saved(finish(draft()));
     valid(w);

@@ -61,13 +61,12 @@
   <div class="card">
     <h2>First, add HudFit to your home screen</h2>
     <ol>
-      <li>Tap the <b>Share</b> button in Safari (a square with an arrow pointing up).</li>
-      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open this page in your browser, then use its <b>Share</b> or menu button and choose <b>Add to Home Screen</b>. In Safari on iPhone, for example, Share is the square with an arrow pointing up.</li>
       <li>Open <b>HudFit</b> from your home screen and connect there.</li>
     </ol>
-    <p class="muted">The home screen app has its own storage, so connecting here in Safari wouldn't carry over.</p>
+    <p class="muted">The home screen app has its own storage, so connecting here in the browser wouldn't carry over.</p>
     {#if !app.connected}<a class="button" href="#/guide">New here? See the setup guide</a>{/if}
-    <button class="quiet" onclick={() => (skipInstall = true)}>Connect in Safari anyway</button>
+    <button class="quiet" onclick={() => (skipInstall = true)}>Connect in this browser anyway</button>
   </div>
 {:else}
   <form class="card" onsubmit={submit}>

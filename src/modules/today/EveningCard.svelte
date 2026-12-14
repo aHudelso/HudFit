@@ -31,12 +31,12 @@
     day?.steps !== undefined ? `${day.steps.toLocaleString()} steps` : '',
     day?.stressAvg !== undefined ? `stress ${day.stressAvg}` : '',
     day?.intensityMinutes !== undefined ? `${day.intensityMinutes} intensity min` : '',
-  ].filter(Boolean).join(' · ') || (note ? 'A note from Claude' : 'Your check-in'));
+  ].filter(Boolean).join(' · ') || (note ? `A note from ${app.assistant}` : 'Your check-in'));
 </script>
 
 {#snippet body()}
   {#if day}<Tiles {tiles} />{/if}
-  {#if ran && run && !run.ok}<p class="warn">{run.message ?? "Claude couldn't get today's Garmin data."}</p>{/if}
+  {#if ran && run && !run.ok}<p class="warn">{run.message ?? `${app.assistant} couldn't get today's Garmin data.`}</p>{/if}
   {#if note}<p class="note"><Jargon text={note} /></p>{/if}
   {#if !ran}<p class="muted">Today's Garmin numbers appear after the evening update, or send <b>/garmin</b> to get them now.</p>{/if}
   <CheckIn when="evening" />

@@ -337,6 +337,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
   - Exercises can be added from the library or typed in free-form ("the hip machine by the window"). Claude matches it to the library at sync and remembers your name for it.
   - **RPE 1–10 per exercise** after its last set. 10 = failure, 1 = easier than a warm-up.
   - **Rest:** short / medium / long for the session (default medium), plus notes.
+- **Swap exercise** (tap the exercise name): the plan's 2–3 `substitutes` first, then a search of the whole library, then **Add new exercise** (a name, an optional equipment photo). It changes that day's workout only. The log keeps `swappedFrom`, and a new exercise has no `exerciseId`, so the next `/sync` adds it to the library with its muscles.
 - **End of workout:** "How strong did you feel today?" (1–5), an optional note, and duration (timed automatically).
 - **Volume:** reps × weight per set, summed per exercise and per workout, shown live. It's also tracked per muscle group over 7 and 14 days.
 - **On-phone progression engine:** rules set by Claude at sync, so suggestions work offline. Default: **double progression with RPE**. When all sets reach the top of the rep range at or below the target RPE (usually 7–9), the next session's weight goes up (+5 lb upper body, +10 lb lower body). RPE well above target keeps the weight the same. Days rated low on "how strong" are ignored when deciding progressions.
@@ -359,7 +360,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
   | Your own rough estimate ("~600 kcal, 40 g protein"), optional | Instantly | Striped until Claude confirms |
   | Unrecognized free text | After `/sync-food` | Shown as "1 meal pending" |
 
-- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). A camera button beside the description adds photos (**Take photo** or **Choose from library**, up to 6, shown as thumbnails). They're saved at `logs/media/` and listed in the meal's `photos`. A meal with photos still needs a description, and always goes to Claude to count, so it can look at them. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
+- **Log a meal:** "Describe what you ate" (plus an "eating out" tag for lunches with coworkers). A camera button beside the description opens the phone's photo picker, which also offers the camera (up to 6 photos, shown as thumbnails, resized to 1,600 px on the long side). Logged meals show their photos as thumbnails that enlarge on tap, and **Change this meal** adds or removes them. The phone keeps a copy of each photo it has saved or shown (IndexedDB `media` store), and fetches others from the repo on demand, using the blob IDs it records at each download. Photos stay in the repo after counting. They're saved at `logs/media/` and listed in the meal's `photos`. A meal with photos still needs a description, and always goes to Claude to count, so it can look at them. The phone first checks your **library aliases**. A match counts immediately. Anything else waits for Claude.
 - **Scan a nutrition label:** take a photo and enter the servings eaten. The phone reads the label itself (Tesseract, downloaded on first use, then works offline) and the user checks the numbers before saving. If it can't, Claude reads the photo at the next sync. Either way, the photo is saved in the private repo at `logs/media/`.
 - **Quick add:** search your library or the reference database, pick a food, enter g, oz or a common portion ("1 large egg").
 - **Portion calculator:** "50 g protein from cooked chicken breast" → about **160 g (5.6 oz)**, about 265 kcal. Works offline for any macro.
@@ -381,6 +382,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 
 ### 5.6 Settings and export
 - Setup: GitHub repo + token, units, Garmin status (last successful pull), calendar status.
+- **Assistant name** (`settings.json` `assistantName`, default Claude): used wherever the app names the coach, including the inbox title. Labels that don't need a name are neutral: **Recommendations** on Today, **Meal ideas** on Nutrition. The Claude app, usage and cloud are still named as the product they are.
 - **Preview with sample data** (on the setup screen, before connecting): the app opens with made-up data from `src/core/sample.ts`, a week of workouts, meals, Garmin days and Claude's replies, in separate phone storage that's deleted when the preview ends or the app restarts. A banner says "Preview only. Nothing you enter here is saved", with **Set up my token**. Uploading and syncing are off, and tapping them explains that a token is needed.
 - **Export:** one tap downloads all data as a ZIP.
 - **Science page:** `docs/science.md` shown in the app, with sources.

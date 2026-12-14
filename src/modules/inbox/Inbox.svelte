@@ -35,7 +35,7 @@
 
 <form class="card" onsubmit={submit}>
   <label>
-    Message for Claude
+    Message for {app.assistant}
     <textarea id="message" bind:value={text} rows="4" placeholder="An idea, a question, a problem…"></textarea>
   </label>
   <div class="tags">
@@ -50,8 +50,8 @@
 
 {#if unanswered}
   <section class="card">
-    <h2>Send to Claude now</h2>
-    <p class="muted">Claude answers {unanswered === 1 ? 'your message' : `your ${unanswered} messages`} without a full sync, which uses less of your Claude usage.</p>
+    <h2>Send to {app.assistant} now</h2>
+    <p class="muted">{app.assistant} answers {unanswered === 1 ? 'your message' : `your ${unanswered} messages`} without a full sync, which uses less of your Claude usage.</p>
     {#if app.kitOutdated}
       <p class="muted">First, tap <b>New Claude instructions</b> at the top of the screen.</p>
       <a class="button quiet" href="#/today">Go to Today</a>
@@ -59,7 +59,7 @@
       <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>
     {:else}
       <p class="muted small">Opens the Claude app with the command ready. Send it there, then come back.</p>
-      <a class="button primary" href={claudeLink('/inbox')} target="_blank" rel="noopener">Send to Claude now</a>
+      <a class="button primary" href={claudeLink('/inbox')} target="_blank" rel="noopener">Send to {app.assistant} now</a>
     {/if}
   </section>
 {/if}

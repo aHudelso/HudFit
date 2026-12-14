@@ -37,6 +37,12 @@
         "long"
       ]
     },
+    "assistantName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "What the app calls the AI coach. Claude when missing."
+    },
     "body": {
       "type": "object",
       "description": "Filled in by the user where profile/facts.json was missing it",
@@ -96,6 +102,13 @@
       "timezone": "America/New_York",
       "weightUnit": "lb",
       "foodUnit": "g"
+    },
+    {
+      "schemaVersion": 1,
+      "timezone": "America/New_York",
+      "weightUnit": "lb",
+      "foodUnit": "g",
+      "assistantName": "Coach"
     }
   ]
 }

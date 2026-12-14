@@ -1,5 +1,10 @@
 <script lang="ts">
   import StatusChip from '../../app/StatusChip.svelte';
+  import NewPhotos from '../../app/NewPhotos.svelte';
+  import PhotoButton from '../../app/PhotoButton.svelte';
+  import Photos from '../../app/Photos.svelte';
+  import type { NewPhoto } from '../../app/photos.ts';
+  import { photoPath } from '../../core/sync.ts';
   import ItemsEditor from './ItemsEditor.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { amountText, macroText, normalize, recognize, type MealItem } from '../../core/food.ts';
@@ -19,9 +24,14 @@
   let alias = $state('');
   let saving = $state(false);
   let error = $state('');
+  /** While editing: the photos it already has, and new ones to add. */
+  let kept = $state<string[]>([]);
+  let added = $state<NewPhoto[]>([]);
+  const MAX_PHOTOS = 6;
+  $effect(() => () => added.forEach((p) => URL.revokeObjectURL(p.url)));
 
   const savedAs = $derived(app.entries('favorite').find((f) => f.mealId === param)?.alias as string | undefined);
-  const SOURCES = { known: '', claude: 'Counted by Claude', estimate: 'Your estimate, until Claude counts it', pending: 'Claude will count this at your next sync.' };
+  const SOURCES = $derived({ known: '', claude: `Counted by ${app.assistant}`, estimate: `Your estimate, until ${app.assistant} counts it`, pending: `${app.assistant} will count this at your next sync.` });
 
   function edit() {
     if (!view) return;
@@ -30,18 +40,21 @@
     date = view.meal.date;
     eatingOut = !!view.meal.eatingOut;
     servings = String(view.meal.label?.servings ?? '');
+    kept = [...(view.meal.photos ?? [])];
+    added = [];
     editing = true;
   }
 
   /** Saves a new version of this meal, which replaces the old one. */
-  async function replace(fields: Record<string, unknown>) {
+  async function replace(fields: Record<string, unknown>, files: { path: string; base64: string }[] = []) {
     const { id: replaces, loggedAt, date, status, tags, photos, label, eatingOut, description, estimate } = view!.meal;
     const id = ulid();
     saving = true;
     error = '';
     try {
       const all = { loggedAt, date, status, tags, photos, label, eatingOut, description, ...(view!.items.length ? { items: view!.items } : { estimate }), ...fields, id, replaces };
-      await app.log('meal', JSON.parse(JSON.stringify(all)));
+      await app.log('meal', JSON.parse(JSON.stringify(all)), files);
+      added = [];
       location.replace(`#/meal/${id}`);
     } catch {
       error = "It couldn't be saved. Please try again.";
@@ -50,15 +63,19 @@
   }
   async function save() {
     const text = description.trim();
-    const { label, photos } = view!.meal;
-    const foods = items.length ? items : label ? null : recognize(text, app.foodIndex);
+    const { label } = view!.meal;
+    const files = added.map((p) => ({ path: photoPath(date || view!.meal.date), base64: p.base64 }));
+    const photos = [...kept, ...files.map((f) => f.path)];
+    // New photos go to Claude to count, unless the user listed the foods themselves.
+    const foods = items.length ? items : label || files.length ? null : recognize(text, app.foodIndex);
     const eaten = num(servings);
     if (label && !foods && !eaten) return void (error = 'Enter how many servings you ate.');
-    if (!text && !foods && !photos?.length) return void (error = 'Add a description or a food.');
+    if (photos.length && !label && !text) return void (error = 'Add a short description too. A photo alone isn\'t enough.');
+    if (!text && !foods && !photos.length) return void (error = 'Add a description or a food.');
     if (!date) return void (error = 'Choose a day.');
     // The old estimate only still fits if the description didn't change.
     const estimate = !foods && text === view!.meal.description ? view!.meal.estimate : undefined;
-    await replace({ description: text || undefined, items: foods ?? undefined, estimate, date, eatingOut: eatingOut || undefined, label: label && { ...label, servings: eaten || label.servings } });
+    await replace({ description: text || undefined, items: foods ?? undefined, estimate, date, eatingOut: eatingOut || undefined, label: label && { ...label, servings: eaten || label.servings }, photos: photos.length ? photos : undefined }, files);
   }
   async function remove() {
     if (!confirm('Delete this meal?')) return;
@@ -86,14 +103,26 @@
   <p class="card">That meal isn't here anymore.</p>
 {:else if editing}
   <section class="card">
-    <label>Description<textarea bind:value={description} rows="2"></textarea></label>
+    <div class="describe">
+      <label for="meal-description">Description</label>
+      <PhotoButton room={MAX_PHOTOS - kept.length - added.length} label="Add photos of this meal" onadd={(p) => added.push(...p)} />
+    </div>
+    <textarea id="meal-description" bind:value={description} rows="2"></textarea>
+    {#if kept.length}
+      <ul class="kept" aria-label="Saved photos">
+        {#each kept as p, i (p)}
+          <li><Photos paths={[p]} label="Meal photo" /><button class="remove" onclick={() => kept.splice(i, 1)} aria-label="Remove saved photo {i + 1}">×</button></li>
+        {/each}
+      </ul>
+    {/if}
+    <NewPhotos bind:photos={added} label="New photo" />
     {#if view.meal.label && !items.length}<label>Servings you ate<input bind:value={servings} inputmode="decimal" autocomplete="off" /></label>{/if}
     <label>Day<input type="date" bind:value={date} /></label>
     <label class="check"><input type="checkbox" bind:checked={eatingOut} /> Eating out</label>
   </section>
   <section class="card">
     <h2>Foods</h2>
-    <p class="muted small">{items.length ? 'To have Claude count this meal again, remove every food.' : 'Optional. Without any, Claude counts the meal from its ' + (view.meal.label ? 'label.' : 'description.')}</p>
+    <p class="muted small">{items.length ? `To have ${app.assistant} count this meal again, remove every food.` : `Optional. Without any, ${app.assistant} counts the meal from its ${view.meal.label ? 'label' : 'description'}.`}</p>
     <ItemsEditor bind:items />
   </section>
   <div class="row">
@@ -106,7 +135,7 @@
     <h2>{mealName(view)}</h2>
     {#if view.macros}<p>{macroText(view.macros)}</p>{/if}
     {#if SOURCES[view.from]}<p class="muted small">{SOURCES[view.from]}{view.from === 'claude' && view.confidence === 'low' ? ' (rough guess)' : ''}</p>{/if}
-    {#if view.meal.photos?.length && !view.meal.label}<p class="muted small">{view.meal.photos.length} {view.meal.photos.length === 1 ? 'photo' : 'photos'}, for Claude to look at when counting this meal.</p>{/if}
+    {#if view.meal.photos?.length}<Photos paths={view.meal.photos} label="Meal photo" />{/if}
     {#if view.meal.label && !view.items.length}<p class="muted">{view.meal.label.servings} {view.meal.label.servings === 1 ? 'serving' : 'servings'}, from the label you photographed.</p>{/if}
     {#if view.note}<p class="muted">{view.note}</p>{/if}
     {#if view.items.length}
@@ -135,6 +164,10 @@
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
 <style>
+  .describe { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .kept { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .kept li { position: relative; }
+  .remove { position: absolute; top: -8px; right: -8px; width: 28px; min-height: 28px; padding: 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 18px; line-height: 1; }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
   .check input { width: 22px; height: 22px; min-height: 0; padding: 0; appearance: auto; -webkit-appearance: auto; accent-color: var(--accent-strong); }

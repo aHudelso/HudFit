@@ -13,7 +13,7 @@
   <section class="card">
     <h2>Overview</h2>
     <p class="text"><Jargon text={claude?.text ?? own ?? ''} /></p>
-    <p class="muted small">{claude ? `From Claude · updated ${ago(claude.updatedAt, app.now)}` : 'Summary from your logs. Claude writes a fuller one at each sync.'}</p>
+    <p class="muted small">{claude ? `Updated ${ago(claude.updatedAt, app.now)}` : `Summary from your logs. ${app.assistant} writes a fuller one at each sync.`}</p>
   </section>
 {/if}
 

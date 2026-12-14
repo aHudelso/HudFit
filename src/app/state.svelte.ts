@@ -17,13 +17,13 @@ import { sampleData } from '../core/sample.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
-import { logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
+import { loadPhoto, logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
 
 export interface Checkin extends LogEntry { when: 'morning' | 'evening'; text?: string; manual?: Manual }
 
-export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest; body?: Body; nutritionTargets?: ChosenTargets }
+export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest; assistantName?: string; body?: Body; nutritionTargets?: ChosenTargets }
 
 export interface Question { id: string; text: string; why?: string; askedAt: string; status: string }
 
@@ -119,6 +119,8 @@ class AppState {
     return now && 'trainingDay' in s && worthChanging({ ...now, updatedAt: since }, s, this.today, this.goals.phaseSince) ? s : null;
   });
   foodUnit = $derived(this.settings?.foodUnit ?? 'g');
+  /** What the app calls the AI coach. */
+  assistant = $derived(this.settings?.assistantName?.trim() || 'Claude');
   today = $derived(localDate(new Date(this.now)));
   /** Garmin's daily numbers, oldest first. */
   garmin = $derived(
@@ -186,6 +188,7 @@ class AppState {
     this.lastSync = ((await db.get('kv', 'lastSync')) as string | undefined) ?? null;
     this.draft = ((await db.get('kv', 'workoutDraft')) as Draft | undefined) ?? null;
     this.problem = null;
+    this.photos.clear();
     await this.reload();
   }
 
@@ -271,6 +274,20 @@ class AppState {
     void this.sync();
   }
 
+  private photos = new Map<string, Promise<string | null>>();
+  /** A photo from the data repo, ready to show. Null if it isn't on the phone and can't be downloaded now. */
+  photoUrl(path: string): Promise<string | null> {
+    let found = this.photos.get(path);
+    if (!found) {
+      const gh = this.conn?.token && !this.preview ? this.client() : null;
+      found = loadPhoto(this.db, path, gh).then((b64) => (b64 ? URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })) : null)).catch(() => null);
+      this.photos.set(path, found);
+      // Try again next time if it couldn't be found.
+      found.then((url) => url || this.photos.delete(path));
+    }
+    return found;
+  }
+
   /** Keeps the workout in progress on the phone. Pass null once it's finished or discarded. */
   async saveDraft(draft: Draft | null, show = true): Promise<void> {
     if (draft) await this.db.put('kv', draft, 'workoutDraft');
@@ -350,7 +367,7 @@ class AppState {
       if (changedRepo) {
         // Never show one repo's data while connected to another.
         await gh.info();
-        await Promise.all([this.db.clear('files'), this.db.clear('logs'), this.db.delete('kv', 'pulledCommit')]);
+        await Promise.all([this.db.clear('files'), this.db.clear('logs'), this.db.clear('media'), this.db.delete('kv', 'pulledCommit')]);
       }
       const settings = JSON.parse(template.default['settings.json']);
       settings.timezone = phoneTimeZone();
@@ -381,7 +398,7 @@ class AppState {
   }
 }
 
-export const TOKEN_NEEDED = 'This is a preview. Uploading to GitHub and syncing with Claude need your own data repo and token.';
+export const TOKEN_NEEDED = 'This is a preview. Uploading to GitHub and syncing need your own data repo and token.';
 
 export const phoneTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 

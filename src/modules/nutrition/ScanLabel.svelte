@@ -140,7 +140,7 @@
     {#if total}
       <p><b>For {eaten} {eaten === 1 ? 'serving' : 'servings'}</b><br /><span class="muted">{macroText(total)}</span></p>
     {:else if !per}
-      <p class="muted small">Without all four, Claude will count this from your photo at the next sync.</p>
+      <p class="muted small">Without all four, {app.assistant} will count this from your photo at the next sync.</p>
     {/if}
     {#if per && name.trim()}
       <label class="check"><input type="checkbox" bind:checked={favorite} /> Save “{name.trim()}” as a favorite</label>

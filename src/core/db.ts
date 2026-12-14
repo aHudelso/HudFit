@@ -11,6 +11,8 @@ interface Schema extends DBSchema {
   outbox: { key: string; value: OutboxItem };
   logs: { key: string; value: LogEntry };
   files: { key: string; value: DataFile };
+  /** Photos kept on the phone, as base64, so they show offline. */
+  media: { key: string; value: { path: string; base64: string } };
 }
 export type Db = IDBPDatabase<Schema>;
 
@@ -19,12 +21,15 @@ export const PREVIEW_DB = 'hudfit-preview';
 export const deleteDb = (name: string): Promise<void> => deleteDB(name);
 
 export function openDb(name = 'hudfit'): Promise<Db> {
-  return openDB<Schema>(name, 1, {
-    upgrade(db) {
-      db.createObjectStore('kv');
-      db.createObjectStore('outbox', { keyPath: 'path' });
-      db.createObjectStore('logs', { keyPath: 'id' });
-      db.createObjectStore('files', { keyPath: 'path' });
+  return openDB<Schema>(name, 2, {
+    upgrade(db, from) {
+      if (from < 1) {
+        db.createObjectStore('kv');
+        db.createObjectStore('outbox', { keyPath: 'path' });
+        db.createObjectStore('logs', { keyPath: 'id' });
+        db.createObjectStore('files', { keyPath: 'path' });
+      }
+      if (from < 2) db.createObjectStore('media', { keyPath: 'path' });
     },
   });
 }

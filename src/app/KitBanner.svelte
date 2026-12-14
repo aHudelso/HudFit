@@ -19,7 +19,7 @@
 
 {#if app.kitOutdated}
   <button class="banner" onclick={install} disabled={installing || app.busy}>
-    {installing ? "Installing Claude's new instructions…" : 'New Claude instructions. Tap to install.'}
+    {installing ? `Installing ${app.assistant}'s new instructions…` : `New ${app.assistant} instructions. Tap to install.`}
   </button>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 {/if}
