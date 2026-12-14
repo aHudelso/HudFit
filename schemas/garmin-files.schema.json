@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/garmin-files.schema.json",
+  "title": "Garmin activity files",
+  "description": "Copies of the watch's strength activities with HudFit's exercises, reps and weights in their sets, written by .hudfit/garmin.mjs. The files are in external/garmin-files/, without GPS positions.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workoutId": {
+            "$ref": "common.schema.json#/$defs/ulid",
+            "description": "The workout log entry whose sets are in the file"
+          },
+          "activityId": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Garmin's ID for the original activity"
+          },
+          "date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^external/garmin-files/[^/]+\\.fit$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The activity's new name"
+          },
+          "createdAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "watchSets": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sets the watch recorded, not counting rests"
+          },
+          "hudfitSets": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sets logged in HudFit, warm-ups included"
+          },
+          "filled": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Watch sets that got HudFit's exercise, reps and weight, in order"
+          }
+        },
+        "required": [
+          "workoutId",
+          "activityId",
+          "date",
+          "path",
+          "name",
+          "createdAt",
+          "watchSets",
+          "hudfitSets",
+          "filled"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "files"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "files": [
+        {
+          "workoutId": "01JH2Z8M5Q4V7W9XAB3CDEFGHJ",
+          "activityId": "12345678901",
+          "date": "2030-01-15",
+          "path": "external/garmin-files/2030-01-15-01JH2Z8M5Q4V7W9XAB3CDEFGHJ.fit",
+          "name": "Upper body A",
+          "createdAt": "2030-01-15T23:10:00Z",
+          "watchSets": 14,
+          "hudfitSets": 14,
+          "filled": 14
+        }
+      ]
+    }
+  ]
+}

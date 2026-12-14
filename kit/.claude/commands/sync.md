@@ -72,6 +72,7 @@ Do this first, because everything else depends on it. Work through the updates f
 1. **Match the exercises.** For each exercise not yet in `libraries/exercises.json`, matching by `id`, `name` or `aliases`, add it. This teaches the app the user's own names, and which muscles each exercise works. The report's `exercisesNotInLibrary` lists what's missing.
    - If the log has an `exerciseId`, use it as the `id` exactly, because the app already uses it.
    - If the user typed their own name for an exercise that's already in the library, add their wording to its `aliases` instead of making a duplicate. Don't give two exercises the same alias.
+   - Give each exercise a `garmin` category, the closest of Garmin's in `.hudfit/schemas/exercises.schema.json` (such as `bench_press` for any bench or chest press). Leave it out if none fits. It names the exercise in the activity files HudFit makes for Garmin Connect.
    - **A swap to a new exercise:** an exercise with no `exerciseId` and a `swappedFrom` is one the user added at the gym in place of the planned one. Open any `photos`, which show the equipment, and use `swappedFrom` as a hint to the muscles it works. A swap is for that day only, so don't change the plan because of it, but you may list the new exercise as a `substitute` in future plans.
    - If you can't tell what it is ("the hip machine by the window"), ask through `profile/questions.json`, and leave it out for now.
 2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
@@ -229,5 +230,5 @@ In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.
-3. Reply with a short report: what changed in the bio, what you noticed in the workouts, meals and recovery, any new targets and why, the plan for the week if it changed, any questions you have, your inbox replies, and whether the push to `main` worked.
+3. Reply with a short report: what changed in the bio, what you noticed in the workouts, meals and recovery, any new targets and why, the plan for the week if it changed, any questions you have, your inbox replies, any Garmin activity files that are ready, and whether the push to `main` worked.
 4. If `node .hudfit/schedule.mjs` has anything in `waitingForOk`, list it with days and times, and end with one question: should you update their calendar? Skip this if the Google Calendar connector isn't available. **If they say yes,** follow steps 2 and 3 of `.claude/commands/calendar.md`. If they'd like something different, change the schedule and the plan first.

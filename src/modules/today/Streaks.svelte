@@ -12,7 +12,7 @@
   const rules = $derived([
     s.workouts ? `weeks with ${s.workouts.perWeek} or more workouts` : '',
     s.protein ? 'days near your protein target' : '',
-    s.sleep ? 'nights with 7 hours of sleep' : '',
+    s.sleep ? 'nights with a sleep score of 80 or more, or over 8 hours of sleep' : '',
   ].filter(Boolean).join(', '));
 </script>
 

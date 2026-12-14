@@ -86,14 +86,39 @@ Always checked against your medications and conditions first.
 | **Caffeine** | Optional. Studies use 3–6 mg/kg about an hour before training, but as little as 2 mg/kg may work. Start low and avoid it late in the day. | **Strong**, though it can hurt sleep or cause anxiety [19] |
 | **Vitamin D** | Only if a test shows you're low | Practical |
 
+### Creatine: monohydrate or HCl?
+**Guidance:** Choose **creatine monohydrate**. It's the form almost all the research used, and usually the cheapest. Creatine HCl (hydrochloride) dissolves more easily in water, but it hasn't been shown to build more strength or muscle, or to cause fewer side effects. Claims that you need less of it aren't backed by studies that compare the two. If monohydrate upsets your stomach, smaller servings spread over the day may help. Some people hold a little extra water in the first week or so. That's not fat.
+
+**Evidence: strong** for monohydrate. **Moderate** that other forms are no better, because few studies compare them directly. [18][22][23]
+
 ## Medications
 
-**HudFit never gives prescription advice.** Claude plans around medications and refers questions to a doctor or pharmacist.
+**HudFit never gives prescription advice.** Claude plans around medications and refers questions to a doctor or pharmacist. These sections cover only how a medication can affect training, eating and the numbers HudFit shows. They say nothing about doses, starting, stopping or timing: ask your doctor or pharmacist about those. Effects vary from person to person, and many people notice none.
 
 ### GLP-1 medications
 **Guidance:** For anyone taking one, prioritize lifting 2–4 times a week, enough protein, smaller protein-rich meals, and fluids. HudFit suggests about **1.6 g of protein per kg**, the top of the 1.2–1.6 g range proposed for people losing weight on one, instead of the higher amounts above. It also won't suggest less than 1,200 kcal a day for women or 1,800 for men (or maintenance, if that's lower), because it's hard to get enough nutrients below that. Discuss nausea, trouble eating or rapid weight loss with the prescriber.
 
 **Evidence: moderate.** In a 140-person part of one semaglutide trial, people taking it lost about 19% of their fat mass and 10% of their lean mass. Because fat fell more, lean mass became a *larger* share of body weight. Expert groups advise resistance training and a suitable diet to protect muscle. The protein range is a proposal from an expert advisory. The lifting frequency and meal size are practical. [20][21]
+
+### Beta blockers
+**Guidance:** They lower your heart rate, at rest and during exercise. So heart-rate zones, a watch's training load and HudFit's recovery and cardio estimates can read low or not fit you. Go by how hard the effort feels instead. For example, easy runs should let you talk in full sentences. Lifting works as usual. Tell your doctor about dizziness, or unusual tiredness or shortness of breath during exercise.
+
+**Evidence: strong** that heart rate is lower. **Moderate** for using how hard it feels to set effort. [24]
+
+### Stimulant ADHD medications
+**Guidance:** Less appetite is one of the most common effects, so it's easy to eat too little, especially protein. Keep foods that are easy to eat and rich in protein on hand, and check the weekly weight trend, which shows if you're losing faster than planned. They can also raise your heart rate a little, so a slightly higher resting heart rate may be the medication rather than poor recovery.
+
+**Evidence: strong** for less appetite and some weight loss, from a large analysis of trials. The meal advice is practical. [25]
+
+### Antidepressants (SSRIs and SNRIs)
+**Guidance:** Some people find their appetite or weight changes over months, usually upward. Some sleep worse or feel more tired. HudFit judges your weight by the trend over several weeks, and your sleep against your own normal, so it adjusts gradually. Don't treat weight gain as a failure. If it worries you, ask your doctor, because the medication may matter more for your health.
+
+**Evidence: moderate.** A 10-year study of medical records linked antidepressants with a higher chance of gaining 5% of body weight. It can't prove the medication caused it. [26]
+
+### Corticosteroids (taken by mouth)
+**Guidance:** Medications such as prednisone can raise appetite and blood sugar, and over weeks or longer they can weaken muscles and bones. During a course, focus on protein and on keeping up your lifting at a comfortable effort. Don't expect personal records, and don't count a weight jump against yourself. Inhaled and skin forms have much smaller effects.
+
+**Evidence: strong** for these effects with longer use. The training advice is practical. [27]
 
 ## Sources
 
@@ -118,3 +143,9 @@ Always checked against your medications and conditions first.
 19. Guest et al., 2021. ISSN position stand on caffeine. [doi:10.1186/s12970-020-00383-4](https://doi.org/10.1186/s12970-020-00383-4)
 20. Wilding et al., 2021. Semaglutide and body composition, STEP 1 (conference abstract). [doi:10.1210/jendso/bvab048.030](https://doi.org/10.1210/jendso/bvab048.030)
 21. Mozaffarian et al., 2025. Nutrition priorities with GLP-1 therapy (joint advisory). [doi:10.1016/j.ajcnut.2025.04.023](https://doi.org/10.1016/j.ajcnut.2025.04.023)
+22. Jäger et al., 2011. Novel forms of creatine compared with monohydrate (review). [doi:10.1007/s00726-011-0874-6](https://doi.org/10.1007/s00726-011-0874-6)
+23. Antonio et al., 2021. Common questions and misconceptions about creatine. [doi:10.1186/s12970-021-00412-w](https://doi.org/10.1186/s12970-021-00412-w)
+24. Eston and Connolly, 1996. Using how hard exercise feels with beta blockers (review). [doi:10.2165/00007256-199621030-00003](https://doi.org/10.2165/00007256-199621030-00003)
+25. Cortese et al., 2018. ADHD medications compared (network meta-analysis). [doi:10.1016/S2215-0366(18)30269-4](https://doi.org/10.1016/S2215-0366(18)30269-4)
+26. Gafoor et al., 2018. Antidepressants and weight gain over 10 years (cohort study). [doi:10.1136/bmj.k1951](https://doi.org/10.1136/bmj.k1951)
+27. Liu et al., 2013. Side effects of long-term corticosteroids (practical guide). [doi:10.1186/1710-1492-9-30](https://doi.org/10.1186/1710-1492-9-30)

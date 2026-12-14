@@ -30,10 +30,11 @@ Each schema defines the format of one kind of file in a user's private `hudfit-d
 | `processed/meals/**/*.json` | [processed-meal.schema.json](processed-meal.schema.json) | Claude |
 | `processed/workouts/**/*.json` | [processed-workout.schema.json](processed-workout.schema.json) | Claude |
 | `external/garmin/*.json` | [garmin-day.schema.json](garmin-day.schema.json) | Claude |
+| `external/garmin-files.json` | [garmin-files.schema.json](garmin-files.schema.json) | Claude (`.hudfit/garmin.mjs`) |
 | `external/calendar/next-14-days.json` | [calendar.schema.json](calendar.schema.json) | Claude |
 | `sync-state.json` | [sync-state.schema.json](sync-state.schema.json) | Claude |
 
-`common.schema.json` holds shared definitions. Markdown files and photos have no schema.
+`common.schema.json` holds shared definitions. Markdown files, photos and the activity files in `external/garmin-files/` have no schema.
 
 ## Rules
 

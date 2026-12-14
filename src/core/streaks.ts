@@ -30,9 +30,14 @@ function since(dates: Iterable<string>, today: string, step = 1, from = (d: stri
   return out;
 }
 
-export const SLEEP_GOAL = 420; // minutes
+/** A night counts if its sleep score is at least this… */
+export const SLEEP_SCORE = 80;
+/** …or if it was longer than this many minutes. */
+export const SLEEP_LONG = 480;
 /** Close enough to the protein target to count. */
 export const PROTEIN_SHARE = 0.9;
+
+export interface Night { minutes?: number; score?: number }
 
 export interface StreakData {
   /** Days with a workout or a run. */
@@ -41,8 +46,8 @@ export interface StreakData {
   perWeek: number;
   meals: MealView[];
   proteinTarget: number | null;
-  /** Minutes slept, by date. */
-  sleep: Map<string, number>;
+  /** Each night's sleep, by date. Check-ins have minutes but no score. */
+  sleep: Map<string, Night>;
 }
 
 /** Each is null until there's something to count. */
@@ -63,8 +68,9 @@ export function streaks(d: StreakData, today: string) {
   const protein = d.proteinTarget && eaten.length ? countStreak(since(eaten, today).map(proteinDay)) : null;
 
   const nights = since(d.sleep.keys(), today).map((date): Result => {
-    const minutes = d.sleep.get(date);
-    return minutes === undefined ? 'skip' : minutes >= SLEEP_GOAL ? 'hit' : 'miss';
+    const n = d.sleep.get(date);
+    if (n?.minutes === undefined && n?.score === undefined) return 'skip';
+    return (n.score ?? 0) >= SLEEP_SCORE || (n.minutes ?? 0) > SLEEP_LONG ? 'hit' : 'miss';
   });
   return { workouts, protein, sleep: nights.length ? countStreak(nights) : null };
 }

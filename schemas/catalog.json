@@ -158,6 +158,12 @@
       "title": "Garmin day"
     },
     {
+      "path": "external/garmin-files.json",
+      "schema": "garmin-files.schema.json",
+      "writer": "claude",
+      "title": "Garmin activity files"
+    },
+    {
       "path": "external/calendar/next-14-days.json",
       "schema": "calendar.schema.json",
       "writer": "claude",

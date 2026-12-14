@@ -121,7 +121,7 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 | `/calendar` | Puts your planned week on your calendar. You can also tap **Update my calendar** in My week. |
 | `/calendar-test` | If Claude can't see your calendar. It checks the connection without changing anything. |
-| `/garmin-test` | If Garmin data stops coming in. It checks the connection without changing anything. |
+| `/garmin-test` | If Garmin data stops coming in. It checks the connection without changing anything, including whether a strength activity's file can be downloaded. |
 
 The **evening update** runs by itself at about 9 pm.
 
@@ -136,7 +136,7 @@ The **evening update** runs by itself at about 9 pm.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Claude inbox** (under More, named after your assistant): send Claude ideas, questions or bugs. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
-- **Science** (under More): the research behind Claude's advice. Tap a number like **[3]** to open that study.
+- **Science** (under More): the research behind Claude's advice, including supplements and how some common medications affect training and eating. Tap a number like **[3]** to open that study.
 - **Export my data** (under More): save a copy of everything.
 - **Settings** (under More): choose grams or ounces, your usual rest time, and the **Assistant name** the app uses for your AI coach (Claude unless you change it), test your connection, replace your token, or see when Garmin and Google Calendar last updated.
 
@@ -285,7 +285,22 @@ Good to know:
 - **No Garmin data?** Tap **Enter it myself** to type in your sleep and HRV.
 - **Runs count by themselves.** A planned run is checked off once Garmin has a run from that day.
 - **Skipped a morning?** The next sync fills it in.
-- **Privacy:** HudFit doesn't save your GPS routes or the names of your activities.
+- **Privacy:** HudFit doesn't save your GPS routes or the names of your activities. The one exception is below: a copy of a strength workout's file, with the GPS positions taken out.
+
+### Your sets in Garmin Connect
+Your watch times each set when you press the lap button, but it doesn't know what you lifted. HudFit can fill that in, so Garmin Connect has one complete record of the workout.
+
+1. Start a **Strength** activity on your watch, and press the lap button at the end of each set and each rest.
+2. Log the workout in HudFit as usual.
+3. At your next sync (`/sync`, `/morning`, `/garmin` or the evening run), Claude downloads that day's strength activity from Garmin and puts your exercises, reps and weights into its sets, in order. It also names the activity after your workout and removes any GPS positions. Everything else stays: heart rate, calories, timing and the watch's details.
+4. Open the workout under **History**. Under **Garmin Connect file**, tap **Save the file**, then **Save to Files**.
+5. In Garmin Connect on the web (connect.garmin.com), delete the original activity, then choose **Import Data** and pick the file.
+
+- It works for workouts from the last 7 days whose start time is within 3 hours of the watch's activity.
+- If the watch and HudFit have different numbers of sets, the first ones are matched in order, and the page says so. Your watch's rest periods are left as they are.
+- Garmin names exercises by group, such as "Bench Press" or "Row". Claude picks the group for each exercise in your library.
+- If you correct the workout in HudFit, the file is made again at the next sync.
+- Garmin Connect may still choose its own name for an imported activity. You can rename it there.
 
 ### Streaks
 **Today** shows how many you have in a row:
@@ -294,7 +309,7 @@ Good to know:
 |---|---|
 | **Workouts** | Weeks (Monday to Sunday) with at least as many workouts as you said you want. It's 3 if you haven't told Claude. Runs from Garmin count, and only one workout counts per day. |
 | **Protein** | Days you reach at least 90% of your protein target. |
-| **Sleep** | Nights with at least 7 hours of sleep, from Garmin or your check-ins. |
+| **Sleep** | Nights with a Garmin sleep score of 80 or more, or more than 8 hours of sleep. Hours you type in a check-in count too. |
 
 - Today and this week don't break a streak until they're over.
 - A night or two with no sleep data doesn't break it either. Nor does a day with meals Claude hasn't counted yet.

@@ -37,11 +37,11 @@ export class MockGitHub {
     return Object.fromEntries([...this.headTree()].map(([p, b]) => [p, this.blobs.get(b)!.toString()]));
   }
   /** Simulates Claude pushing to the repo. Null deletes a file. */
-  write(files: Record<string, string | null>, message = 'sync'): void {
+  write(files: Record<string, string | Uint8Array | null>, message = 'sync'): void {
     const t: Tree = new Map(this.headTree());
     for (const [p, text] of Object.entries(files)) {
       if (text === null) t.delete(p);
-      else t.set(p, this.blob(text));
+      else t.set(p, this.blob(typeof text === 'string' ? text : Buffer.from(text)));
     }
     this.head = this.addCommit(this.addTree(t), message, this.head);
   }

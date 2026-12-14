@@ -2,6 +2,7 @@ import kitVersion from 'virtual:kit-version';
 import { localDate, localIso } from '../core/dates.ts';
 import { deleteDb, openDb, PREVIEW_DB, type Db, type LogEntry } from '../core/db.ts';
 import { GitHub, GitHubError } from '../core/github.ts';
+import type { GarminFiles } from '../core/garmin-files.ts';
 import { ulid } from '../core/ids.ts';
 import { readGoals, type GoalsFile } from '../core/goals.ts';
 import { indexFoods, type Food } from '../core/food.ts';
@@ -11,13 +12,13 @@ import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
 import { inboxThreads, type InboxStatus } from '../core/inbox.ts';
-import { streaks } from '../core/streaks.ts';
+import { streaks, type Night } from '../core/streaks.ts';
 import { zip } from '../core/zip.ts';
 import { sampleData } from '../core/sample.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
-import { loadPhoto, logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
+import { fetchFile, loadPhoto, logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
 
@@ -134,8 +135,8 @@ class AppState {
   recovery = $derived(recovery(this.garmin, this.garminToday));
   cardio = $derived(cardio(this.garmin, this.today));
   streaks = $derived.by(() => {
-    const sleep = new Map(this.garmin.flatMap((d): [string, number][] => (d.sleep?.minutes ? [[d.date, d.sleep.minutes]] : [])));
-    for (const c of this.checkins) if (c.manual?.sleepHours && !sleep.has(c.date)) sleep.set(c.date, c.manual.sleepHours * 60);
+    const sleep = new Map(this.garmin.flatMap((d): [string, Night][] => (d.sleep?.minutes || d.sleep?.score ? [[d.date, { minutes: d.sleep.minutes, score: d.sleep.score }]] : [])));
+    for (const c of this.checkins) if (c.manual?.sleepHours && !sleep.has(c.date)) sleep.set(c.date, { minutes: c.manual.sleepHours * 60 });
     return streaks({
       training: new Set([...this.workouts.map((w) => w.date), ...this.garmin.filter((d) => d.activities?.some(isRun)).map((d) => d.date)]),
       perWeek: Math.max(1, this.json<{ training?: { daysPerWeek?: { min?: number } } }>('profile/facts.json')?.training?.daysPerWeek?.min ?? 3),
@@ -272,6 +273,17 @@ class AppState {
     await saveLog(this.db, type, { schemaVersion: 1, id: ulid(), type, loggedAt: localIso(now), date: localDate(now), ...fields }, photos);
     await this.reload();
     void this.sync();
+  }
+
+  /** Garmin activity files with HudFit's sets in them, made by Claude's Garmin script. */
+  garminFiles = $derived(this.json<GarminFiles>('external/garmin-files.json')?.files ?? []);
+  /** Downloads one of them. Throws if it can't. */
+  async garminFile(path: string): Promise<Uint8Array> {
+    if (this.preview) throw new Error(TOKEN_NEEDED);
+    if (!this.conn?.token) throw new Error('Connect to your data repo first.');
+    const bytes = await fetchFile(this.db, path, this.client());
+    if (!bytes) throw new Error("The file isn't in your data repo yet. Try again after the app has synced.");
+    return bytes;
   }
 
   private photos = new Map<string, Promise<string | null>>();

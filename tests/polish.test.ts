@@ -51,11 +51,19 @@ describe('streaks', () => {
     expect(run({ meals: [meal(TODAY, 140)], proteinTarget: null }).protein).toBeNull();
   });
   it('of sleep go by the night, and forgive a night with no data', () => {
-    const sleep = (...nights: [string, number][]) => run({ sleep: new Map(nights) }).sleep;
-    expect(sleep(['2030-01-14', 420], ['2030-01-15', 500])).toEqual({ current: 2, best: 2 });
-    expect(sleep(['2030-01-13', 450], ['2030-01-15', 450])).toEqual({ current: 2, best: 2 });
-    expect(sleep(['2030-01-14', 450], ['2030-01-15', 400])).toEqual({ current: 0, best: 1 });
-    expect(sleep(['2030-01-01', 450])).toEqual({ current: 0, best: 1 });
+    const sleep = (...nights: [string, number, number?][]) => run({ sleep: new Map(nights.map(([d, score, minutes]) => [d, { score, minutes }])) }).sleep;
+    expect(sleep(['2030-01-14', 80], ['2030-01-15', 92])).toEqual({ current: 2, best: 2 });
+    expect(sleep(['2030-01-13', 85], ['2030-01-15', 85])).toEqual({ current: 2, best: 2 });
+    expect(sleep(['2030-01-14', 85], ['2030-01-15', 79, 470])).toEqual({ current: 0, best: 1 });
+    expect(sleep(['2030-01-01', 85])).toEqual({ current: 0, best: 1 });
+  });
+
+  it('of sleep count a long night with a low score, and check-in hours', () => {
+    const night = (n: { score?: number; minutes?: number }) => run({ sleep: new Map([['2030-01-15', n]]) }).sleep;
+    expect(night({ score: 60, minutes: 481 })).toEqual({ current: 1, best: 1 });
+    expect(night({ score: 60, minutes: 480 })).toEqual({ current: 0, best: 0 });
+    expect(night({ minutes: 510 })).toEqual({ current: 1, best: 1 });
+    expect(night({ minutes: 450 })).toEqual({ current: 0, best: 0 });
   });
 });
 

@@ -8,6 +8,9 @@ import { dirname, join } from 'node:path';
 import kit from 'virtual:kit';
 import template from 'virtual:data-template';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { getNumber, getString, messages, MSG, readFit } from '../src/core/fit.ts';
+import { zip } from '../src/core/zip.ts';
+import { sampleActivity } from './fit-sample.ts';
 import { addDays, cardio, mergeDay, recovery, toDays, withManual, type GarminDay } from '../src/core/garmin.ts';
 
 const TODAY = '2030-03-01';
@@ -138,7 +141,7 @@ describe('the Garmin script', () => {
     server = createServer((req, res) => {
       asked.push({ method: req.method!, path: req.url!, auth: req.headers.authorization ?? '' });
       const { status, body } = answer(req);
-      res.writeHead(status).end(body ?? '');
+      res.writeHead(status).end((body as string | Uint8Array | undefined) ?? '');
     });
     await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -220,5 +223,67 @@ describe('the Garmin script', () => {
     await script(['--handled'], {});
     expect(JSON.parse((await script(['--report'], {})).out).newCheckins).toEqual([]);
     expect((await script([], {}, 'validate')).out).toContain('OK');
+  });
+
+  describe('activity files', () => {
+    const W1 = '01J00000000000000000000010', W2 = '01J00000000000000000000011';
+    const workout = (id: string, more: Record<string, unknown> = {}) => put(`logs/workouts/${today.slice(0, 7)}/${id}.json`, JSON.stringify({
+      schemaVersion: 1, id, type: 'workout', loggedAt: `${today}T18:30:00-05:00`, date: today, startedAt: `${today}T17:40:00-05:00`, endedAt: `${today}T18:30:00-05:00`,
+      exercises: [{ name: 'Bench press', exerciseId: 'bench-press', sets: [{ reps: 8, weightLb: 135 }, { reps: 8, weightLb: 135 }] }, { name: 'Mystery machine', sets: [{ reps: 12, weightLb: 50 }] }],
+      ...more,
+    }));
+    const activity = { activityId: 456, activityName: 'Secret Gym Strength', startTimeLocal: `${today} 17:45:00`, startTimeGMT: `${today} 22:45:00`, activityType: { typeKey: 'strength_training' }, duration: 2700 };
+    const fit = sampleActivity([true, false, true, false, true]);
+    let downloads = 0;
+    const withFile = (req: IncomingMessage) => {
+      if (req.url!.startsWith('/activitylist-service/')) return req.headers.authorization === `Bearer ${TOKEN}` ? { status: 200, body: JSON.stringify([activity]) } : { status: 401 };
+      if (req.url === '/download-service/files/activity/456') {
+        downloads++;
+        return req.headers.authorization === `Bearer ${TOKEN}` ? { status: 200, body: zip(new Map([['456_ACTIVITY.fit', fit]])) } : { status: 401 };
+      }
+      return normal(req);
+    };
+    beforeEach(() => {
+      downloads = 0;
+      answer = withFile;
+      put('libraries/exercises.json', JSON.stringify({ schemaVersion: 1, exercises: [{ id: 'bench-press', name: 'Bench press', equipment: 'barbell', primary: ['chest'], garmin: 'bench_press' }] }));
+      put('plans/workout-plan.json', JSON.stringify({ schemaVersion: 1, sessions: [] }));
+    });
+
+    it("put HudFit's sets into the watch's strength activity", async () => {
+      workout(W1);
+      const report = JSON.parse((await script()).out);
+      expect(report.garmin.files).toEqual({ made: [{ date: today, name: 'HudFit workout', watchSets: 3, hudfitSets: 3, filled: 3, unknownExercises: ['Mystery machine'] }] });
+      const index = read('external/garmin-files.json');
+      expect(index.files).toMatchObject([{ workoutId: W1, activityId: '456', path: `external/garmin-files/${today}-${W1}.fit` }]);
+      const file = readFit(new Uint8Array(readFileSync(join(dir, index.files[0].path))));
+      expect(messages(file, MSG.set).filter((m) => getNumber(m, 5) === 1).map((m) => [getNumber(m, 7), getNumber(m, 3)])).toEqual([[0, 8], [0, 8], [65534, 12]]);
+      expect(getString(messages(file, MSG.workout)[0], 8)).toBe('HudFit workout');
+      expect(messages(file, MSG.record).every((m) => getNumber(m, 0) === null)).toBe(true);
+      expect((await script([], {}, 'validate')).out).toContain('OK');
+      // Nothing to do the second time.
+      expect(JSON.parse((await script()).out).garmin.files).toBeUndefined();
+      expect(downloads).toBe(1);
+    });
+    it('make a new file when the workout is changed', async () => {
+      workout(W1);
+      await script();
+      workout(W2, { replaces: W1 });
+      const report = JSON.parse((await script()).out);
+      expect(report.garmin.files).toMatchObject({ made: [{ date: today }], removed: 1 });
+      expect(read('external/garmin-files.json').files).toMatchObject([{ workoutId: W2, activityId: '456' }]);
+      expect(readdirSync(join(dir, 'external/garmin-files'))).toEqual([`${today}-${W2}.fit`]);
+    });
+    it('say so when Garmin won\'t send the file', async () => {
+      workout(W1);
+      answer = (req) => (req.url!.startsWith('/download-service/') ? { status: 403 } : withFile(req));
+      const report = JSON.parse((await script()).out);
+      expect(report.garmin).toMatchObject({ ok: true, files: { made: [], problems: [expect.stringContaining('(403)')] } });
+    });
+    it('are tried by the connection test', async () => {
+      expect((await script(['--test'])).out).toContain('Strength activity file: downloaded');
+      answer = (req) => (req.url!.startsWith('/download-service/') ? { status: 404 } : withFile(req));
+      expect((await script(['--test'])).out).toContain("Strength activity file: couldn't download it (404)");
+    });
   });
 });

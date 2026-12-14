@@ -9,7 +9,8 @@ createServer(async (req, res) => {
   let body = '';
   for await (const chunk of req) body += chunk;
   if (req.url === '/mock/claude') {
-    gh.write(JSON.parse(body));
+    // A path starting with "base64:" is a binary file, such as a photo or an activity file.
+    gh.write(Object.fromEntries(Object.entries(JSON.parse(body) as Record<string, string | null>).map(([p, t]) => (p.startsWith('base64:') && t !== null ? [p.slice(7), Buffer.from(t, 'base64')] : [p, t]))));
     return void res.writeHead(200, headers).end('{}');
   }
   if (req.url === '/mock/files') return void res.writeHead(200, headers).end(JSON.stringify(gh.files()));

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Photos from '../../app/Photos.svelte';
+  import GarminFile from './GarminFile.svelte';
   import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
   import { app } from '../../app/state.svelte.ts';
@@ -8,6 +9,7 @@
 
   let { param }: { param: string } = $props();
   const w = $derived(app.workouts.find((x) => x.id === param));
+  const garmin = $derived(app.garminFiles.find((f) => f.workoutId === param));
   let error = $state('');
 
   async function edit() {
@@ -56,6 +58,7 @@
       <p class="muted small">{volume(x.sets).toLocaleString()} lb</p>
     </article>
   {/each}
+  {#if garmin}<GarminFile file={garmin} />{/if}
   <StatusChip />
   <button class="quiet" onclick={edit}>Correct this workout</button>
   <button class="danger" onclick={remove}>Delete workout</button>

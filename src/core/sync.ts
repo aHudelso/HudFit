@@ -49,7 +49,7 @@ export async function push(db: Db, gh: GitHub): Promise<string | null> {
 }
 
 /** Raise this when `wanted` changes, so phones fetch files they skipped before. */
-const WANTED_VERSION = 6;
+const WANTED_VERSION = 7;
 
 /** Files the app needs on the phone. Other logs, photos and Claude's own files stay in the repo. */
 export function wanted(path: string): boolean {
@@ -60,6 +60,8 @@ export function wanted(path: string): boolean {
   return path !== 'README.md' && path !== 'CLAUDE.md';
 }
 
+const isFetchable = (path: string) => (path.startsWith('logs/media/') && /\.jpe?g$/i.test(path)) || /^external\/garmin-files\/[^/]+\.fit$/.test(path);
+
 /** Downloads whatever changed in the repo since last time. Returns true if anything did. */
 export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<boolean> {
   const head = commit ?? (await gh.headCommit());
@@ -67,8 +69,8 @@ export async function pull(db: Db, gh: GitHub, commit?: string | null): Promise<
   if ((await db.get('kv', 'pulledCommit')) === marker) return false;
   const all = await gh.list(head);
   const remote = all.filter((e) => wanted(e.path));
-  // Photos aren't downloaded, but where to find each one is kept, so a photo can be fetched when it's shown.
-  const photos = Object.fromEntries(all.filter((e) => e.path.startsWith('logs/media/') && /\.jpe?g$/i.test(e.path)).map((e) => [e.path, e.sha]));
+  // Photos and Garmin activity files aren't downloaded, but where to find each one is kept, so it can be fetched when needed.
+  const photos = Object.fromEntries(all.filter((e) => isFetchable(e.path)).map((e) => [e.path, e.sha]));
   const local = new Map((await db.getAll('files')).map((f) => [f.path, f.sha]));
   const changed = remote.filter((e) => local.get(e.path) !== e.sha);
 
@@ -107,6 +109,12 @@ export async function loadPhoto(db: Db, path: string, gh: GitHub | null): Promis
   const base64 = btoa(bin);
   await db.put('media', { path, base64 });
   return base64;
+}
+
+/** A file the phone doesn't keep, such as a Garmin activity file, downloaded now. Null if the repo doesn't have it. */
+export async function fetchFile(db: Db, path: string, gh: GitHub): Promise<Uint8Array | null> {
+  const sha = ((await db.get('kv', 'photoShas')) as Record<string, string> | undefined)?.[path];
+  return sha ? gh.readBytes(sha) : null;
 }
 
 export type SetupStep = 'token' | 'private' | 'write' | 'read';

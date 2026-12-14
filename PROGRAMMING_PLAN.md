@@ -136,6 +136,7 @@ The evening run uses a Claude Code scheduled cloud task. The morning is manual s
 - **What it has:** sleep score and duration, HRV, Body Battery, stress, resting HR, steps, intensity minutes, VO2 max, and activities (runs).
 - **What it doesn't have:** Garmin's training readiness and training status. HudFit estimates **recovery** and **cardio status** itself (`src/core/garmin.ts`).
 - **How it works:** `.hudfit/garmin.mjs` trades the user's key for a 24-hour pass, downloads the last 4 weeks in 8 small requests, and saves one file per day. Activity names and GPS locations are never saved.
+- **Activity files:** for each workout logged in HudFit in the last 7 days, the script also downloads the matching strength activity's file (.FIT) from the watch, once. `src/core/fit.ts` puts HudFit's exercises, reps and weights into the watch's sets in order, names the activity after the workout, clears every GPS position and keeps everything else. The copy goes in `external/garmin-files/` (listed in `external/garmin-files.json`), and the workout's page in the app offers it to save and import into Garmin Connect, after the user deletes the original. Garmin rejects planned-workout files, but accepts activity files. HudFit reads and writes FIT itself, because Garmin's SDK license doesn't allow passing it on.
 - **The key:** each user makes their own. It's read-only and can be deleted any time, but anyone holding it could see their health data and run locations. It lasts up to a year.
 - **Where the key lives:** in a cloud environment used only for HudFit, which can reach only Garmin and GitHub. First choice is a **network secret**, which Claude can't read. It may not work, because Garmin's sign-in needs two different headers on the same site. The fallback is an **environment variable**, which sessions in that environment can read. `/garmin-test` shows which one works.
 - **Other risks:** Garmin doesn't publish usage limits, and can limit or change the service.
@@ -471,5 +472,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner and the preview.
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours) and the science page's medications and creatine sections.
 2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).

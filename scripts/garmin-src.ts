@@ -7,11 +7,15 @@
 // Signing in: the Garmin key comes from the GARMIN_API_KEY environment variable. Without one, the request is sent
 // with no key, so that a "network secret" can add it. The key and Garmin's token are never printed or saved.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inflateRawSync } from 'node:zlib';
 import type { LogEntry } from '../src/core/db.ts';
-import { addDays, garminReport, mergeDay, toDays, type Checkin, type GarminDay, type Raw } from '../src/core/garmin.ts';
-import { current } from '../src/core/workout.ts';
+import { mergeSets, unzipFit } from '../src/core/fit.ts';
+import { addDays, garminReport, mergeDay, toDays, type Activity, type Checkin, type GarminDay, type Raw } from '../src/core/garmin.ts';
+import { filePath, fitSets, isStrength, outdated, toMerge, type GarminFiles, type GarminLibraryExercise } from '../src/core/garmin-files.ts';
+import { current, workouts as finished, type WorkoutPlan } from '../src/core/workout.ts';
 
 const root = process.cwd();
 const mode = process.argv[2] ?? '';
@@ -72,6 +76,18 @@ function request(method: 'GET' | 'POST', path: string, auth?: string): Reply {
   return { status: Number(code) || 0, denied: /not_allowed/.test(reason), text: out.slice(0, Math.max(0, end)).trim() };
 }
 
+/** Downloads a file to `dest`. Returns the HTTP status. */
+function fetchFile(path: string, auth: string, dest: string): number {
+  const config = [
+    'silent', 'max-time = 60', `url = "${base}${path}"`, 'header = "Accept: */*"', `header = "Authorization: ${auth}"`,
+    `output = "${dest.replace(/["\\]/g, '')}"`,
+    ...(local ? ['noproxy = "127.0.0.1"'] : ['proto = "=https"']),
+    'write-out = "%{http_code}"',
+  ].join('\n');
+  const r = spawnSync('curl', ['-q', '-K', '-'], { input: config, encoding: 'utf8' });
+  return Number((r.stdout ?? '').trim()) || 0;
+}
+
 const CANT_REACH = `This session can't reach Garmin. Check that it's using the HudFit environment, and that the environment's Allowed domains include ${HOST}.`;
 const NO_HIDDEN = "Garmin's sign-in doesn't work with a hidden key (a network secret). Delete the network secret, and add the key as an environment variable named GARMIN_API_KEY instead.";
 const SLOW_DOWN = 'Garmin is asking HudFit to slow down. Try again in an hour or so.';
@@ -105,7 +121,7 @@ const SOURCES: [keyof Raw, string, string][] = [
   ['activities', 'activities', `/activitylist-service/activities/search/activities?startDate=${from}&endDate=${today}&limit=99`],
 ];
 
-function download(): { days: GarminDay[]; unavailable: string[] } {
+function download(): { days: GarminDay[]; unavailable: string[]; auth: string } {
   const auth = `Bearer ${signIn()}`;
   const raw: Raw = {};
   const unavailable: string[] = [];
@@ -127,7 +143,71 @@ function download(): { days: GarminDay[]; unavailable: string[] } {
     unavailable.push(`${label} (${r.status || 'no answer'})`);
   }
   if (!worked) throw new Problem(`Signed in to Garmin, but couldn't read any data: ${unavailable.join(', ')}.`);
-  return { days: toDays(raw, from, today, `${new Date().toISOString().slice(0, 19)}Z`), unavailable };
+  return { days: toDays(raw, from, today, `${new Date().toISOString().slice(0, 19)}Z`), unavailable, auth };
+}
+
+// --- Activity files with HudFit's sets in them ---
+
+const FILES = 'external/garmin-files.json';
+
+/** An activity's original file from Garmin, or the HTTP status if it couldn't be downloaded. */
+async function activityFile(id: string, auth: string): Promise<Uint8Array | number> {
+  if (!/^\d+$/.test(id)) return 0;
+  const dir = mkdtempSync(join(tmpdir(), 'hudfit-'));
+  try {
+    const status = fetchFile(`/download-service/files/activity/${id}`, auth, join(dir, 'file'));
+    if (status === 429) throw new Problem(SLOW_DOWN);
+    if (status < 200 || status >= 300 || !existsSync(join(dir, 'file'))) return status;
+    return await unzipFit(new Uint8Array(readFileSync(join(dir, 'file'))), (b) => new Uint8Array(inflateRawSync(b)));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * For each recent workout with a matching strength activity on the watch, saves a copy of the activity's file
+ * with HudFit's exercises, reps and weights in its sets. Only strength activities are downloaded, and GPS positions are removed.
+ */
+async function mergeFiles(auth: string) {
+  const index: GarminFiles = json<GarminFiles>(FILES) ?? { schemaVersion: 1, files: [] };
+  const all = finished(folder<LogEntry>('logs/workouts'));
+  const removed = outdated(index, all);
+  for (const f of removed) rmSync(join(root, f.path), { force: true });
+  index.files = index.files.filter((f) => !removed.includes(f));
+  const days = folder<GarminDay>('external/garmin').filter((d) => d?.date);
+  const library = json<{ exercises?: GarminLibraryExercise[] }>('libraries/exercises.json')?.exercises ?? [];
+  const plan = json<WorkoutPlan>('plans/workout-plan.json');
+  const made: unknown[] = [], problems: string[] = [];
+  for (const { workout, activity } of toMerge(all, days, index, today).slice(0, 3)) {
+    const name = plan?.sessions.find((s) => s.id === workout.plannedSessionId)?.title ?? 'HudFit workout';
+    try {
+      const original = await activityFile(activity.id, auth);
+      if (typeof original === 'number') {
+        problems.push(`Couldn't download the watch's activity for the ${workout.date} workout (${original || 'no answer'}).`);
+        continue;
+      }
+      const sets = fitSets(workout, library);
+      const r = mergeSets(original, sets, name);
+      const path = filePath(workout);
+      mkdirSync(join(root, 'external/garmin-files'), { recursive: true });
+      writeFileSync(join(root, path), r.bytes);
+      const entry = { workoutId: workout.id, activityId: activity.id, date: workout.date, path, name, createdAt: `${new Date().toISOString().slice(0, 19)}Z`, watchSets: r.watchSets, hudfitSets: r.hudfitSets, filled: r.filled };
+      index.files.push(entry);
+      made.push({ date: entry.date, name, watchSets: r.watchSets, hudfitSets: r.hudfitSets, filled: r.filled, unknownExercises: [...new Set(sets.filter((s) => s.category === 'unknown').map((s) => s.exercise))] });
+    } catch (e) {
+      if (e instanceof Problem) {
+        problems.push(e.message);
+        break;
+      }
+      problems.push(`Couldn't merge the ${workout.date} workout: ${(e as Error).message}`);
+    }
+  }
+  if (made.length || removed.length) {
+    index.files.sort((a, b) => a.date.localeCompare(b.date));
+    save(FILES, index);
+  }
+  if (!made.length && !removed.length && !problems.length) return {};
+  return { files: { made, ...(removed.length ? { removed: removed.length } : {}), ...(problems.length ? { problems } : {}) } };
 }
 
 // --- What to do ---
@@ -145,7 +225,7 @@ if (mode === '--handled') {
 } else if (mode === '--test') {
   console.log(`Key: ${key ? "found in this environment's variables" : 'none in the variables, so trying a hidden key (network secret)'}`);
   try {
-    const { days, unavailable } = download();
+    const { days, unavailable, auth } = download();
     console.log('Sign-in: worked');
     const count = (label: string, f: (d: GarminDay) => unknown) => {
       const found = days.filter((d) => f(d) !== undefined);
@@ -162,6 +242,11 @@ if (mode === '--handled') {
     count('Intensity minutes', (d) => d.intensityMinutes);
     count('VO2 max', (d) => d.vo2max);
     count('Activities', (d) => d.activities);
+    const strength = days.flatMap((d) => d.activities ?? []).filter(isStrength).at(-1) as Activity | undefined;
+    if (strength) {
+      const file = await activityFile(strength.id, auth);
+      console.log(`Strength activity file: ${typeof file === 'number' ? `couldn't download it (${file || 'no answer'})` : 'downloaded'}`);
+    } else console.log('Strength activity file: no strength activity in the last 4 weeks to try');
     if (unavailable.length) console.log(`Couldn't read: ${unavailable.join(', ')}`);
     console.log("RESULT: Garmin works from this session. It's normal for a few of these to be missing, depending on the watch.");
   } catch (e) {
@@ -173,7 +258,7 @@ if (mode === '--handled') {
   let garmin: Record<string, unknown> = {};
   if (mode !== '--report') {
     try {
-      const { days, unavailable } = download();
+      const { days, unavailable, auth } = download();
       mkdirSync(join(root, 'external/garmin'), { recursive: true });
       for (const d of days) {
         const path = `external/garmin/${d.date}.json`;
@@ -182,7 +267,7 @@ if (mode === '--handled') {
         if (merged !== old) save(path, merged);
       }
       state.garmin = { lastOkDate: today };
-      garmin = { ok: true, ...(unavailable.length ? { unavailable } : {}) };
+      garmin = { ok: true, ...(unavailable.length ? { unavailable } : {}), ...(await mergeFiles(auth)) };
     } catch (e) {
       if (!(e instanceof Problem)) throw e;
       state.garmin = { ...state.garmin, error: e.message };
