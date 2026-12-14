@@ -21,6 +21,7 @@ This repo is for **building the app**. Coaching and syncs happen in each user's 
 - The site is served from `/HudFit/`. The capital letters matter.
 - The schemas in `schemas/` define the data. Change the schema first, then the code. `schemas/README.md` explains the rules.
 - Work one phase at a time (plan Section 7). A phase is finished when its "Done when" is met and `docs/help.md` covers what was added.
+- The user may paste a list of changes made by `/backlog` in their data repo. It's written to contain no personal data, but check before copying any of its wording into this repo.
 - The user isn't expected to be a programmer. Give setup instructions click by click, and define technical terms.
 
 ## How the code fits together

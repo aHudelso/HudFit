@@ -203,7 +203,7 @@ For each new message, or the newest one in each thread:
 
 - **Question:** answer it directly in a few sentences.
 - **Idea, bug or lifestyle change:** acknowledge it and briefly suggest solutions. Don't promise that anything will be built. If you need a decision, ask one clear question, because they can reply in the app.
-- **A reply:** answer it, and cover any earlier ones in the thread you haven't answered. If it settles something you suggested, such as a change to the plan, make the change in this sync and say so. If it's about the app itself, set the status to `planned`, and tell them to bring it to the Claude session where HudFit is built. Calendar changes still need an OK in chat.
+- **A reply:** answer it, and cover any earlier ones in the thread you haven't answered. If it settles something you suggested, such as a change to the plan, make the change in this sync and say so. If it's about the app itself, set the status to `planned`, and tell them `/backlog` will list it for the Claude session where HudFit is built. When they say a change is live in the app, mark its item `done`. Calendar changes still need an OK in chat.
 
 Write replies as plain text, because the app doesn't show formatting in them.
 

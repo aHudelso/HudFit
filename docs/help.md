@@ -117,6 +117,7 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 | `/sync-food` | After logging meals the app didn't recognize. Claude counts them, refreshes the **Overview** on Nutrition, and gives you a quick nutrition note. Fast. You can also tap **Sync food** on the Nutrition tab. |
 | `/inbox` | When you want answers to your inbox messages without a full sync. It uses less of your Claude usage. You can also tap **Send to Claude now** in the Claude inbox. |
 | `/sync` | Daily, or whenever you want everything updated. For now, it updates your bio, reads your workouts and meals, sets your nutrition targets, plans your week around your calendar, checks your Garmin data, looks at your goals, and replies to your inbox messages. |
+| `/backlog` | When you want your app ideas and bug reports built. Claude lists the open ones without any personal details, ready to copy into the Claude session where HudFit is built. It doesn't change anything. |
 | `/plan-session` | When you have time to talk through your ideas and plans. Claude goes through your open inbox items one at a time. |
 | `/calendar` | Puts your planned week on your calendar. You can also tap **Update my calendar** in My week. |
 | `/calendar-test` | If Claude can't see your calendar. It checks the connection without changing anything. |

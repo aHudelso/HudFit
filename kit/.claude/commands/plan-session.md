@@ -25,7 +25,7 @@ For each item:
 
 Keep messages short, because they may be on a phone. They can stop at any time.
 
-**Ideas and bugs about the app itself** can't be fixed here. Agree on what should happen, set the status to `planned`, and tell them to bring it to the Claude session where HudFit is built.
+**Ideas and bugs about the app itself** can't be fixed here. Agree on what should happen, set the status to `planned`, and tell them `/backlog` will list it for the Claude session where HudFit is built.
 
 **Life changes they mention** ("I start school in May") go into the bio, using step 3 of the sync instructions. `logs/` belongs to the phone, so don't create an update there.
 
