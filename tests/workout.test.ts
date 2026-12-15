@@ -4,7 +4,7 @@ import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
 import type { LogEntry } from '../src/core/db.ts';
 import { logPath, wanted } from '../src/core/sync.ts';
-import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, newPhotos, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
+import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, muscleLabel, newPhotos, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
 import { nextSets } from '../src/core/progression.ts';
 import { builtIn, mergeLibrary, search } from '../src/modules/workout/library.ts';
 
@@ -146,5 +146,23 @@ describe('exercise library', () => {
     expect(findExercise(lib, 'machine 4')?.id).toBe('leg-press');
     expect(search(lib, 'press', ['overhead-press'])[0].id).toBe('overhead-press');
     expect(search(lib, 'press dumb', []).map((x) => x.id)).toContain('incline-dumbbell-press');
+  });
+});
+
+describe('muscle labels', () => {
+  const lib = [
+    { id: 'back-squat', name: 'Back squat', primary: ['quads', 'glutes'], secondary: ['hamstrings', 'core'] },
+    { id: 'bench', name: 'Bench press', primary: ['chest'], secondary: ['triceps', 'shoulders'], aliases: ['flat bench'] },
+    { id: 'thruster', name: 'Thruster', primary: ['quads'], region: 'full' as const },
+    { id: 'plank', name: 'Plank', primary: ['core'] },
+    { id: 'mystery', name: 'Mystery' },
+  ];
+  it('show the region and main muscle, with the rest below', () => {
+    expect(muscleLabel(lib, { name: 'x', exerciseId: 'back-squat' })).toEqual({ main: 'Lower - Quads', secondary: 'Glutes, Hamstrings, Core' });
+    expect(muscleLabel(lib, { name: 'Flat bench' })).toEqual({ main: 'Upper - Chest', secondary: 'Triceps, Shoulders' });
+    expect(muscleLabel(lib, { name: 'Thruster' })).toEqual({ main: 'Full body - Quads', secondary: '' });
+    expect(muscleLabel(lib, { name: 'Plank' })).toEqual({ main: 'Core', secondary: '' });
+    expect(muscleLabel(lib, { name: 'Mystery' })).toBeNull();
+    expect(muscleLabel(lib, { name: 'Unknown' })).toBeNull();
   });
 });

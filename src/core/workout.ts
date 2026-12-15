@@ -48,6 +48,20 @@ export function workouts(entries: LogEntry[]): Workout[] {
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
 }
 
+const LOWER = ['quads', 'hamstrings', 'glutes', 'calves'];
+const REGION = { upper: 'Upper', lower: 'Lower', full: 'Full body' } as const;
+const cap = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
+
+/** What an exercise trains, such as "Lower - Quads", and its secondary muscles. Null if the library doesn't say. */
+export function muscleLabel(library: LibraryExercise[], x: { name: string; exerciseId?: string }): { main: string; secondary: string } | null {
+  const found = library.find((l) => l.id === x.exerciseId) ?? findExercise(library, x.name);
+  const main = found?.primary?.[0];
+  if (!found || !main) return null;
+  const region = found.region ? REGION[found.region] : main === 'core' ? 'Core' : LOWER.includes(main) ? 'Lower' : 'Upper';
+  const rest = [...found.primary!.slice(1), ...(found.secondary ?? [])].filter((m, i, all) => m !== main && all.indexOf(m) === i);
+  return { main: region === 'Core' ? 'Core' : `${region} - ${cap(main)}`, secondary: rest.map(cap).join(', ') };
+}
+
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /** Finds an exercise by its name, or by the user's own name for it. */

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../../app/state.svelte.ts';
   import { localIso } from '../../core/dates.ts';
-  import { doneSets, draftExercise, exerciseKey, finish, history, newPhotos, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
+  import { doneSets, draftExercise, exerciseKey, finish, history, muscleLabel, newPhotos, num, setText, totalVolume, undoneSets, volume, type DraftExercise, type DraftSet, type LibraryExercise, type Rest } from '../../core/workout.ts';
   import Term from '../../app/Term.svelte';
   import Picker from './Picker.svelte';
   import Swap from './Swap.svelte';
@@ -140,6 +140,8 @@
       </div>
 
       {#if details === x.key}
+        {@const m = muscleLabel(app.library, x)}
+        {#if m}<p class="small"><span class="muscles">{m.main}</span>{#if m.secondary}<br /><span class="muted">Also: {m.secondary}</span>{/if}</p>{/if}
         <label>Note<input id="note-{x.key}" bind:value={x.note} placeholder="Machine setting, how it felt…" /></label>
         {#if swapping === x.key}
           <Swap exercise={x} onswap={(to, photos) => swap(x, to, photos)} oncancel={() => (swapping = null)} />

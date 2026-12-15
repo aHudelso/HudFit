@@ -298,6 +298,8 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 - **Morning card** (from `/morning`; until then it shows a reminder to run it): sleep score and duration, HRV status, Body Battery, resting HR, recovery (the app's own estimate), plus "Today's workout was adjusted because…" when it was. Optional text box, "How do you feel?"
 - **Today's plan:** workout or run card, schedule blocks, recovery block on rest days.
 - **Diet summary:** four rings and the remaining macros. Tap to open Nutrition. "Close the gap" is only on the Nutrition screen.
+- **Muscle recovery** (Today and Training): a front and back body map colored by each muscle's estimated fatigue (`src/core/recovery-map.ts`). Each set adds fatigue to its main muscles (half to assisting ones), weighted by RPE, and fatigue halves every 24 hours, so recovery takes about 1, 2 and 3 days after 3, 6 and 12 hard sets.
+- **Show summary** (bottom of Today): a pop-up of yesterday's workouts, food, weight, Garmin numbers and evening note.
 - **Insights** (below the evening card): HudFit's own Garmin trends for steps, sleep score, sleep, HRV, resting HR, stress, Body Battery and intensity minutes. Each shows its daily average over 3 days, 1 week (default), 2 weeks or 1 month, and the % change against the user's normal (their average over the 4 weeks before that period), colored by whether the change is healthy. All-day numbers count finished days only. Hidden without Garmin data.
 - **Claude's messages:** latest coach note, inbox replies, open questions from Claude.
 - **Evening card** (from the scheduled run, or `/garmin` earlier in the day, when it's titled "Today so far" until 8 pm): the day's stress, Body Battery, steps and intensity minutes, plus an optional "How was today?" text box.
@@ -472,5 +474,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours) and the science page's medications and creatine sections.
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours), the science page's medication and supplement sections, the muscle recovery body map, the yesterday summary on Today, muscle labels on exercises, and **Replied - Input Required** in the inbox.
 2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).

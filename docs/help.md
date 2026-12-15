@@ -129,6 +129,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Banners at the top:** **A new version is ready** updates the app itself. **New Claude instructions** means HudFit has new or improved commands for Claude: tap it to install them in your private repo, before your next sync.
 - **Preview:** before you connect, **Preview with sample data** on the first screen shows the whole app filled with made-up data. Nothing you enter there is saved or uploaded later, and syncing is turned off. Tap **Set up my token** to leave it.
 - **Today:** from the top, today's schedule and plan, your food so far, your phase, training, cardio and recovery, **This morning**, **This evening**, **Insights** from your Garmin data, streaks, messages from Claude, and the buttons to sync or start a planning session. Tap **Today's schedule** to see **My week**, and **Recovery** to open **This morning**.
+- **Yesterday:** tap **Show summary** at the bottom of Today to see everything from yesterday in one place: workouts and runs, food and targets, weight, sleep, HRV, Body Battery, steps, and the evening note.
 - **Folding sections:** **This morning** starts folded to one line, such as "Recovery: Good · 7 h 30 min sleep". Tap its title to open it. **This evening** (called **Today so far** before 8 pm) and **Recommendations** (your coach's messages) can be folded the same way once they have something in them. HudFit remembers which ones you left open.
 - **Workout:** see your weekly plan, log your lifting, and look back at past workouts. Tap **Training** for your training status the sets you've done for each muscle, and your cardio.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
@@ -158,6 +159,23 @@ Good to know:
 - **Warm-ups:** check the warm-up box so the set isn't counted in your volume.
 - **Made a mistake?** Open the workout under **History** and tap **Correct this workout**.
 - Tap an exercise's name in a past workout to see its history and estimated 1RM.
+- **What it trains:** the planned workout's list, an exercise's history and its details during a workout show its region and main muscle, such as **Lower - Quads**, with the other muscles it works below. Claude fills these in for your exercise library at each sync.
+
+### Muscle recovery
+**Training** and **Today** show a front and back body map, with each muscle colored by how recovered it is:
+
+| Color | Meaning |
+|---|---|
+| **Red** | Just worked hard |
+| **Orange** | Recovering |
+| **Yellow** | Partly recovered |
+| **Grey** | Nearly ready |
+| **Green** | Ready to train again |
+
+- It's HudFit's estimate from your last week of workouts. Each set adds to the muscles it works (half for the ones that assist), and sets closer to failure (a higher RPE) count more.
+- **More work takes longer to recover from:** about a day after 3 hard sets for a muscle, 2 days after 6, and 3 days after 12.
+- Under the map, each muscle that isn't ready says roughly when it will be.
+- An exercise counts once Claude knows its muscles. How you feel matters too: soreness or a poor night's sleep can mean you need longer.
 
 ### How your weekly plan works
 Claude plans about a week of workouts when you sync, using your goals, schedule, equipment and past workouts. It keeps the plan steady and only changes it for a reason.
@@ -251,7 +269,7 @@ HudFit works out suggested targets by itself, even with no signal. They use your
 ### Talking to Claude in the inbox
 Claude answers your inbox messages at each full `/sync`. To keep a conversation going, tap **Show**, then **Reply** under the answer. Claude reads the whole conversation at the next sync.
 
-**Each conversation starts folded:** two lines of your message, and **Replied** (green) or **Waiting** (amber) so you can see which ones have an answer. Tap **Show** to read Claude's reply, edit, delete or reply, and **Hide** to fold it again.
+**Each conversation starts folded:** two lines of your message, and **Replied** (green) or **Waiting** (amber) so you can see which ones have an answer. **Replied - Input Required** (blue) means Claude asked you something: reply in that conversation, and it changes back once you have. Tap **Show** to read Claude's reply, edit, delete or reply, and **Hide** to fold it again.
 
 **Don't want to wait?** Tap **Send to Claude now** on the inbox page. It uploads anything waiting, then opens the Claude app with `/inbox` ready to send. Claude answers only your messages, so it's quicker and uses less of your Claude usage than a full sync.
 

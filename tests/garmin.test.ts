@@ -281,7 +281,7 @@ describe('the Garmin script', () => {
       expect(report.garmin).toMatchObject({ ok: true, files: { made: [], problems: [expect.stringContaining('(403)')] } });
     });
     it('are tried by the connection test', async () => {
-      expect((await script(['--test'])).out).toContain('Strength activity file: downloaded');
+      expect((await script(['--test'])).out).toContain('Strength activity file: downloaded and readable');
       answer = (req) => (req.url!.startsWith('/download-service/') ? { status: 404 } : withFile(req));
       expect((await script(['--test'])).out).toContain("Strength activity file: couldn't download it (404)");
     });

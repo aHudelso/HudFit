@@ -340,25 +340,75 @@ export function mergeSets(input: Uint8Array, sets: FitSet[], name: string): Merg
   return { bytes: writeFit(file), watchSets: active.length, hudfitSets: sets.length, filled, positionsCleared };
 }
 
-/** Garmin sends activity files inside a ZIP. Returns the first .fit file in it, or the bytes themselves if they're already one. */
-export async function unzipFit(bytes: Uint8Array, inflate: (raw: Uint8Array) => Promise<Uint8Array> | Uint8Array): Promise<Uint8Array> {
-  if (bytes.length >= 12 && String.fromCharCode(...bytes.subarray(8, 12)) === '.FIT') return bytes;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let at = 0;
-  while (at + 30 <= bytes.length && view.getUint32(at, true) === 0x04034b50) {
-    const method = view.getUint16(at + 8, true);
-    const size = view.getUint32(at + 18, true);
-    const nameLength = view.getUint16(at + 26, true), extra = view.getUint16(at + 28, true);
-    const name = new TextDecoder().decode(bytes.subarray(at + 30, at + 30 + nameLength));
-    const start = at + 30 + nameLength + extra;
-    if (view.getUint16(at + 6, true) & 0x08) throw new FitError("Garmin's ZIP file is in a form HudFit can't read.");
-    const body = bytes.subarray(start, start + size);
-    if (/\.fit$/i.test(name)) {
-      if (method === 0) return body.slice();
-      if (method === 8) return await inflate(body);
-      throw new FitError("Garmin's ZIP file is in a form HudFit can't read.");
-    }
-    at = start + size;
+/** What's in a ZIP that couldn't be read, without its contents: entry names, sizes and compression methods. */
+export class ZipError extends FitError {
+  readonly structure: string;
+  constructor(message: string, structure: string) {
+    super(`${message} (${structure || 'no entries found'})`);
+    this.structure = structure;
   }
-  throw new FitError("Garmin's download didn't contain a FIT file.");
+}
+
+interface ZipEntry { name: string; method: number; size: number; packed: number; offset: number }
+
+/** Reads a ZIP's central directory, which has the right sizes even when the entries were written as a stream. */
+function zipEntries(bytes: Uint8Array): ZipEntry[] {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = -1;
+  for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--) {
+    if (view.getUint32(at, true) === 0x06054b50) { end = at; break; }
+  }
+  const entries: ZipEntry[] = [];
+  if (end >= 0) {
+    const count = view.getUint16(end + 10, true);
+    let at = view.getUint32(end + 16, true);
+    for (let i = 0; i < count && at + 46 <= bytes.length && view.getUint32(at, true) === 0x02014b50; i++) {
+      const nameLength = view.getUint16(at + 28, true), extra = view.getUint16(at + 30, true), comment = view.getUint16(at + 32, true);
+      entries.push({
+        name: new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength)), method: view.getUint16(at + 10, true),
+        packed: view.getUint32(at + 20, true), size: view.getUint32(at + 24, true), offset: view.getUint32(at + 42, true),
+      });
+      at += 46 + nameLength + extra + comment;
+    }
+  }
+  if (entries.length) return entries;
+  // No directory, perhaps cut short: walk the entries from the start instead.
+  for (let at = 0; at + 30 <= bytes.length && view.getUint32(at, true) === 0x04034b50; ) {
+    const nameLength = view.getUint16(at + 26, true), extra = view.getUint16(at + 28, true);
+    const e = { name: new TextDecoder().decode(bytes.subarray(at + 30, at + 30 + nameLength)), method: view.getUint16(at + 8, true), packed: view.getUint32(at + 18, true), size: view.getUint32(at + 22, true), offset: at };
+    entries.push(e);
+    if (view.getUint16(at + 6, true) & 0x08 || !e.packed) break;
+    at += 30 + nameLength + extra + e.packed;
+  }
+  return entries;
+}
+
+const structure = (entries: ZipEntry[]) => entries.map((e) => `${e.name}: ${e.packed} bytes packed, ${e.size} unpacked, method ${e.method}`).join('; ');
+
+/**
+ * Garmin sends activity files inside a ZIP. Returns the FIT file in it, or the bytes themselves if they're already one.
+ * Folders inside the ZIP, and a FIT file without the .fit ending, are fine.
+ */
+export async function unzipFit(bytes: Uint8Array, inflate: (raw: Uint8Array) => Promise<Uint8Array> | Uint8Array): Promise<Uint8Array> {
+  const isFit = (b: Uint8Array) => b.length >= 12 && String.fromCharCode(...b.subarray(8, 12)) === '.FIT';
+  if (isFit(bytes)) return bytes;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const entries = zipEntries(bytes);
+  // .fit files first, then anything else that isn't a folder.
+  const order = [...entries.filter((e) => /\.fit$/i.test(e.name)), ...entries.filter((e) => !/\.fit$/i.test(e.name) && !e.name.endsWith('/'))];
+  for (const e of order) {
+    if (e.offset + 30 > bytes.length || view.getUint32(e.offset, true) !== 0x04034b50) continue;
+    const start = e.offset + 30 + view.getUint16(e.offset + 26, true) + view.getUint16(e.offset + 28, true);
+    const body = bytes.subarray(start, start + e.packed);
+    let out: Uint8Array;
+    try {
+      if (e.method === 0) out = body.slice();
+      else if (e.method === 8) out = await inflate(body);
+      else continue;
+    } catch {
+      continue;
+    }
+    if (isFit(out)) return out;
+  }
+  throw new ZipError(entries.length ? "Garmin's ZIP file had no FIT file HudFit could read" : "Garmin's download wasn't a ZIP or FIT file", structure(entries));
 }

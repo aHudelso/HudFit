@@ -1,16 +1,18 @@
 <script lang="ts">
   import Term from '../../app/Term.svelte';
   import { app } from '../../app/state.svelte.ts';
-  import { est1rm, history, setText } from '../../core/workout.ts';
+  import { est1rm, history, muscleLabel, setText } from '../../core/workout.ts';
 
   let { param }: { param: string } = $props();
   const past = $derived(history(app.workouts, app.library, param));
   const best = $derived(Math.max(0, ...past.map((p) => est1rm(p.exercise.sets) ?? 0)));
   const name = $derived(app.library.find((x) => x.id === param)?.name ?? past[0]?.exercise.name ?? 'Exercise');
+  const muscles = $derived(muscleLabel(app.library, { name, exerciseId: param }));
   const day = (d: string) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 </script>
 
 <h2>{name}</h2>
+{#if muscles}<p class="muscles">{muscles.main}{#if muscles.secondary}<br /><span class="muted small">Also: {muscles.secondary}</span>{/if}</p>{/if}
 {#if best}
   <section class="card">
     <div class="row"><span class="muted">Best estimated <Term term="1RM" /></span><b>{Math.round(best)} lb</b></div>

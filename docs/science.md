@@ -91,6 +91,13 @@ Always checked against your medications and conditions first.
 
 **Evidence: strong** for monohydrate. **Moderate** that other forms are no better, because few studies compare them directly. [18][22][23]
 
+**Blood tests:** creatine, in any form, can raise **creatinine** on a blood test. Doctors use creatinine to check the kidneys, so a higher number can look like a kidney problem when it isn't one. Tell your doctor you take creatine before a blood test. If you have kidney disease, ask them before taking it. [23]
+
+### Essential amino acids (EAAs and BCAAs)
+**Guidance:** Muscle is built from all 9 essential amino acids. Protein from food or a protein powder already has all of them, so if you reach your protein target, an amino acid supplement adds little. **BCAAs** (3 of the 9) on their own don't build muscle, because the body needs all 9 to do it. An **EAA** supplement contains all 9, so it can help on days when you can't eat enough protein, but a protein-rich meal or shake usually does the same job for less money.
+
+**Evidence: strong** that total protein matters most. **Moderate** that BCAAs alone don't help muscle growth. [9][28]
+
 ## Medications
 
 **HudFit never gives prescription advice.** Claude plans around medications and refers questions to a doctor or pharmacist. These sections cover only how a medication can affect training, eating and the numbers HudFit shows. They say nothing about doses, starting, stopping or timing: ask your doctor or pharmacist about those. Effects vary from person to person, and many people notice none.
@@ -119,6 +126,16 @@ Always checked against your medications and conditions first.
 **Guidance:** Medications such as prednisone can raise appetite and blood sugar, and over weeks or longer they can weaken muscles and bones. During a course, focus on protein and on keeping up your lifting at a comfortable effort. Don't expect personal records, and don't count a weight jump against yourself. Inhaled and skin forms have much smaller effects.
 
 **Evidence: strong** for these effects with longer use. The training advice is practical. [27]
+
+### Hormone-related medications
+These include **SERMs** (selective estrogen receptor modulators, such as tamoxifen, raloxifene or clomiphene), **aromatase inhibitors**, **testosterone therapy** and **thyroid medication**. They're prescribed for very different reasons, so the doctor who prescribed one is the best guide to what it means for you.
+
+- **SERMs:** some can cause hot flashes and tiredness, so judge effort by how you feel that day. Several raise the risk of blood clots. Keep moving on long trips, and get medical help quickly for a swollen, painful calf or sudden shortness of breath.
+- **Aromatase inhibitors:** joint pain is common. Regular exercise, including lifting, reduced it in a year-long trial. Lifting and other weight-bearing exercise also support bone strength, which these medications can reduce.
+- **Testosterone therapy:** it usually adds muscle and strength, so progress may be faster than the usual guide. It can raise the red blood cell count, which the prescriber checks with blood tests.
+- **Thyroid medication:** when your levels are right, train as normal. While a dose is being adjusted, energy, weight and resting heart rate can change, so a shift in HudFit's recovery or weight trend may be the medication rather than your training.
+
+**Evidence: strong** that exercise is safe and helpful during and after hormone treatment for cancer, and for blood clots with SERMs. **Moderate** for joint pain with aromatase inhibitors. The training advice is practical. [29][30][31][32][33]
 
 ## Sources
 
@@ -149,3 +166,9 @@ Always checked against your medications and conditions first.
 25. Cortese et al., 2018. ADHD medications compared (network meta-analysis). [doi:10.1016/S2215-0366(18)30269-4](https://doi.org/10.1016/S2215-0366(18)30269-4)
 26. Gafoor et al., 2018. Antidepressants and weight gain over 10 years (cohort study). [doi:10.1136/bmj.k1951](https://doi.org/10.1136/bmj.k1951)
 27. Liu et al., 2013. Side effects of long-term corticosteroids (practical guide). [doi:10.1186/1710-1492-9-30](https://doi.org/10.1186/1710-1492-9-30)
+28. Wolfe, 2017. BCAAs and muscle building in people (review). [doi:10.1186/s12970-017-0184-9](https://doi.org/10.1186/s12970-017-0184-9)
+29. Adomaityte et al., 2008. Raloxifene and blood clots (meta-analysis). [doi:10.1160/TH07-07-0468](https://doi.org/10.1160/TH07-07-0468)
+30. Irwin et al., 2015. Exercise for joint pain from aromatase inhibitors (randomized trial). [doi:10.1200/JCO.2014.57.1547](https://doi.org/10.1200/JCO.2014.57.1547)
+31. Campbell et al., 2019. Exercise guidelines for cancer survivors (consensus). [doi:10.1249/MSS.0000000000002116](https://doi.org/10.1249/MSS.0000000000002116)
+32. Bhasin et al., 2018. Testosterone therapy (Endocrine Society guideline). [doi:10.1210/jc.2018-00229](https://doi.org/10.1210/jc.2018-00229)
+33. Jonklaas et al., 2014. Treating an underactive thyroid (American Thyroid Association guideline). [doi:10.1089/thy.2014.0028](https://doi.org/10.1089/thy.2014.0028)

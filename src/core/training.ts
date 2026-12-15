@@ -32,7 +32,7 @@ export const within = (all: Workout[], today: string, days: number, skip = 0) =>
     return d >= skip && d < skip + days;
   });
 
-const inLibrary = (library: LibraryExercise[], x: { name: string; exerciseId?: string }) =>
+export const inLibrary = (library: LibraryExercise[], x: { name: string; exerciseId?: string }) =>
   (x.exerciseId ? library.find((l) => l.id === x.exerciseId) : undefined) ?? findExercise(library, x.name);
 
 /** Hard sets per muscle: 1 for each main muscle, and half for each one that assists. */

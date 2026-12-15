@@ -93,6 +93,29 @@ describe('FIT files', () => {
     expect(active.map((m) => getNumber(m, 3))).toEqual([8, 8, 12]);
     for (const m of messages(merged, MSG.set)) expect([...m.bytes.slice(-2)]).toEqual([0xab, 0xcd]);
   });
+  it('come out of a streamed ZIP, as Garmin sends it, in a folder or without the .fit ending', async () => {
+    const fit = sampleActivity(WATCH);
+    const { deflateRawSync, inflateRawSync } = await import('node:zlib');
+    const inflate = (b: Uint8Array) => new Uint8Array(inflateRawSync(b));
+    /** A ZIP written as a stream: sizes are 0 in each entry's header, and come after the data and in the directory. */
+    const streamed = (files: [string, Uint8Array][]) => {
+      const parts: number[] = [], dir: number[] = [];
+      const u16 = (n: number) => [n & 0xff, n >> 8], u32 = (n: number) => [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24];
+      for (const [name, data] of files) {
+        const packed = deflateRawSync(data), nameBytes = [...new TextEncoder().encode(name)], offset = parts.length;
+        parts.push(...u32(0x04034b50), ...u16(20), ...u16(8), ...u16(8), 0, 0, 0, 0, ...u32(0), ...u32(0), ...u32(0), ...u16(nameBytes.length), ...u16(0), ...nameBytes, ...packed);
+        parts.push(...u32(0x08074b50), ...u32(0), ...u32(packed.length), ...u32(data.length));
+        dir.push(...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(8), ...u16(8), 0, 0, 0, 0, ...u32(0), ...u32(packed.length), ...u32(data.length), ...u16(nameBytes.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(offset), ...nameBytes);
+      }
+      const at = parts.length;
+      return new Uint8Array([...parts, ...dir, ...u32(0x06054b50), 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(dir.length), ...u32(at), 0, 0]);
+    };
+    expect(await unzipFit(streamed([['123_ACTIVITY.fit', fit]]), inflate)).toEqual(fit);
+    expect(await unzipFit(streamed([['readme.txt', new TextEncoder().encode('hi')], ['activity/123_ACTIVITY.FIT', fit]]), inflate)).toEqual(fit);
+    expect(await unzipFit(streamed([['123_ACTIVITY', fit]]), inflate)).toEqual(fit);
+    await expect(unzipFit(streamed([['readme.txt', new TextEncoder().encode('hi')]]), inflate)).rejects.toThrow('readme.txt: 4 bytes packed, 2 unpacked, method 8');
+    await expect(unzipFit(new TextEncoder().encode('<html>'), inflate)).rejects.toThrow("wasn't a ZIP or FIT file");
+  });
   it('guess a category from the name', () => {
     expect(['Barbell bench press', 'Romanian deadlift', 'Seated leg curl', 'Dumbbell curl', 'Cable triceps pushdown', 'Bulgarian split squat', 'Leg press', 'Seated cable row', 'Mystery machine'].map(guessCategory))
       .toEqual(['bench_press', 'deadlift', 'leg_curl', 'curl', 'triceps_extension', 'lunge', 'squat', 'row', 'unknown']);

@@ -14,6 +14,13 @@ describe('the inbox', () => {
     expect(shape([msg('A', 1), msg('B', 2)], [said('A', 3)])).toEqual(['B', 'A!>reply to A']);
     expect(shape([])).toEqual([]);
   });
+  it('needs input until the user answers a reply that asks something', () => {
+    const ask = { ...said('A', 3), needsInput: true };
+    expect(inboxThreads([msg('A', 1)], [ask])[0].needsInput).toBe(true);
+    expect(inboxThreads([msg('A', 1)], [said('A', 3)])[0].needsInput).toBeUndefined();
+    expect(inboxThreads([msg('A', 1), msg('B', 4, { replyTo: 'A' })], [ask])[0].needsInput).toBeUndefined();
+    expect(inboxThreads([msg('A', 1), msg('B', 4, { replyTo: 'A' })], [ask, { ...said('B', 5), needsInput: true }])[0].needsInput).toBe(true);
+  });
   it('can still change a message Claude has only given a status', () => {
     const [t] = inboxThreads([msg('A', 1)], [{ inboxId: 'A', status: 'new' }]);
     expect(t).toMatchObject({ status: 'new', messages: [{ locked: false }] });

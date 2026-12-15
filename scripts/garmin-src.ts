@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import type { LogEntry } from '../src/core/db.ts';
-import { mergeSets, unzipFit } from '../src/core/fit.ts';
+import { FitError, mergeSets, readFit, unzipFit } from '../src/core/fit.ts';
 import { addDays, garminReport, mergeDay, toDays, type Activity, type Checkin, type GarminDay, type Raw } from '../src/core/garmin.ts';
 import { filePath, fitSets, isStrength, outdated, toMerge, type GarminFiles, type GarminLibraryExercise } from '../src/core/garmin-files.ts';
 import { current, workouts as finished, type WorkoutPlan } from '../src/core/workout.ts';
@@ -244,8 +244,14 @@ if (mode === '--handled') {
     count('Activities', (d) => d.activities);
     const strength = days.flatMap((d) => d.activities ?? []).filter(isStrength).at(-1) as Activity | undefined;
     if (strength) {
-      const file = await activityFile(strength.id, auth);
-      console.log(`Strength activity file: ${typeof file === 'number' ? `couldn't download it (${file || 'no answer'})` : 'downloaded'}`);
+      try {
+        const file = await activityFile(strength.id, auth);
+        if (typeof file !== 'number') readFit(file);
+        console.log(`Strength activity file: ${typeof file === 'number' ? `couldn't download it (${file || 'no answer'})` : 'downloaded and readable'}`);
+      } catch (e) {
+        if (!(e instanceof FitError)) throw e;
+        console.log(`Strength activity file: downloaded, but HudFit couldn't read it. ${e.message}`);
+      }
     } else console.log('Strength activity file: no strength activity in the last 4 weeks to try');
     if (unavailable.length) console.log(`Couldn't read: ${unavailable.join(', ')}`);
     console.log("RESULT: Garmin works from this session. It's normal for a few of these to be missing, depending on the watch.");

@@ -37,3 +37,4 @@ button.danger { background: transparent; color: var(--bad); }
 button:active, .button:active { filter: brightness(1.15); }
 button:disabled { opacity: 0.5; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muscles { color: var(--accent); font-weight: 600; }

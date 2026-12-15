@@ -97,7 +97,7 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
 
   // Lifting: upper and lower days, a little heavier each week.
   const plan = [
-    { n: -6, kind: 'upper' }, { n: -4, kind: 'lower' }, { n: -2, kind: 'upper' }, { n: 0, kind: 'lower' }, { n: 2, kind: 'upper' }, { n: 4, kind: 'lower' },
+    { n: -6, kind: 'upper' }, { n: -4, kind: 'lower' }, { n: -1, kind: 'upper' }, { n: 0, kind: 'lower' }, { n: 2, kind: 'upper' }, { n: 4, kind: 'lower' },
   ] as const;
   for (const { n, kind } of plan.filter((p) => p.n < 0)) {
     const start = at(n, 17, 30);
@@ -180,6 +180,13 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
   });
   put('coach/streaks.json', { schemaVersion: 1, streaks: [] });
   put('libraries/foods.json', { schemaVersion: 1, foods: [] });
-  put('libraries/exercises.json', { schemaVersion: 1, exercises: [] });
+  put('libraries/exercises.json', { schemaVersion: 1, exercises: [
+    { id: 'incline-dumbbell-press', name: 'Incline dumbbell press', equipment: 'dumbbell', primary: ['chest'], secondary: ['shoulders', 'triceps'], region: 'upper', garmin: 'bench_press' },
+    { id: 'seated-cable-row', name: 'Seated cable row', equipment: 'cable', primary: ['back'], secondary: ['biceps', 'forearms'], region: 'upper', garmin: 'row' },
+    { id: 'lateral-raise', name: 'Lateral raise', equipment: 'dumbbell', primary: ['shoulders'], region: 'upper', garmin: 'lateral_raise' },
+    { id: 'back-squat', name: 'Back squat', equipment: 'barbell', primary: ['quads', 'glutes'], secondary: ['hamstrings', 'core'], region: 'lower', garmin: 'squat' },
+    { id: 'romanian-deadlift', name: 'Romanian deadlift', equipment: 'barbell', primary: ['hamstrings', 'glutes'], secondary: ['back', 'forearms'], region: 'lower', garmin: 'deadlift' },
+    { id: 'standing-calf-raise', name: 'Standing calf raise', equipment: 'machine', primary: ['calves'], region: 'lower', garmin: 'calf_raise' },
+  ] });
   return files;
 }

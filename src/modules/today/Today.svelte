@@ -9,6 +9,8 @@
   import DaySummary from '../nutrition/DaySummary.svelte';
   import DayItems from '../schedule/DayItems.svelte';
   import Insights from './Insights.svelte';
+  import Yesterday from './Yesterday.svelte';
+  import BodyMap from '../workout/BodyMap.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
   import { CARDIO } from '../../core/garmin.ts';
@@ -86,6 +88,12 @@
 <EveningCard note={noteFor('evening')} />
 <Insights />
 <Streaks />
+{#if app.workouts.length}
+  <a class="card food" href="#/training">
+    <span class="week"><h2>Muscle recovery</h2><span class="muted small">Training ›</span></span>
+    <BodyMap compact />
+  </a>
+{/if}
 
 {#if app.problem}
   <div class="card warn">
@@ -145,6 +153,8 @@
     {#if !app.kitOutdated}<a class="button quiet" href={claudeLink('/plan-session')} target="_blank" rel="noopener">Start a planning session</a>{/if}
   {/if}
 </section>
+
+<Yesterday />
 
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }

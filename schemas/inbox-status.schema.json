@@ -37,6 +37,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Set by /inbox when a message needs more than a reply, such as a bio or plan change. What the next full /sync should do. That sync removes it once it's done."
+          },
+          "needsInput": {
+            "const": true,
+            "description": "The reply asks the user something they need to answer. The app shows \"Replied - Input Required\" until they reply in the thread. Leave it out otherwise."
           }
         },
         "required": [
@@ -60,8 +64,9 @@
         {
           "inboxId": "01J00000000000000000000001",
           "status": "summarized",
-          "reply": "Yes, with light sets.",
-          "updatedAt": "2030-01-15T20:00:00Z"
+          "reply": "Yes, with light sets. Which day suits you better, Tuesday or Thursday?",
+          "updatedAt": "2030-01-15T20:00:00Z",
+          "needsInput": true
         }
       ]
     },

@@ -13,6 +13,8 @@ export interface InboxStatus {
   inboxId: string; status: string; reply?: string; updatedAt?: string;
   /** Set by /inbox when something waits for the next full sync. */
   nextSync?: string;
+  /** The reply asks the user something. */
+  needsInput?: boolean;
 }
 export interface ThreadMessage {
   message: InboxMessage;
@@ -24,6 +26,8 @@ export interface Thread {
   id: string; tag?: string; status?: string; messages: ThreadMessage[];
   /** Claude answered, and will do the rest at the next full sync. */
   followUp?: boolean;
+  /** Claude's latest reply asks the user something, and they haven't answered yet. */
+  needsInput?: boolean;
 }
 
 /** Whether a thread has a message Claude hasn't answered yet. */
@@ -65,8 +69,9 @@ export function inboxThreads(entries: LogEntry[], statuses: InboxStatus[]): Thre
     const lastReply = found.findLastIndex((s) => s?.reply);
     const latest = found.filter((s) => s !== undefined).sort((a, b) => time(b.updatedAt) - time(a.updatedAt))[0];
     const followUp = found.some((s) => s?.nextSync);
+    const needsInput = lastReply >= 0 && lastReply === messages.length - 1 && found[lastReply]?.needsInput === true;
     return {
-      id, tag: byId.get(id)!.tag, status: latest?.status, ...(followUp ? { followUp } : {}),
+      id, tag: byId.get(id)!.tag, status: latest?.status, ...(followUp ? { followUp } : {}), ...(needsInput ? { needsInput } : {}),
       messages: messages.map((message, i) => ({ message, reply: found[i]?.reply, locked: i <= lastReply })),
     };
   }).sort((a, b) => time(b.messages.at(-1)!.message.loggedAt) - time(a.messages.at(-1)!.message.loggedAt) || (a.id < b.id ? 1 : -1));

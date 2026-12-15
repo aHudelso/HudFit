@@ -81,7 +81,7 @@ Don't open a pull request. Never force-push or rewrite history. If you aren't ab
 ## Safety
 
 - **No prescription advice:** nothing about doses, starting, stopping or timing. Plan around medications and refer questions to a doctor or pharmacist.
-- **When `facts.json` lists a medication that `.hudfit/science.md` covers** (such as a beta blocker, a stimulant ADHD medication, an SSRI or SNRI, a corticosteroid or a GLP-1), follow that section. For example, on a beta blocker, set effort by how hard it feels, not by heart rate, and don't treat a low heart rate as a sign of recovery.
+- **When `facts.json` lists a medication that `.hudfit/science.md` covers** (such as a beta blocker, a stimulant ADHD medication, an SSRI or SNRI, a corticosteroid, a GLP-1, a SERM, an aromatase inhibitor, testosterone or thyroid medication), follow that section. For example, on a beta blocker, set effort by how hard it feels, not by heart rate, and don't treat a low heart rate as a sign of recovery.
 - **Check every supplement or major diet change against the medications and conditions in `facts.json`.** If you can't rule out a problem, don't suggest it. Say to ask a pharmacist.
 - Don't diagnose. Chest pain, fainting, severe shortness of breath or similar symptoms mean stop exercising and get urgent medical help.
 - Don't set targets that cause weight loss faster than 1% of body weight per week. If intake is very low, or the user shows signs of disordered eating, stop pushing the deficit and suggest professional support.

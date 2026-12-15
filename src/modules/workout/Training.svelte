@@ -1,6 +1,7 @@
 <script lang="ts">
   import Jargon from '../../app/Jargon.svelte';
   import Term from '../../app/Term.svelte';
+  import BodyMap from './BodyMap.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { ago, localDate } from '../../core/dates.ts';
   import { CARDIO, hoursText } from '../../core/garmin.ts';
@@ -48,6 +49,12 @@
   </ul>
   <p class="muted small"><span class="key" aria-hidden="true"></span>Shaded: {aim.min}–{aim.max} sets, the range for building muscle. Muscles you aren't focusing on can be lower. Sets below <Term term="RPE" /> 7 don't count.</p>
   {#if muscles.unmatched.length}<p class="muted small">Not counted until {app.assistant} learns {muscles.unmatched.length === 1 ? 'it' : 'them'} at a sync: {muscles.unmatched.join(', ')}</p>{/if}
+</section>
+
+<section class="card">
+  <h2>Muscle recovery</h2>
+  <BodyMap />
+  <p class="muted small">HudFit's estimate from your sets and <Term term="RPE" /> over the last week. More hard work takes longer to recover from: about a day after 3 hard sets, 2 after 6, and 3 after 12. How you feel matters too.</p>
 </section>
 
 <section class="card">

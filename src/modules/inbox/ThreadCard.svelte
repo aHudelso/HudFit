@@ -63,7 +63,7 @@
 
 <article class="card">
   <div class="top">
-    <span class="marker" class:replied>{replied ? (thread.followUp ? 'Replied · more at next sync' : 'Replied') : 'Waiting'}</span>
+    <span class="marker" class:replied class:input={replied && thread.needsInput}>{replied ? (thread.needsInput ? 'Replied - Input Required' : thread.followUp ? 'Replied · more at next sync' : 'Replied') : 'Waiting'}</span>
     {#if !writing}
       <button type="button" class="link" aria-expanded={shown} aria-label={shown ? 'Hide conversation' : 'Show conversation'} onclick={() => (expanded = !expanded)}>{shown ? 'Hide' : 'Show'}</button>
     {/if}
@@ -115,6 +115,7 @@
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -10px -12px -10px 0; }
   .marker { font-size: 14px; font-weight: 600; color: var(--warn); }
   .marker.replied { color: var(--good); }
+  .marker.input { color: var(--accent); }
   .reply { background: var(--bg); border-radius: 10px; padding: 12px; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
   .actions { display: flex; margin-right: -12px; }

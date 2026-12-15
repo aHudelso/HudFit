@@ -6,7 +6,7 @@
   import { localDate, timeText } from '../../core/dates.ts';
   import { nextSets } from '../../core/progression.ts';
   import { STATUS } from '../../core/training.ts';
-  import { doneSets, draftFromLog, draftFromPlan, history, minutes, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
+  import { doneSets, draftFromLog, draftFromPlan, history, minutes, muscleLabel, newDraft, setText, totalVolume, upcoming, type Draft, type PlanExercise, type PlanSession } from '../../core/workout.ts';
 
   const today = $derived(localDate(new Date(app.now)));
   const all = $derived(app.workouts);
@@ -75,8 +75,10 @@
             <dl>
               {#each s.exercises as x, i (i)}
                 {@const n = next(x)}
+                {@const m = muscleLabel(app.library, x)}
                 <dt>{x.name}{#if x.targetRpe}<span class="muted small">{' '}· <Term term="RPE" /> {x.targetRpe}</span>{/if}</dt>
                 <dd class="muted small">
+                  {#if m}<span class="muscles">{m.main}{#if m.secondary}<br />Also: {m.secondary}{/if}</span><br />{/if}
                   {n.sets.filter((p) => !p.warmup).map((p) => (p.weightLb === null ? `${p.reps} reps` : setText(p))).join(', ')}
                   {#if n.why}<br />{n.why}{/if}
                 </dd>
