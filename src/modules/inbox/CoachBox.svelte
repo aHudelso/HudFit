@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { app } from '../../app/state.svelte.ts';
+  import { showToast } from '../../app/toast.svelte.ts';
   import ThreadCard from './ThreadCard.svelte';
 
   /**
@@ -20,9 +22,13 @@
   let saving = $state(false);
   let error = $state('');
   let sent = $state(false);
+  // Bring back a half-written message. Only when the screen opens: reading `text` here would undo each keystroke.
   $effect(() => {
-    text = localStorage.getItem(KEY) ?? '';
-    if (text || from === 'coach') open = true;
+    const saved = localStorage.getItem(KEY) ?? '';
+    untrack(() => {
+      text = saved;
+      if (saved || from === 'coach') open = true;
+    });
   });
   $effect(() => {
     if (text) localStorage.setItem(KEY, text);
@@ -41,6 +47,7 @@
       sessionId = '';
       open = from === 'coach';
       sent = true;
+      showToast('Sent to Coach inbox', from === 'coach' ? undefined : { href: '#/coach', label: 'Open' });
     } catch {
       error = "That couldn't be saved. Your message is still here, so please try again.";
     }
@@ -53,7 +60,8 @@
   {#if open}
     <form onsubmit={send}>
       <label for="coach-{from}" class="sr">Your message</label>
-      <textarea id="coach-{from}" bind:value={text} rows="3" placeholder={placeholder ?? 'A question, or something to change…'}></textarea>
+      <textarea id="coach-{from}" bind:value={text} rows="3" placeholder={placeholder ?? 'A question, or something to change…'} aria-describedby="coach-{from}-where"></textarea>
+      <p class="muted small" id="coach-{from}-where">Goes to your <a href="#/coach">Coach inbox</a>. {app.assistant} replies at the next sync.</p>
       {#if sessions.length}
         <label>About<select bind:value={sessionId}><option value="">Nothing in particular</option>{#each sessions as s (s.id)}<option value={s.id}>{s.label}</option>{/each}</select></label>
       {/if}
@@ -66,7 +74,7 @@
   {:else}
     <button class="quiet" onclick={() => { open = true; sent = false; }}>Write a message</button>
   {/if}
-  {#if sent}<p class="muted small">Sent. {app.assistant} replies at the next sync, or tap <b>Send to {app.assistant} now</b> on the <a href="#/coach">Coach inbox</a>.</p>{/if}
+  {#if sent}<p class="muted small">✓ Sent to your <a href="#/coach">Coach inbox</a>. {app.assistant} replies at the next sync, or tap <b>Send to {app.assistant} now</b> there.</p>{/if}
   {#if from !== 'coach' && app.coachThreads.length}<a class="small" href="#/coach">All messages with {app.assistant} ›</a>{/if}
 </section>
 {#each mine as thread (thread.id)}<ThreadCard {thread} />{/each}

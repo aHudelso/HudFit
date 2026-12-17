@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { app } from '../../app/state.svelte.ts';
+  import { showToast } from '../../app/toast.svelte.ts';
   import { openCheckin, type WeeklyQuestions } from '../../core/progress.ts';
 
   /**
@@ -21,9 +23,13 @@
   let error = $state('');
 
   // Keep a half-written check-in if the app closes.
+  // Only when the week changes: reading the answers here would undo each keystroke.
   $effect(() => {
     const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (d?.week === week) ({ feel = null, text = '', upcoming = '', answers = {} } = d);
+    const w = week;
+    untrack(() => {
+      if (d?.week === w) ({ feel = null, text = '', upcoming = '', answers = {} } = d);
+    });
   });
   $effect(() => {
     if (week) localStorage.setItem(KEY, JSON.stringify({ week, feel, text, upcoming, answers }));
@@ -35,6 +41,7 @@
     try {
       await app.log('checkin', { when: 'weekly', week, ...fields });
       localStorage.removeItem(KEY);
+      showToast(fields.skipped ? 'Check-in skipped' : 'Check-in saved');
     } catch {
       error = "That couldn't be saved. Your answers are still here, so please try again.";
     }

@@ -3,6 +3,7 @@
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import ThreadCard from './ThreadCard.svelte';
   import SendNow from './SendNow.svelte';
+  import { showToast } from '../../app/toast.svelte.ts';
 
   const DRAFT = 'hudfit-inbox-draft';
   const tags: [string, string][] = [['idea', 'Idea'], ['bug', 'Bug'], ['ui', 'Screen or design']];
@@ -24,6 +25,7 @@
       await app.log('inbox', { text: text.trim(), to: 'app', ...(tag ? { tag } : {}) });
       text = '';
       tag = '';
+      showToast(`Sent to ${app.assistant} inbox`);
     } catch {
       error = "That couldn't be saved. Your message is still here, so please try again.";
     }
@@ -35,14 +37,15 @@
 <form class="card" onsubmit={submit}>
   <label>
     Your idea or problem
-    <textarea id="message" bind:value={text} rows="4" placeholder="Something to add, change or fix in the app…"></textarea>
+    <textarea id="message" bind:value={text} rows="4" placeholder="Something to add, change or fix in the app…" aria-describedby="message-where"></textarea>
   </label>
+  <p class="muted small" id="message-where">Goes to this inbox ({app.assistant} inbox), for app feedback. It shows below once sent.</p>
   <div class="tags">
     {#each tags as [t, label] (t)}
       <button type="button" class="tag" class:on={tag === t} aria-pressed={tag === t} onclick={() => (tag = tag === t ? '' : t)}>{label}</button>
     {/each}
   </div>
-  <button class="primary" disabled={!text.trim() || saving}>Submit</button>
+  <button class="primary" disabled={!text.trim() || saving}>Send</button>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </form>
 <StatusChip />

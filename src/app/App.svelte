@@ -23,6 +23,7 @@
   import Training from '../modules/workout/Training.svelte';
   import Workout from '../modules/workout/Workout.svelte';
   import GlossarySheet from './GlossarySheet.svelte';
+  import Toast from './Toast.svelte';
   import KitBanner from './KitBanner.svelte';
   import PreviewBar from './PreviewBar.svelte';
   import Setup from './Setup.svelte';
@@ -90,6 +91,7 @@
 
 <svelte:window onhashchange={onHash} />
 <GlossarySheet />
+<Toast />
 
 {#if app.ready}
   <header>
