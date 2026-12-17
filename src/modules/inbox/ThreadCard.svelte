@@ -5,6 +5,8 @@
   import { waiting, type Thread, type ThreadMessage } from '../../core/inbox.ts';
   import { openBox, setBox } from './box.svelte.ts';
 
+  const FROM: Record<string, string> = { today: 'From Today', workout: 'From Workout', nutrition: 'From Nutrition', progress: 'From Progress', goals: 'From Goals', about: 'From About me' };
+
   let { thread }: { thread: Thread } = $props();
 
   let error = $state('');
@@ -35,15 +37,15 @@
     if (!text || saving) return;
     if (locked) return void (error = `${app.assistant} has already replied to this, so it can't be changed. Copy what you need into a reply instead.`);
     if (text === message.text) return setBox(null);
-    const { id: replaces, loggedAt, date, tag, replyTo } = message;
-    await save({ replaces, loggedAt, date, text, ...(tag ? { tag } : {}), ...(replyTo ? { replyTo } : {}) });
+    const { id: replaces, loggedAt, date, tag, replyTo, to, from, sessionId } = message;
+    await save({ replaces, loggedAt, date, text, ...(tag ? { tag } : {}), ...(replyTo ? { replyTo } : {}), ...(to ? { to } : {}), ...(from ? { from } : {}), ...(sessionId ? { sessionId } : {}) });
   }
   async function remove(m: ThreadMessage) {
     if (confirm('Delete this message?')) await save({ replaces: m.message.id, deleted: true, date: m.message.date });
   }
   async function reply() {
     const text = openBox()?.text.trim();
-    if (text && !saving) await save({ text, replyTo: thread.id });
+    if (text && !saving) await save({ text, replyTo: thread.id, ...(thread.to ? { to: thread.to } : {}), ...(thread.from ? { from: thread.from } : {}) });
   }
   function open(kind: 'edit' | 'reply', id: string, text = '') {
     error = '';
@@ -81,7 +83,7 @@
         {#if !first}<p class="muted small"><b>You</b></p>{/if}
         <p class="text">{m.message.text}</p>
         <div class="meta">
-          <p class="muted small">{first && thread.tag ? `${thread.tag} · ` : ''}{ago(m.message.loggedAt, app.now)}{m.message.replaces ? ' · edited' : ''}{first && thread.status ? ` · ${thread.status}` : ''}</p>
+          <p class="muted small">{first && thread.from ? `${FROM[thread.from] ?? thread.from} · ` : ''}{first && thread.tag ? `${thread.tag} · ` : ''}{ago(m.message.loggedAt, app.now)}{m.message.replaces ? ' · edited' : ''}{first && thread.status ? ` · ${thread.status}` : ''}</p>
           {#if !m.locked}
             <span class="actions">
               <button class="link" onclick={() => open('edit', m.message.id, m.message.text)}>Edit</button>

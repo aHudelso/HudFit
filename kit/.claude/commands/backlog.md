@@ -16,13 +16,13 @@ If `main` can't be checked out, work from `origin/main` on the branch you have.
 
 ## 2. Find the open app requests
 
-Read `coach/backlog.md` and `coach/inbox-status.json`. Then, in `logs/inbox/`, read the messages those mention, plus any message tagged `idea` or `bug` that has no item in `coach/inbox-status.json` yet. Read whole threads: a message with a `replyTo` belongs to the thread that starts with that ID.
+Read `coach/backlog.md` and `coach/inbox-status.json`. Then, in `logs/inbox/`, read the messages those mention, plus any message sent to the app inbox (`"to": "app"`) or tagged `idea`, `bug` or `ui` that has no item in `coach/inbox-status.json` yet. Read whole threads: a message with a `replyTo` belongs to the thread that starts with that ID.
 
 Keep a thread if:
 - **It's about the app itself:** a screen, button, feature, bug, wording, layout, or how a sync command behaves.
 - **It's unresolved:** its status isn't `done` or `declined`, and nothing later in the thread settles it. A message that a later entry deletes doesn't count. If one replaces another, use the newer one.
 
-Leave out coaching: questions about training, food, recovery or life, and changes to the user's own plan or targets. Those are for `/sync` and `/plan-session`.
+Leave out coaching, including every message sent to the coach (`"to": "coach"`): questions about training, food, recovery or life, and changes to the user's own plan or targets. Those are for `/sync` and `/plan-session`.
 
 ## 3. Write each item without personal data
 

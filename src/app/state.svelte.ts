@@ -11,7 +11,7 @@ import { activeTargets, favoriteFoods, careReason, habits, isLocked, suggestTarg
 import { reference } from '../data/reference.ts';
 import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
-import { inboxThreads, type InboxStatus } from '../core/inbox.ts';
+import { forCoach, inboxThreads, type InboxStatus } from '../core/inbox.ts';
 import { streaks, type Night } from '../core/streaks.ts';
 import { zip } from '../core/zip.ts';
 import { sampleData } from '../core/sample.ts';
@@ -70,7 +70,11 @@ class AppState {
     return all.filter((q) => q.status === 'open' && !answered.has(q.id));
   });
   /** Conversations with Claude, newest first. */
-  inbox = $derived(inboxThreads(this.everyEntry('inbox'), this.json<{ items?: InboxStatus[] }>('coach/inbox-status.json')?.items ?? []));
+  private threads = $derived(inboxThreads(this.everyEntry('inbox'), this.json<{ items?: InboxStatus[] }>('coach/inbox-status.json')?.items ?? []));
+  /** App ideas, bugs and UI suggestions, plus older messages that weren't marked either way. */
+  inbox = $derived(this.threads.filter((t) => !forCoach(t)));
+  /** Conversations with the coach, from any screen. */
+  coachThreads = $derived(this.threads.filter(forCoach));
   private allMeals = $derived(this.everyEntry('meal') as Meal[]);
   private processedMeals = $derived.by(() => {
     const found = Object.keys(this.files).filter((p) => p.startsWith('processed/meals/')).map((p) => this.json<Processed>(p));

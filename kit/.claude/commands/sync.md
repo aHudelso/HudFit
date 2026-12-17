@@ -201,6 +201,12 @@ If the report's `deload.suggested` is true, make the new plan a lighter week, un
 
 A message with a **`replyTo`** continues a conversation, and `replyTo` is the ID of its first message. Read the whole thread before answering: the first message, everything else with the same `replyTo` (search `logs/inbox/` for the ID), and your replies to them in `coach/inbox-status.json`.
 
+**Which inbox it went to.** A thread's first message says where the user sent it, and replies copy it:
+
+- **`"to": "coach"`** is a coaching message, sent from the Coach inbox or one of the app's screens. `from` says which screen (`today`, `workout`, `nutrition`, `progress`, `goals` or `about`), so read the files that screen is about. On Workout, `sessionId` is the planned session it's about, from `plans/workout-plan.json`. A request to change the plan, such as moving a workout or swapping an exercise, is the user's own request, so make it in step 7 when it's safe and fits their goals, and say so in the reply. If it doesn't fit, explain why and offer an alternative.
+- **`"to": "app"`** is feedback about the HudFit app: an idea, a bug, or a screen or design suggestion (`tag` is `idea`, `bug` or `ui`). Don't coach on it. Acknowledge it in a sentence, set the status to `planned`, and add it to `coach/backlog.md` so `/plan-session` and `/backlog` pick it up.
+- **No `to`:** an older message. Decide from what it says.
+
 For each new message, or the newest one in each thread:
 
 - **Question:** answer it directly in a few sentences.

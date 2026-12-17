@@ -10,6 +10,7 @@
   import DayItems from '../schedule/DayItems.svelte';
   import Insights from './Insights.svelte';
   import Yesterday from './Yesterday.svelte';
+  import CoachBox from '../inbox/CoachBox.svelte';
   import BodyMap from '../workout/BodyMap.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
   import { PHASES } from '../../core/goals.ts';
@@ -132,7 +133,6 @@
   {:else}
     <p class="muted">No messages yet. Send {app.assistant} something, then sync.</p>
   {/each}
-  <a class="button quiet" href="#/inbox">Send {app.assistant} a message</a>
 {/snippet}
 {#if messages.length}
   <Fold id="claude" title="Recommendations" summary={`${ago(messages[0].createdAt, app.now)}: ${messages[0].text}`}>{@render fromClaude()}</Fold>
@@ -142,6 +142,8 @@
     {@render fromClaude()}
   </section>
 {/if}
+
+<CoachBox from="today" placeholder="How you're doing, a question, something to change today…" />
 
 <section class="card">
   <h2>Sync with {app.assistant}</h2>

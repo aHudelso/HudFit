@@ -1,9 +1,10 @@
 <script lang="ts">
   import CheckIn from './CheckIn.svelte';
+  import MorningStart from './MorningStart.svelte';
   import Fold from '../../app/Fold.svelte';
   import Jargon from '../../app/Jargon.svelte';
   import Tiles from './Tiles.svelte';
-  import { app, claudeLink } from '../../app/state.svelte.ts';
+  import { app } from '../../app/state.svelte.ts';
   import { hoursText, RECOVERY } from '../../core/garmin.ts';
 
   let { note }: { note?: string } = $props();
@@ -44,11 +45,7 @@
     {:else}
       {#if app.garminStatus?.error}<p class="warn">Last time, Garmin didn't work: {app.garminStatus.error}</p>{/if}
       <p class="muted">Open Garmin Connect so your watch syncs. Then send {app.assistant} the morning sync to see how you slept.</p>
-      {#if app.pending}
-        <button class="primary" onclick={() => app.sync()} disabled={app.busy}>{app.busy ? 'Uploading…' : 'Upload first'}</button>
-      {:else}
-        <a class="button primary" href={claudeLink('/morning')} target="_blank" rel="noopener">Morning sync</a>
-      {/if}
+      <MorningStart />
     {/if}
     <CheckIn when="morning" numbers />
   </section>

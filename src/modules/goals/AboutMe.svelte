@@ -4,6 +4,7 @@
   import { app } from '../../app/state.svelte.ts';
   import { ago } from '../../core/dates.ts';
   import GoalTabs from './GoalTabs.svelte';
+  import CoachBox from '../inbox/CoachBox.svelte';
 
   const DRAFT = 'hudfit-update-draft';
   const bio = $derived((app.files['profile/about-me.md'] ?? '').replace(/^# .*\n+/, '').trim());
@@ -91,6 +92,7 @@
   <Markdown text={bio} />
   <p class="muted small">{app.assistant} writes this from your updates. If something's wrong, save a correction above.</p>
 </section>
+<CoachBox from="about" title="Ask {app.assistant}" placeholder="A question about your bio or what {app.assistant} knows about you…" />
 {#if started}<a class="center" href="#/questionnaire">Answer the questionnaire again</a>{/if}
 
 <style>

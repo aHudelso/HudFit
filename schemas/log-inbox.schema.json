@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/log-inbox.schema.json",
-  "title": "Claude inbox log",
-  "description": "An idea, question, bug or lifestyle note for Claude.",
+  "title": "Message log",
+  "description": "A message for the coach (written on any screen) or app feedback for the build backlog (the Claude inbox).",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -38,13 +38,39 @@
       "type": "string",
       "minLength": 1
     },
+    "to": {
+      "enum": [
+        "coach",
+        "app"
+      ],
+      "description": "Who it's for. \"coach\": a coaching message, such as a plan change or a question about training or food. \"app\": an idea, bug or UI suggestion about the HudFit app, for the build backlog. Messages from before this field existed have none: judge them by what they say. Replies copy it from the first message."
+    },
+    "from": {
+      "enum": [
+        "today",
+        "workout",
+        "nutrition",
+        "progress",
+        "goals",
+        "about",
+        "coach"
+      ],
+      "description": "With `to: \"coach\"`: the screen it was written on"
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "With `from: \"workout\"`: the planned session it's about, if the user picked one"
+    },
     "tag": {
       "enum": [
         "idea",
-        "question",
         "bug",
+        "ui",
+        "question",
         "lifestyle"
-      ]
+      ],
+      "description": "For app feedback: idea, bug or ui (a screen or design suggestion). question and lifestyle are from before coach messages had their own place."
     },
     "replyTo": {
       "$ref": "common.schema.json#/$defs/ulid",
@@ -91,12 +117,24 @@
   "examples": [
     {
       "schemaVersion": 1,
+      "id": "01J00000000000000000000003",
+      "type": "inbox",
+      "loggedAt": "2030-01-15T07:30:00-05:00",
+      "date": "2030-01-15",
+      "text": "Can we move Thursday's leg day to Friday?",
+      "to": "coach",
+      "from": "workout",
+      "sessionId": "lower-2030-01-17"
+    },
+    {
+      "schemaVersion": 1,
       "id": "01J00000000000000000000001",
       "type": "inbox",
       "loggedAt": "2030-01-15T18:30:00-05:00",
       "date": "2030-01-15",
       "text": "Can I do abs every day?",
-      "tag": "question"
+      "tag": "question",
+      "to": "coach"
     },
     {
       "schemaVersion": 1,
@@ -105,7 +143,18 @@
       "loggedAt": "2030-01-16T08:00:00-05:00",
       "date": "2030-01-16",
       "text": "Great, add them to Tuesdays.",
-      "replyTo": "01J00000000000000000000001"
+      "replyTo": "01J00000000000000000000001",
+      "to": "coach"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000004",
+      "type": "inbox",
+      "loggedAt": "2030-01-16T09:00:00-05:00",
+      "date": "2030-01-16",
+      "text": "A dark-blue theme for the rest timer would be easier to read.",
+      "to": "app",
+      "tag": "idea"
     }
   ]
 }

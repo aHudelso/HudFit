@@ -5,6 +5,7 @@
   import { GOAL_TYPES, moveGoal, PHASES, saveGoal, setPhase, setStatus, type Goal, type GoalStatus, type Phase } from '../../core/goals.ts';
   import GoalForm from './GoalForm.svelte';
   import GoalTabs from './GoalTabs.svelte';
+  import CoachBox from '../inbox/CoachBox.svelte';
 
   interface Progress { suggestedPhase?: { phase: Phase; why: string }; goals: { goalId: string; summary: string }[] }
 
@@ -138,6 +139,7 @@
     {/each}
   </details>
 {/if}
+<CoachBox from="goals" placeholder="A question about your goals, or help setting one…" />
 <StatusChip />
 
 <style>

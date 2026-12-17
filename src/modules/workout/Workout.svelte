@@ -2,6 +2,7 @@
   import Jargon from '../../app/Jargon.svelte';
   import Term from '../../app/Term.svelte';
   import StatusChip from '../../app/StatusChip.svelte';
+  import CoachBox from '../inbox/CoachBox.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { localDate, timeText } from '../../core/dates.ts';
   import { nextSets } from '../../core/progression.ts';
@@ -12,6 +13,8 @@
   const all = $derived(app.workouts);
   const plan = $derived(app.workoutPlan);
   const sessions = $derived(upcoming(plan.sessions, all, today));
+  /** Planned sessions a message to the coach can be about. */
+  const about = $derived(plan.sessions.filter((s) => s.date >= today && s.kind !== 'rest').map((s) => ({ id: s.id, label: `${new Date(s.date + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}: ${s.title}` })));
   const last = $derived(all[0]);
   let shown = $state(10);
   let error = $state('');
@@ -109,6 +112,7 @@
   {/each}
   {#if all.length > shown}<button class="quiet" onclick={() => (shown += 20)}>Show more</button>{/if}
 </section>
+<CoachBox from="workout" title="Request a change" sessions={about} placeholder="Move a workout, swap an exercise, change the plan…" />
 <StatusChip />
 
 <style>

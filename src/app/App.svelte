@@ -3,6 +3,7 @@
   import Doc from '../modules/help/Doc.svelte';
   import Export from '../modules/more/Export.svelte';
   import Inbox from '../modules/inbox/Inbox.svelte';
+  import Coach from '../modules/inbox/Coach.svelte';
   import More from '../modules/more/More.svelte';
   import Settings from '../modules/more/Settings.svelte';
   import Week from '../modules/schedule/Week.svelte';
@@ -46,6 +47,7 @@
     questionnaire: { title: 'Tell {assistant} about you', view: Questionnaire, tab: 'goals', parent: 'about' },
     more: { title: 'More', view: More, tab: 'more' },
     inbox: { title: '{assistant} inbox', view: Inbox, tab: 'more' },
+    coach: { title: 'Coach inbox', view: Coach, tab: 'more' },
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
     guide: { title: 'Setup guide', view: Doc, props: { doc: 'guide' }, tab: 'more' },
     science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },

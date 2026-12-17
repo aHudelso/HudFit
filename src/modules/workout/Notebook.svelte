@@ -57,6 +57,41 @@
     app.draft!.exercises = app.draft!.exercises.filter((e) => e.key !== x.key);
     open = null;
   }
+  /** Moves an exercise up (-1) or down (1). The new order is saved with today's workout only, not the plan. */
+  function move(x: DraftExercise, by: number) {
+    const list = app.draft!.exercises;
+    const from = list.findIndex((e) => e.key === x.key);
+    const to = Math.max(0, Math.min(list.length - 1, from + by));
+    if (from < 0 || to === from) return;
+    const [item] = list.splice(from, 1);
+    list.splice(to, 0, item);
+  }
+
+  // Dragging an exercise by its handle. The card follows the finger, and drops where it's let go.
+  let drag = $state<{ key: string; startY: number; dy: number; mids: number[]; from: number } | null>(null);
+  function startDrag(e: PointerEvent, x: DraftExercise) {
+    const cards = [...document.querySelectorAll<HTMLElement>('article.exercise')];
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag = { key: x.key, startY: e.clientY, dy: 0, mids: cards.map((c) => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; }), from: app.draft!.exercises.findIndex((ex) => ex.key === x.key) };
+  }
+  function moveDrag(e: PointerEvent) {
+    if (drag) drag.dy = e.clientY - drag.startY;
+  }
+  function endDrag(x: DraftExercise) {
+    if (!drag) return;
+    const y = drag.mids[drag.from] + drag.dy;
+    const to = drag.mids.filter((m, i) => i !== drag!.from && m < y).length;
+    drag = null;
+    move(x, to - app.draft!.exercises.findIndex((ex) => ex.key === x.key));
+  }
+  function handleKey(e: KeyboardEvent, x: DraftExercise) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      move(x, e.key === 'ArrowUp' ? -1 : 1);
+      requestAnimationFrame(() => document.getElementById(`handle-${x.key}`)?.focus());
+    }
+  }
+
   /** Replaces an exercise for today only. The plan doesn't change. */
   function swap(x: DraftExercise, to: { name: string; exerciseId?: string }, photos: NewPhoto[] = []) {
     const fresh = draftExercise(to);
@@ -124,8 +159,13 @@
 
   {#each d.exercises as x (x.key)}
     {@const last = lastTime(x)}
-    <article class="card">
+    <article class="card exercise" class:dragging={drag?.key === x.key} style:transform={drag?.key === x.key ? `translateY(${drag.dy}px)` : undefined}>
       <div class="top">
+        {#if d.exercises.length > 1}
+          <button id="handle-{x.key}" class="handle" aria-label="Move {x.name}. Drag, or use the up and down arrow keys" onpointerdown={(e) => startDrag(e, x)} onpointermove={moveDrag} onpointerup={() => endDrag(x)} onpointercancel={() => (drag = null)} onkeydown={(e) => handleKey(e, x)}>
+            <svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.6" /><circle cx="9" cy="4" r="1.6" /><circle cx="3" cy="10" r="1.6" /><circle cx="9" cy="10" r="1.6" /><circle cx="3" cy="16" r="1.6" /><circle cx="9" cy="16" r="1.6" /></svg>
+          </button>
+        {/if}
         <button class="name" aria-expanded={details === x.key} onclick={() => (details = details === x.key ? null : x.key)}>
           <b>{x.name}</b>
           {#if last}<span class="muted small">Last time: {last.exercise.sets.filter((s) => !s.warmup).map(setText).join(', ')}{last.exercise.rpe ? ` at RPE ${last.exercise.rpe}` : ''}</span>{/if}
@@ -148,6 +188,13 @@
         {:else}
           {#if x.swappedFrom}<p class="muted small">Swapped from {x.swappedFrom.name}</p>{/if}
           <button class="quiet" onclick={() => (swapping = x.key)}>Swap exercise</button>
+        {/if}
+        {#if d.exercises.length > 1}
+          {@const at = d.exercises.findIndex((e) => e.key === x.key)}
+          <div class="order">
+            <button class="quiet" onclick={() => move(x, -1)} disabled={at === 0}>↑ Move up</button>
+            <button class="quiet" onclick={() => move(x, 1)} disabled={at === d.exercises.length - 1}>↓ Move down</button>
+          </div>
         {/if}
         <button class="danger" onclick={() => removeExercise(x)}>Remove exercise</button>
       {/if}
@@ -215,6 +262,11 @@
 <style>
   .weigh { grid-template-columns: minmax(0, 1fr) 84px auto; align-items: center; gap: 8px; }
   .top { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; align-items: start; }
+  .top:has(.handle) { grid-template-columns: 32px minmax(0, 1fr) 92px; gap: 6px; }
+  .handle { background: none; padding: 0; min-height: 44px; width: 32px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; }
+  .handle svg { width: 12px; height: 20px; fill: currentColor; }
+  .dragging { position: relative; z-index: 2; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); transition: none; }
+  .order { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .name { background: none; padding: 0; display: grid; justify-items: start; justify-content: stretch; text-align: left; font-weight: 400; overflow-wrap: anywhere; min-height: 44px; }
   .rpe { padding: 8px 10px; min-height: 44px; color: var(--muted); text-overflow: ellipsis; }
   .rpe.rated { color: var(--ink); border-color: var(--accent); }

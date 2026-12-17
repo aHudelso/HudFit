@@ -8,6 +8,7 @@
   import Overview from './Overview.svelte';
   import SyncFood from './SyncFood.svelte';
   import TargetCard from './TargetCard.svelte';
+  import CoachBox from '../inbox/CoachBox.svelte';
   import { app } from '../../app/state.svelte.ts';
   import { macroText, type Macros } from '../../core/food.ts';
   import { addDays, mealName, type MealView } from '../../core/nutrition.ts';
@@ -96,6 +97,7 @@
     {/each}
   </Fold>
 {/if}
+<CoachBox from="nutrition" placeholder="A question about food, or a change to your targets…" />
 <StatusChip />
 
 <style>

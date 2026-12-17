@@ -7,6 +7,11 @@ export interface InboxMessage extends LogEntry {
   /** The first message of the conversation this one belongs to. */
   replyTo?: string;
   replaces?: string;
+  /** Who it's for. Older messages have none. */
+  to?: 'coach' | 'app';
+  /** For the coach: the screen it was written on. */
+  from?: string;
+  sessionId?: string;
 }
 /** Claude's answer to one message, from coach/inbox-status.json. */
 export interface InboxStatus {
@@ -24,6 +29,8 @@ export interface ThreadMessage {
 }
 export interface Thread {
   id: string; tag?: string; status?: string; messages: ThreadMessage[];
+  /** From the first message: for the coach, or app feedback. Older conversations have none. */
+  to?: 'coach' | 'app'; from?: string;
   /** Claude answered, and will do the rest at the next full sync. */
   followUp?: boolean;
   /** Claude's latest reply asks the user something, and they haven't answered yet. */
@@ -71,8 +78,11 @@ export function inboxThreads(entries: LogEntry[], statuses: InboxStatus[]): Thre
     const followUp = found.some((s) => s?.nextSync);
     const needsInput = lastReply >= 0 && lastReply === messages.length - 1 && found[lastReply]?.needsInput === true;
     return {
-      id, tag: byId.get(id)!.tag, status: latest?.status, ...(followUp ? { followUp } : {}), ...(needsInput ? { needsInput } : {}),
+      id, tag: byId.get(id)!.tag, status: latest?.status, ...(byId.get(id)!.to ? { to: byId.get(id)!.to } : {}), ...(byId.get(id)!.from ? { from: byId.get(id)!.from } : {}), ...(followUp ? { followUp } : {}), ...(needsInput ? { needsInput } : {}),
       messages: messages.map((message, i) => ({ message, reply: found[i]?.reply, locked: i <= lastReply })),
     };
   }).sort((a, b) => time(b.messages.at(-1)!.message.loggedAt) - time(a.messages.at(-1)!.message.loggedAt) || (a.id < b.id ? 1 : -1));
 }
+
+/** Coach conversations, and the rest: app feedback, plus older messages that weren't marked either way. */
+export const forCoach = (t: Thread) => t.to === 'coach';

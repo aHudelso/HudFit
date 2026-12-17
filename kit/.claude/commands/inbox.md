@@ -38,13 +38,14 @@ Always read `profile/facts.json`, for the medications, conditions and diet that 
 
 ## 4. Reply
 
-For each new message, or the newest one in each thread, follow the reply rules in step 8 of `.claude/commands/sync.md`: answer questions directly, acknowledge ideas, bugs and lifestyle changes with brief suggestions, and ask one clear question when you need a decision. Write replies as plain text, because the app doesn't show formatting in them.
+For each new message, or the newest one in each thread, follow the reply rules in step 8, including which inbox it went to (`to`), of `.claude/commands/sync.md`: answer questions directly, acknowledge ideas, bugs and lifestyle changes with brief suggestions, and ask one clear question when you need a decision. Write replies as plain text, because the app doesn't show formatting in them.
 
 **What waits for the full sync.** Here you may change only `coach/inbox-status.json`, `coach/backlog.md` and `sync-state.json`. When a message needs more, answer what you can now, say in the reply that the rest happens at their next full sync, and set that item's **`nextSync`** to a short note to yourself of what to do. For example:
 
 - Something about their life ("I hurt my shoulder", "I start a new job Monday"): it goes into the bio at the next sync.
 - A reply that settles a change you suggested, such as a change to the plan, targets or schedule.
 - Anything that needs Garmin, calendar, workout or meal numbers to answer well.
+- A coach message (`"to": "coach"`) asking to change the workout plan, such as moving a workout or swapping an exercise.
 
 Calendar changes still need the user's OK in chat during a full sync.
 

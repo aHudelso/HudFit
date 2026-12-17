@@ -1,7 +1,7 @@
 // Conversations in the Claude inbox. All made up.
 import { describe, expect, it } from 'vitest';
 import type { LogEntry } from '../src/core/db.ts';
-import { inboxThreads, type InboxStatus } from '../src/core/inbox.ts';
+import { forCoach, inboxThreads, type InboxStatus } from '../src/core/inbox.ts';
 
 const at = (n: number) => `2030-01-15T${String(n).padStart(2, '0')}:00:00-05:00`;
 const msg = (id: string, hour: number, more: Record<string, unknown> = {}): LogEntry => ({ schemaVersion: 1, id, type: 'inbox', loggedAt: at(hour), date: '2030-01-15', text: `text ${id}`, ...more });
@@ -10,6 +10,13 @@ const said = (inboxId: string, hour: number, status = 'summarized', reply: strin
 const shape = (entries: LogEntry[], statuses: InboxStatus[] = []) => inboxThreads(entries, statuses).map((t) => t.messages.map((m) => m.message.id + (m.locked ? '!' : '') + (m.reply ? `>${m.reply}` : '')).join(' '));
 
 describe('the inbox', () => {
+  it('knows which inbox a conversation went to, from its first message', () => {
+    const all = [msg('A', 1, { to: 'coach', from: 'workout', sessionId: 'lower-2030-01-17' }), msg('B', 2, { to: 'app', tag: 'idea' }), msg('C', 3), msg('D', 4, { replyTo: 'A', to: 'app' })];
+    const threads = inboxThreads(all, []);
+    expect(threads.map((t) => [t.id, t.to, t.from])).toEqual([['A', 'coach', 'workout'], ['C', undefined, undefined], ['B', 'app', undefined]]);
+    // Older messages with no `to` stay in the app inbox, where they always were.
+    expect(threads.filter(forCoach).map((t) => t.id)).toEqual(['A']);
+  });
   it('lists messages, newest first, and locks the ones Claude answered', () => {
     expect(shape([msg('A', 1), msg('B', 2)], [said('A', 3)])).toEqual(['B', 'A!>reply to A']);
     expect(shape([])).toEqual([]);

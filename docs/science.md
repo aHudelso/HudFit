@@ -38,6 +38,16 @@ Claude follows this page when making recommendations, and says so when your own 
 
 **Evidence: strong** that muscle gains level off at around 1.6 g/kg. The higher end adds a margin. Some guidance for lean lifters in a calorie deficit goes higher still. [8][9][10]
 
+### Protein quality
+**Guidance:** Total protein matters most, but sources differ.
+- **Essential amino acids:** muscle needs all 9, which the body can't make. Animal foods (meat, fish, eggs, dairy) and soy have all of them in useful amounts.
+- **Leucine** is the essential amino acid that most strongly switches on muscle building. Dairy, especially whey, is rich in it. Most plant proteins have less.
+- **Plant protein:** it works for building muscle when there's enough of it. Mix sources over the day, such as beans or lentils with grains, and lean towards soy, or eat a little more protein in total.
+- **Collagen** (and gelatin) is low in leucine and missing an essential amino acid. Count it towards your daily total if you like, but don't rely on it to build muscle.
+- **Per meal:** about **0.4 g per kg** of body weight in each of at least 4 meals is a practical way to reach the daily target.
+
+**Evidence: moderate.** Studies of muscle building after a meal favour animal and dairy protein, but over months of training, soy and animal protein gave similar gains in muscle and strength. Collagen raised muscle building less than whey in a direct comparison. [34][35][36][37]
+
 ### Calories
 **Guidance:**
 - **Cutting:** lose about **0.5–1%** of body weight per week.
@@ -172,3 +182,7 @@ These include **SERMs** (selective estrogen receptor modulators, such as tamoxif
 31. Campbell et al., 2019. Exercise guidelines for cancer survivors (consensus). [doi:10.1249/MSS.0000000000002116](https://doi.org/10.1249/MSS.0000000000002116)
 32. Bhasin et al., 2018. Testosterone therapy (Endocrine Society guideline). [doi:10.1210/jc.2018-00229](https://doi.org/10.1210/jc.2018-00229)
 33. Jonklaas et al., 2014. Treating an underactive thyroid (American Thyroid Association guideline). [doi:10.1089/thy.2014.0028](https://doi.org/10.1089/thy.2014.0028)
+34. van Vliet et al., 2015. Plant and animal protein for muscle building (review). [doi:10.3945/jn.114.204305](https://doi.org/10.3945/jn.114.204305)
+35. Messina et al., 2018. Soy and animal protein with lifting (meta-analysis). [doi:10.1123/ijsnem.2018-0071](https://doi.org/10.1123/ijsnem.2018-0071)
+36. Oikawa et al., 2020. Whey and collagen compared (randomized trial). [doi:10.1093/ajcn/nqz332](https://doi.org/10.1093/ajcn/nqz332)
+37. Schoenfeld and Aragon, 2018. How much protein a meal can use (review). [doi:10.1186/s12970-018-0215-1](https://doi.org/10.1186/s12970-018-0215-1)

@@ -2,7 +2,8 @@
   import { app } from '../../app/state.svelte.ts';
 
   const links = $derived([
-    ['inbox', `${app.assistant} inbox`, 'Send ideas, questions and bugs'],
+    ['coach', 'Coach inbox', `Your conversations with ${app.assistant}`],
+    ['inbox', `${app.assistant} inbox`, 'Ideas, bugs and design suggestions for the app'],
     ['help', 'Help', 'Acronyms and how to use the app'],
     ['guide', 'Setup guide', 'Getting started and linking your assistant'],
     ['science', 'Science', 'The research behind the advice'],
