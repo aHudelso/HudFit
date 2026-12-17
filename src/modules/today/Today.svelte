@@ -10,6 +10,8 @@
   import DayItems from '../schedule/DayItems.svelte';
   import Insights from './Insights.svelte';
   import Yesterday from './Yesterday.svelte';
+  import WeeklyCheckin from '../progress/WeeklyCheckin.svelte';
+  import SummaryPopup from '../progress/SummaryPopup.svelte';
   import CoachBox from '../inbox/CoachBox.svelte';
   import BodyMap from '../workout/BodyMap.svelte';
   import { app, claudeLink } from '../../app/state.svelte.ts';
@@ -85,6 +87,7 @@
   {/if}
 </nav>
 
+<WeeklyCheckin />
 <MorningCard note={noteFor('morning')} />
 <EveningCard note={noteFor('evening')} />
 <Insights />
@@ -157,6 +160,7 @@
 </section>
 
 <Yesterday />
+<SummaryPopup />
 
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }

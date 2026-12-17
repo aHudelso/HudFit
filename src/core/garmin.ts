@@ -220,7 +220,9 @@ export function cardio(days: GarminDay[], today: string) {
 
 // --- Report for Claude ---
 
-export interface Checkin { id: string; date: string; when: string; text?: string; manual?: Manual }
+export interface Checkin { id: string; date: string; when: string; text?: string; manual?: Manual;
+  /** Weekly check-ins only. */
+  week?: string; skipped?: boolean; feel?: number; upcoming?: string; answers?: { questionId: string; question: string; text: string }[] }
 
 export function garminReport(days: GarminDay[], checkins: Checkin[], handled: string[], today: string) {
   const at = (date: string) => days.find((d) => d.date === date);
@@ -248,6 +250,8 @@ export function garminReport(days: GarminDay[], checkins: Checkin[], handled: st
     yesterdayNumbers: show(at(addDays(today, -1))),
     averages: { last7Days: avg(0, 7), threeWeeksBefore: avg(7, 28) },
     cardio: cardio(days, today),
-    newCheckins: checkins.filter((c) => !seen.has(c.id)).map(({ id, date, when, text, manual }) => ({ id, date, when, text, manual })),
+    newCheckins: checkins.filter((c) => !seen.has(c.id) && c.when !== 'weekly').map(({ id, date, when, text, manual }) => ({ id, date, when, text, manual })),
+    /** For the weekly summary. */
+    newWeeklyCheckins: checkins.filter((c) => !seen.has(c.id) && c.when === 'weekly').map(({ id, date, week, skipped, feel, text, upcoming, answers }) => ({ id, date, week, skipped, feel, text, upcoming, answers })),
   };
 }

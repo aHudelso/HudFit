@@ -2,6 +2,8 @@
 // It describes no real person. Everything is dated relative to "now", so the preview always looks current.
 import { localDate, localIso } from './dates.ts';
 import { ulid } from './ids.ts';
+import { addDays } from './nutrition.ts';
+import { weekOf } from './progress.ts';
 
 const DAY = 86_400_000;
 const json = (o: unknown) => JSON.stringify(o, null, 2) + '\n';
@@ -99,14 +101,16 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
   const plan = [
     { n: -6, kind: 'upper' }, { n: -4, kind: 'lower' }, { n: -1, kind: 'upper' }, { n: 0, kind: 'lower' }, { n: 2, kind: 'upper' }, { n: 4, kind: 'lower' },
   ] as const;
-  for (const { n, kind } of plan.filter((p) => p.n < 0)) {
+  // Four earlier weeks too, a little lighter each week back, so Progress has history to show.
+  const earlier = [1, 2, 3, 4].flatMap((k) => [{ n: -6 - 7 * k, kind: 'upper', less: 5 * k }, { n: -4 - 7 * k, kind: 'lower', less: 5 * k }] as const);
+  for (const { n, kind, less } of [...plan.filter((p) => p.n < 0).map((p) => ({ ...p, less: 0 })), ...earlier]) {
     const start = at(n, 17, 30);
     log('workouts', 'workout', new Date(start.getTime() + 55 * 60_000), {
       startedAt: localIso(start), endedAt: localIso(new Date(start.getTime() + 55 * 60_000)), strengthRating: 4, rest: 'medium',
       ...(n >= -2 ? { plannedSessionId: `${kind}-${date(n)}` } : {}),
       exercises: LIFTS[kind].exercises.map(([name, lb, reps]) => ({
         name, exerciseId: slugOf(name), rpe: 8,
-        sets: [{ reps, weightLb: lb }, { reps, weightLb: lb }, { reps: reps - 1, weightLb: lb, ...(name === 'Back squat' ? { note: 'Last rep was slow' } : {}) }],
+        sets: [{ reps, weightLb: lb - less }, { reps, weightLb: lb - less }, { reps: reps - 1, weightLb: lb - less, ...(name === 'Back squat' && !less ? { note: 'Last rep was slow' } : {}) }],
       })),
     });
   }
@@ -158,12 +162,28 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
     ],
   });
   put('coach/nutrition-overview.json', { schemaVersion: 1, updatedAt: at(-1, 21).toISOString(), text: 'This is sample text. Protein has been on target most days this week. Calories ran a little under on training days, so add a snack before lifting.' });
-  for (let n = -20; n <= 0; n += 2) log('weighins', 'weighin', at(n, 7, 5), { weightLb: Math.round((172 + Math.sin(n / 3) * 0.8 - n * 0.02) * 10) / 10 });
+  for (let n = -48; n <= 0; n += 2) log('weighins', 'weighin', at(n, 7, 5), { weightLb: Math.round((172 + Math.sin(n / 3) * 0.8 - n * 0.02) * 10) / 10 });
 
   // How the day went, and talking with Claude.
   log('checkins', 'checkin', at(0, 7, 15), { when: 'morning', text: 'Slept well. Legs a little sore from Tuesday.' });
-  const asked = log('inbox', 'inbox', at(-2, 18), { text: 'Can I swap my lower body day to the weekend next week? I have a late meeting.', tag: 'question' });
-  log('inbox', 'inbox', at(0, 7, 20), { text: 'Is a protein bar a good snack before lifting?', tag: 'question' });
+  const asked = log('inbox', 'inbox', at(-2, 18), { text: 'Can I swap my lower body day to the weekend next week? I have a late meeting.', to: 'coach', from: 'workout' });
+  log('inbox', 'inbox', at(0, 7, 20), { text: 'Is a protein bar a good snack before lifting?', to: 'coach', from: 'nutrition' });
+  log('inbox', 'inbox', at(-3, 20), { text: 'It would help to see rest timers on the lock screen.', to: 'app', tag: 'idea' });
+
+  // The weekly check-in: last week's summary, and this week's questions.
+  const week = weekOf(date(0));
+  const last = addDays(week, -7);
+  put(`coach/weekly/${last}.json`, {
+    schemaVersion: 1, week: last, from: addDays(last, -7), to: addDays(last, -1), createdAt: at(-1, 21).toISOString(), checkin: 'answered',
+    headline: 'Every workout done, and squats are moving up',
+    text: 'This is sample text. You did all three lifting days and one easy run. Protein was on target five days out of seven. You said next week is busy, so Thursday is a shorter session.',
+    highlights: ['Back squat estimated max up 5 lb', 'Sleep score above 80 four nights in a row'],
+    nextWeek: ['5 lb more on squats', 'A 40-minute Thursday session'],
+    numbers: { workouts: 3, planned: 3, hardSets: 27, volumeLb: 24150, avgKcal: 2280, avgProteinG: 148, weightChangeLb: -0.4 },
+  });
+  put('coach/weekly-questions.json', { schemaVersion: 1, week, createdAt: at(-1, 21).toISOString(), questions: [
+    { id: 'row-swap', text: 'You often swap cable rows for dumbbell rows. Should dumbbell rows be the plan?', why: 'Sample question: the swap shows up in most upper days.' },
+  ] });
   put('coach/inbox-status.json', { schemaVersion: 1, items: [{ inboxId: asked, status: 'planned', reply: 'Yes. I moved it to Saturday morning, with a rest day before it.', updatedAt: at(-1, 21).toISOString() }] });
   const note = (n: number, hour: number, kind: string, text: string, showUntil?: string) => {
     const when = at(n, hour);

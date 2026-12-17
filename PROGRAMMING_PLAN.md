@@ -402,6 +402,7 @@ Top to bottom: today's schedule and plan, diet summary, status strip, morning ca
 These won't be built in v1, but v1 collects the data they need, so they start with history on day one.
 
 **Progress module (next after v1)**
+- **Weekly check-in (built):** from Thursday to the next Wednesday, once there's a full week of workouts. How the week felt, what's coming up, and up to 3 questions Claude writes in `coach/weekly-questions.json`. Saved as a check-in log with `when: "weekly"`. The sync writes `coach/weekly/<Thursday>.json` once it's answered or skipped, or the week is over; `training.mjs` reports what's due. The summary opens once as a pop-up.
 - **Weekly report card:** volume per muscle group against target, total weekly volume, PRs, sessions done vs planned, average calories and protein, adherence %, weight trend, sleep and HRV trend, streaks.
 - **Strength trends:** estimated 1RM and volume per lift over time.
 - **Stagnation detection:** flags a lift with no progress over 4–6 weeks, taking phase into account. In a cut, holding strength counts as success. In a bulk or maintain phase, a plateau gets a recommended change.
@@ -442,7 +443,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **6. Garmin + Today** ✅ | **Garmin cloud test first.** Pull script, manual `/morning`, scheduled 9 pm run, Today screen with morning and evening cards, statuses, fallback fields | `/morning` puts your sleep and HRV on the Today screen, and the evening card appears by itself |
 | **7. Calendar + schedule** ✅ | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** (built, needs your test) | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
-| **Later** | Progress module → Recovery module → Live Ask Claude → competitions | — |
+| **Progress, part 1** (built, needs your test) | Weekly check-in (Thursday to Wednesday, after a full week of workouts) with Claude's questions, weekly summary pop-up, charts of volume, sets per muscle, strength and weight, every workout | A summary arrives after the first full week, with or without a check-in |
+| **Later** | Rest of the Progress module → Recovery module → Live Ask Claude → competitions | — |
 
 ### Testing
 - **Unit tests** (Vitest): progression engine, volume math, rings, portion calculator, gap suggestions, food matching, rolling weight average, outbox, file naming.
@@ -474,5 +476,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours), the science page's medication and supplement sections, the muscle recovery body map, the yesterday summary on Today, muscle labels on exercises, and **Replied - Input Required** in the inbox.
-2. Once that works, **version 1 is done**. Next is the **Progress module** (Section 5.8).
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours), the science page's medication and supplement sections, the muscle recovery body map, the yesterday summary on Today, muscle labels on exercises, **Replied - Input Required** in the inbox, the **Coach inbox** and the message box on each screen, reordering exercises, **How do you feel?** before the morning sync, and the **Progress** page with the weekly check-in.
+2. Once that works, **version 1 is done**. Next is the rest of the **Progress module** (Section 5.8).

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/weekly-summary.schema.json",
+  "title": "Weekly summary",
+  "description": "Claude's summary of one week, written once the week's check-in is answered or skipped, or by the sync on its last day if neither. The app shows it once as a pop-up, then on the Progress page.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "week": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "The Thursday this week's check-in opens, which names the week. The check-in stays open until the next Wednesday."
+    },
+    "from": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "First day the summary covers"
+    },
+    "to": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "Last day the summary covers"
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "checkin": {
+      "enum": [
+        "answered",
+        "skipped",
+        "none"
+      ],
+      "description": "Whether it used a check-in. skipped: the user tapped Skip. none: the week ended with no check-in."
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "One line for the top of the pop-up"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500,
+      "description": "The summary, plain text"
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "description": "Wins worth celebrating, such as records or streaks"
+    },
+    "nextWeek": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "description": "What changes or to focus on next week"
+    },
+    "numbers": {
+      "type": "object",
+      "description": "Totals for the week, from training.mjs and nutrition.mjs",
+      "properties": {
+        "workouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hardSets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "volumeLb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "avgKcal": {
+          "type": "number",
+          "minimum": 0
+        },
+        "avgProteinG": {
+          "type": "number",
+          "minimum": 0
+        },
+        "weightChangeLb": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "week",
+    "from",
+    "to",
+    "createdAt",
+    "checkin",
+    "headline",
+    "text"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "week": "2030-01-17",
+      "from": "2030-01-10",
+      "to": "2030-01-16",
+      "createdAt": "2030-01-17T19:00:00-05:00",
+      "checkin": "answered",
+      "headline": "4 of 4 workouts, and a new squat best",
+      "text": "A steady week. Training felt good, and protein was on target five days of seven. You said next week is busy, so Thursday's workout is now 40 minutes.",
+      "highlights": [
+        "Squat estimated max up 10 lb"
+      ],
+      "nextWeek": [
+        "Shorter Thursday workout"
+      ],
+      "numbers": {
+        "workouts": 4,
+        "planned": 4,
+        "hardSets": 62,
+        "volumeLb": 41250,
+        "avgKcal": 2310,
+        "avgProteinG": 152,
+        "weightChangeLb": -0.6
+      }
+    }
+  ]
+}

@@ -135,6 +135,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals:** choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
+- **Progress** (under More): your weekly check-in and summaries, charts of your training volume, sets per muscle, strength and body weight, and every workout you've logged. See **Progress and the weekly check-in** below.
 - **Coach inbox** (under More): every conversation with Claude about your training, food, goals and life, from any screen. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Claude inbox** (under More, named after your assistant): ideas, bugs and design suggestions for the HudFit app itself. Claude adds them to your backlog, to work out in a planning session.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
@@ -159,8 +160,21 @@ Good to know:
 - **Notes:** each set has a note box. Tap an exercise's name to add a note to the whole exercise, or to remove it. An orange dot means a set has a note.
 - **Warm-ups:** check the warm-up box so the set isn't counted in your volume.
 - **Made a mistake?** Open the workout under **History** and tap **Correct this workout**.
+- **Change the order:** drag an exercise by its handle (the six dots), or tap its name and use **Move up** or **Move down**. The new order is saved for that day's workout only.
 - Tap an exercise's name in a past workout to see its history and estimated 1RM.
 - **What it trains:** the planned workout's list, an exercise's history and its details during a workout show its region and main muscle, such as **Lower - Quads**, with the other muscles it works below. Claude fills these in for your exercise library at each sync.
+
+### Progress and the weekly check-in
+**The weekly check-in** appears on Today and Progress every Thursday, once you've logged a full week of workouts. It asks how the week felt, what's coming up (travel, a busy week, time off), and sometimes a question or two from Claude, such as "You keep swapping cable rows for dumbbell rows. Make dumbbell rows the plan?". Everything is optional. It stays until you answer it or tap **Skip this week**, or until Wednesday.
+
+**The weekly summary:** at the next sync, Claude writes a summary of the week before the check-in: how training, food, sleep and weight went, highlights, and what changes next week. It opens once by itself, and stays on the Progress page with earlier weeks below it. If you skip the check-in, Claude still writes one from your logs.
+
+**The charts:**
+- **Training volume:** each bar is 7 days. Switch between volume, hard sets and workouts. Tap or drag across a chart to read a value.
+- **Sets per muscle:** a table of the last 4 weeks. Orange is below 10 hard sets a week, green is 10 to 20, and blue is above.
+- **Strength:** pick an exercise to see its estimated 1RM at each workout. **Every set of** opens its full history.
+- **Body weight:** each weigh-in as a dot, with the 7-day average as a line. Judge the line, not one day.
+- **Every workout:** tap one to see all its sets.
 
 ### Muscle recovery
 **Training** and **Today** show a front and back body map, with each muscle colored by how recovered it is:

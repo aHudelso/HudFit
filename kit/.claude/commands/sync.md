@@ -4,7 +4,7 @@ description: Read what's new from the phone, count meals, update the bio, plan t
 
 Run a HudFit sync. Follow `CLAUDE.md` throughout.
 
-This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, Garmin data, the calendar, goals and inbox messages**.
+This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, Garmin data, the calendar, goals, inbox messages and the weekly check-in**.
 
 ## 1. Get the latest
 
@@ -187,7 +187,7 @@ Write `plans/schedule.json`, which the app shows as the user's week. Run `node .
 
 5. Set `updatedAt`, run `node .hudfit/schedule.mjs` again, and fix its `problems`.
 
-**Don't change the calendar yet.** The user decides that in step 11.
+**Don't change the calendar yet.** The user decides that in step 12.
 
 ### Lighter weeks (deloads)
 
@@ -224,15 +224,28 @@ If a message replaces or deletes one you'd already answered, remove the old one'
 
 If a message is really about the user's life ("I hurt my shoulder"), treat it as a personal update in step 3 too.
 
-## 9. Leave a note
+## 9. Weekly check-in and summary
+
+The app shows a weekly check-in from Thursday to the next Wednesday, once the user has a full week of workouts. The report from `training.mjs` says what's due, under `weekly`, and `garmin.mjs` lists new check-ins as `newWeeklyCheckins`. Do this step even if nothing else was new.
+
+**Read the check-in first,** for steps 3 to 7 as well: `feel` is how the week felt, from 1 (rough) to 5 (great), `upcoming` is what's coming up, and `answers` are their answers to your questions. Something coming up, such as travel or a busy week, belongs in the plan in step 7. An answer that settles a change you asked about, such as making a swapped exercise the norm, is the user's decision, so make the change.
+
+1. **Questions:** if `weekly.writeQuestions` is a date, write `coach/weekly-questions.json` for that week, with up to 3 short questions only the user can answer and that the logs raise. For example: an exercise they keep swapping ("make it the norm?"), workouts they keep skipping or moving, a weight trend that doesn't match the phase, or notes that keep mentioning the same pain or tiredness. Give each a `why`. Leave `questions` empty if nothing needs asking: the app always asks how the week felt and what's coming up. You may rewrite the file at a later sync, until that check-in is answered.
+2. **Summaries:** for each item in `weekly.summaries`, write `coach/weekly/<week>.json` covering `from` to `to`, with `checkin` as given. Use the numbers from `training.mjs` and `nutrition.mjs` for those days, and never invent one: leave a number out if you don't have it.
+   - `headline`: the week in one line, encouraging and specific.
+   - `text`: a short paragraph. How training, food, sleep and weight went, measured against their goals and phase. Answer what they said in the check-in. If `checkin` is `skipped` or `none`, write it from the logs and say in a sentence that there was no check-in this week.
+   - `highlights`: wins, such as records, streaks or a target hit most days. `nextWeek`: what changes or to focus on.
+   - Mention the summary in your coach note.
+
+
 
 If anything was new, add **one** coach note at `coach/notes/YYYY-MM/<new id>.json` with `kind: "coach"`. Say in a sentence or two what you did. Set `showUntil` to 2 days from today. If nothing was new, don't add one.
 
-## 10. Record the sync
+## 11. Record the sync
 
 In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else. Then run `node .hudfit/nutrition.mjs --handled`, which adds the meal, favorite and weigh-in IDs for you, and `node .hudfit/garmin.mjs --handled` for the check-ins.
 
-## 11. Check, save and report
+## 12. Check, save and report
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.

@@ -104,6 +104,18 @@
       "title": "Nutrition overview"
     },
     {
+      "path": "coach/weekly-questions.json",
+      "schema": "weekly-questions.schema.json",
+      "writer": "claude",
+      "title": "Weekly check-in questions"
+    },
+    {
+      "path": "coach/weekly/*.json",
+      "schema": "weekly-summary.schema.json",
+      "writer": "claude",
+      "title": "Weekly summary"
+    },
+    {
       "path": "plans/workout-plan.json",
       "schema": "workout-plan.schema.json",
       "writer": "claude",

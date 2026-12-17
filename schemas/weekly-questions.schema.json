@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/weekly-questions.schema.json",
+  "title": "Weekly check-in questions",
+  "description": "Claude's own questions for this week's check-in, asked after the standard ones (how the week felt and what's coming up). Written at a sync before the check-in opens on Thursday.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "week": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "The Thursday this week's check-in opens, which names the week. The check-in stays open until the next Wednesday."
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "description": "Short and unique within the file"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What prompted it, in a sentence"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "week",
+    "createdAt",
+    "questions"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "week": "2030-01-17",
+      "createdAt": "2030-01-15T07:30:00-05:00",
+      "questions": [
+        {
+          "id": "swap-press",
+          "text": "You've swapped barbell bench for dumbbell bench three weeks running. Make dumbbells the norm?",
+          "why": "The swap shows up in every upper workout."
+        }
+      ]
+    }
+  ]
+}
