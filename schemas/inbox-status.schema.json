@@ -41,6 +41,10 @@
           "needsInput": {
             "const": true,
             "description": "The reply asks the user something they need to answer. The app shows \"Replied - Input Required\" until they reply in the thread. Leave it out otherwise."
+          },
+          "handedOffAt": {
+            "$ref": "common.schema.json#/$defs/dateTime",
+            "description": "Set by /backlog-clear on a thread's first item, when an app request was handed to the session that builds HudFit. /backlog skips it unless the thread has a newer message. The status stays planned until the change is live."
           }
         },
         "required": [

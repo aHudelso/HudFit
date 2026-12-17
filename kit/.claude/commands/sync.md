@@ -218,7 +218,7 @@ Write replies as plain text, because the app doesn't show formatting in them.
 Then:
 
 1. **`coach/inbox-status.json`:** add an item with the `inboxId` of the message you answered, plus `status`, `reply` and `updatedAt`. Use `done` if it's fully settled, `planned` if you agreed on what to do, `declined` if they said no, and otherwise `summarized`. Add `"needsInput": true` if your reply asks them a question they need to answer, so the app shows **Replied - Input Required**. Leave it out otherwise. In a thread, give the first message's item the same `status` and `updatedAt`, but leave its `reply` as it was, and don't copy `needsInput` to it. Keep all existing items.
-2. **`coach/backlog.md`:** for anything not `done` or `declined`, add a line with the date, ID, summary and status. Keep one line per thread, with the first message's ID, and remove it once it's settled. Keep it readable.
+2. **`coach/backlog.md`:** for anything not `done` or `declined`, add a line with the date, ID, summary and status. Keep one line per thread, with the first message's ID, and remove it once it's settled. Keep it readable. A thread whose first item has `handedOffAt` was removed by `/backlog-clear`: don't add it back unless the user has written something new in it.
 
 If a message replaces or deletes one you'd already answered, remove the old one's item and backlog line.
 

@@ -20,7 +20,8 @@ Read `coach/backlog.md` and `coach/inbox-status.json`. Then, in `logs/inbox/`, r
 
 Keep a thread if:
 - **It's about the app itself:** a screen, button, feature, bug, wording, layout, or how a sync command behaves.
-- **It's unresolved:** its status isn't `done` or `declined`, and nothing later in the thread settles it. A message that a later entry deletes doesn't count. If one replaces another, use the newer one.
+- **It's unresolved:** its status isn't `done` or `declined`, and nothing later in the thread settles it.
+- **It hasn't been handed off already:** its first item in `coach/inbox-status.json` has no `handedOffAt`, or the user has written in the thread since then. A message that a later entry deletes doesn't count. If one replaces another, use the newer one.
 
 Leave out coaching, including every message sent to the coach (`"to": "coach"`): questions about training, food, recovery or life, and changes to the user's own plan or targets. Those are for `/sync` and `/plan-session`.
 
@@ -65,6 +66,6 @@ Put bugs first, then ideas, and the oldest of each first.
 After the block, in a line or two:
 - How many items it has.
 - How many you left out because they couldn't be written without personal data, if any.
-- Tell the user to paste it into the Claude session where HudFit is built, and, once the changes are live, to tell Claude in the inbox, so the next `/sync` can close those items.
+- Tell the user to paste it into the Claude session where HudFit is built. After that, `/backlog-clear` removes the handed-off items from the backlog. Once the changes are live, they can tell Claude in the inbox, so the next `/sync` can close those items.
 
 **If nothing is open,** say so in a line, with no code block.
