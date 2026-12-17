@@ -80,6 +80,23 @@ Claude follows this page when making recommendations, and says so when your own 
 
 **Evidence: practical.** The cutoffs are HudFit's own rules of thumb, and watch readings are estimates. How you feel matters as much as the numbers.
 
+### Muscle recovery map
+**Guidance:** The body map on Training and Today estimates how recovered each muscle is. Treat a green muscle as ready to train hard again, and a red or orange one as needing more time. Tap a muscle and choose **Still sore** or **Feels fresh** when the map is wrong, and it learns how fast you recover.
+
+**How the timer works:**
+- **Each hard set adds fatigue** to the muscles it works: 1 for a main muscle and ½ for one that assists. Warm-ups don't count. Sets close to failure count more (up to 1¼ at RPE 9.5 or higher) and easy ones less (½ below RPE 7), because sets taken to failure take longer to recover from, especially over the first 24–48 hours. [38]
+- **Fatigue fades by half every so many hours,** the way training models describe fatigue wearing off. [42] More work therefore takes longer to clear: a muscle is ready after one halving following about 3 hard sets, two after 6, and three after 12.
+- **Each muscle starts with its own halving time:** about 30–32 hours for quads, hamstrings and glutes, 24–26 for chest, back, shoulders, biceps and triceps, and 20 for calves, forearms and core. So 6 hard sets of squats take about 2½ days to clear, and 6 sets of calf raises under 2. The research behind these is mixed, so the differences are kept small. Heavy squats slowed people down for up to 72 hours, while bench press recovered faster. [39] Arm muscles and hamstrings took more damage from heavy lowering work than quads, likely because the muscles people use all day are more used to it. [40] One study of 10 lifts found no clear upper- versus lower-body difference at all. [41]
+
+**How it learns about you:**
+- People recover at very different speeds, so one timer can't fit everyone. Training models fit each person better when their own numbers are used. [42]
+- **Still sore** when the map says a muscle is nearly ready or ready makes its halving time 10% longer. **Feels fresh** while the map still says partly recovered or worse makes it 10% shorter. A report that agrees with the map, or is about a muscle you haven't worked in the last week, changes nothing.
+- **Limits:** a muscle's time can't go below 0.6 or above 1.6 times where it started, and only the last 90 days of reports count. Soreness is only a rough sign of muscle damage, so no single tap can change much. [43] Muscles also get used to training and get less sore from the same work over time, which is why old reports are dropped as you adapt. [44][45]
+- **Until you train it again,** what you said shows on the map: a muscle you call sore shows as at least partly recovered, and one you call fresh shows as ready, for up to a day.
+- The learning happens on your phone. Claude sees your soreness reports and learned times at each sync, and can plan around a muscle that's often still sore.
+
+**Evidence: moderate** for the parts (effort, muscle differences, and people recovering at different speeds). **Practical** for the exact numbers, which are HudFit's own judgement calls from these studies. The map is an estimate, not a measurement. How you feel, your sleep, and pain always come first.
+
 ### Stretching and mobility
 **Guidance:** Stretch for flexibility or because it feels good. Don't count on it to speed recovery.
 
@@ -186,3 +203,11 @@ These include **SERMs** (selective estrogen receptor modulators, such as tamoxif
 35. Messina et al., 2018. Soy and animal protein with lifting (meta-analysis). [doi:10.1123/ijsnem.2018-0071](https://doi.org/10.1123/ijsnem.2018-0071)
 36. Oikawa et al., 2020. Whey and collagen compared (randomized trial). [doi:10.1093/ajcn/nqz332](https://doi.org/10.1093/ajcn/nqz332)
 37. Schoenfeld and Aragon, 2018. How much protein a meal can use (review). [doi:10.1186/s12970-018-0215-1](https://doi.org/10.1186/s12970-018-0215-1)
+38. Morán-Navarro et al., 2017. Recovery after sets taken to failure or not (crossover study). [doi:10.1007/s00421-017-3725-7](https://doi.org/10.1007/s00421-017-3725-7)
+39. Belcher et al., 2019. Recovery after squat, bench press and deadlift (crossover study). [doi:10.1139/apnm-2019-0004](https://doi.org/10.1139/apnm-2019-0004)
+40. Chen et al., 2011. Muscle damage compared in four limb muscles (comparison study). [doi:10.1007/s00421-010-1648-7](https://doi.org/10.1007/s00421-010-1648-7)
+41. Korak et al., 2015. Recovery for single- and multi-joint, upper- and lower-body lifts. [Int J Exerc Sci 8(1):85–96](https://digitalcommons.wku.edu/ijes/vol8/iss1/10)
+42. Busso, 2003. Fitting a fatigue model to each person's training (modeling study). [doi:10.1249/01.MSS.0000074465.13621.37](https://doi.org/10.1249/01.MSS.0000074465.13621.37)
+43. Nosaka et al., 2002. Soreness doesn't reflect how much muscle damage there is. [PubMed 12453160](https://pubmed.ncbi.nlm.nih.gov/12453160/)
+44. McHugh, 2003. The repeated bout effect: muscles adapt to protect against damage (review). [doi:10.1034/j.1600-0838.2003.02477.x](https://doi.org/10.1034/j.1600-0838.2003.02477.x)
+45. Damas et al., 2016. Muscle damage falls over weeks of training (training study). [doi:10.1113/JP272472](https://doi.org/10.1113/JP272472)

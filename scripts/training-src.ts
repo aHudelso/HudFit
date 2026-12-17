@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LogEntry } from '../src/core/db.ts';
 import { weeklyDue } from '../src/core/progress.ts';
+import { HALF_LIFE, learnRecovery, type SorenessReport } from '../src/core/recovery-map.ts';
 import { trainingReport } from '../src/core/training.ts';
 import { current, workouts, type LibraryExercise, type WorkoutPlan } from '../src/core/workout.ts';
 
@@ -36,6 +37,16 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', mont
 const done = workouts(logs);
 const summaryWeeks = existsSync(join(root, 'coach/weekly')) ? readdirSync(join(root, 'coach/weekly')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
 const questionsWeek = json<{ week?: string }>(join(root, 'coach/weekly-questions.json'))?.week;
-const weekly = weeklyDue(today, done, current(folder('logs/checkins')) as { id: string; when?: string; week?: string }[], summaryWeeks, questionsWeek);
+const checkins = current(folder('logs/checkins')) as (LogEntry & { when?: string; week?: string; muscle?: string; soreness?: 'sore' | 'fresh' })[];
+const weekly = weeklyDue(today, done, checkins, summaryWeeks, questionsWeek);
 
-console.log(JSON.stringify({ ...trainingReport(done, library, plan, today), weekly }, null, 1));
+// How fast each muscle recovers for this user, learned on the phone from "Still sore" and "Feels fresh" taps.
+const soreness = checkins.filter((c): c is typeof c & SorenessReport => c.when === 'soreness' && !!c.muscle && !!c.soreness);
+const learned = learnRecovery(done, library, soreness, Date.now());
+const since = new Date(Date.parse(today) - 14 * 864e5).toISOString().slice(0, 10);
+const recovery = {
+  learnedHalvingHours: Object.fromEntries(Object.entries(learned.hours).filter(([m, h]) => h !== HALF_LIFE[m as keyof typeof HALF_LIFE]).map(([m, h]) => [m, { hours: h, startedAt: HALF_LIFE[m as keyof typeof HALF_LIFE], fromReports: learned.used[m as keyof typeof HALF_LIFE] }])),
+  sorenessLast14Days: soreness.filter((c) => c.date >= since).sort((a, b) => a.loggedAt.localeCompare(b.loggedAt)).map(({ date, muscle, soreness: s }) => ({ date, muscle, soreness: s })),
+};
+
+console.log(JSON.stringify({ ...trainingReport(done, library, plan, today), weekly, recovery }, null, 1));

@@ -189,9 +189,15 @@ Good to know:
 | **Green** | Ready to train again |
 
 - It's HudFit's estimate from your last week of workouts. Each set adds to the muscles it works (half for the ones that assist), and sets closer to failure (a higher RPE) count more.
-- **More work takes longer to recover from:** about a day after 3 hard sets for a muscle, 2 days after 6, and 3 days after 12.
+- **More work takes longer to recover from,** and each muscle has its own pace. Legs (quads, hamstrings, glutes) start a little slower, and calves, forearms and core a little faster. For example, 6 hard sets of squats take about 2½ days, and 6 sets of calf raises under 2.
 - Under the map, each muscle that isn't ready says roughly when it will be.
-- An exercise counts once Claude knows its muscles. How you feel matters too: soreness or a poor night's sleep can mean you need longer.
+- An exercise counts once Claude knows its muscles.
+
+**Tell it how a muscle feels.** On **Training**, tap a muscle on the map (or choose it from the list under it), then tap **Still sore** or **Feels fresh**.
+- **Right away,** the map shows what you said until you train that muscle again, for up to a day.
+- **Over time,** HudFit learns how fast you recover. Still sore when the map said ready makes that muscle's timer about 10% slower. Feels fresh while the map still said recovering makes it about 10% faster. Under the buttons, it shows the muscle's current time and how many of your reports changed it.
+- It changes in small steps, within limits, and only counts the last 90 days, because muscles get used to training. Claude sees your reports at each sync.
+- The **Science** page explains the numbers and the research behind them, under **Muscle recovery map**.
 
 ### How your weekly plan works
 Claude plans about a week of workouts when you sync, using your goals, schedule, equipment and past workouts. It keeps the plan steady and only changes it for a reason.

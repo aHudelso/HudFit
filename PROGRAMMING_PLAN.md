@@ -412,6 +412,7 @@ These won't be built in v1, but v1 collects the data they need, so they start wi
 - **AI insights:** a few plain-language observations Claude writes at each full sync ("Upper-body pressing is up 8% in 4 weeks; legs flat, probably because Thursday leg days get skipped").
 
 **Recovery module**
+- **Recovery timer (built early):** the body map's fatigue fades with a halving time for each muscle (20–32 h to start). "Still sore" and "Feels fresh" taps (check-in logs with `when: "soreness"`) adjust a muscle's time by 10% when they disagree with the map, within 0.6–1.6 times its start, over the last 90 days. `training.mjs` reports them to Claude. Science page: "Muscle recovery map".
 - Stretching and mobility routines, sleep habits, soreness tracking, deload history, and a supplement log checked against your medications.
 - Until then, Claude adds recovery blocks to the schedule and recovery tips to coach notes.
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hudfit.invalid/schemas/log-checkin.schema.json",
   "title": "Check-in log",
-  "description": "A morning or evening note, with manual recovery numbers when Garmin is unavailable, or the weekly check-in.",
+  "description": "A morning or evening note, with manual recovery numbers when Garmin is unavailable, the weekly check-in, or a report of how one muscle feels.",
   "type": "object",
   "properties": {
     "schemaVersion": {
@@ -38,7 +38,8 @@
       "enum": [
         "morning",
         "evening",
-        "weekly"
+        "weekly",
+        "soreness"
       ]
     },
     "week": {
@@ -87,6 +88,17 @@
         ],
         "additionalProperties": false
       }
+    },
+    "muscle": {
+      "$ref": "common.schema.json#/$defs/muscle",
+      "description": "For a soreness report: the muscle it's about"
+    },
+    "soreness": {
+      "enum": [
+        "sore",
+        "fresh"
+      ],
+      "description": "For a soreness report: sore means still sore, fresh means it feels recovered. HudFit uses these to learn how fast each muscle recovers for this user."
     },
     "text": {
       "type": "string",
@@ -178,6 +190,16 @@
           "text": "Yes please."
         }
       ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "01J00000000000000000000003",
+      "type": "checkin",
+      "loggedAt": "2030-01-18T08:00:00-05:00",
+      "date": "2030-01-18",
+      "when": "soreness",
+      "muscle": "quads",
+      "soreness": "sore"
     }
   ]
 }

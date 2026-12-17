@@ -54,7 +54,7 @@
 <section class="card">
   <h2>Muscle recovery</h2>
   <BodyMap />
-  <p class="muted small">HudFit's estimate from your sets and <Term term="RPE" /> over the last week. More hard work takes longer to recover from: about a day after 3 hard sets, 2 after 6, and 3 after 12. How you feel matters too.</p>
+  <p class="muted small">HudFit's estimate from your sets and <Term term="RPE" /> over the last week. More hard work takes longer to recover from, and each muscle has its own pace, which learns from what you tell it. How you feel matters too.</p>
 </section>
 
 <section class="card">

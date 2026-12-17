@@ -17,12 +17,13 @@ import { zip } from '../core/zip.ts';
 import { sampleData } from '../core/sample.ts';
 import { calendarChanges, type Calendar, type Schedule } from '../core/schedule.ts';
 import type { Status } from '../core/training.ts';
+import { learnRecovery, type SorenessReport } from '../core/recovery-map.ts';
 import { mergeLibrary } from '../modules/workout/library.ts';
 import { fetchFile, loadPhoto, logFolder, pull, push, saveFile, saveLog, setUpRepo, type LogType, type Photo, type SetupStep } from '../core/sync.ts';
 
 export interface Connection { owner: string; repo: string; token: string | null; tokenExpires: string | null }
 
-export interface Checkin extends LogEntry { when: 'morning' | 'evening'; text?: string; manual?: Manual }
+export interface Checkin extends LogEntry { when: 'morning' | 'evening' | 'weekly' | 'soreness'; text?: string; manual?: Manual; muscle?: string; soreness?: 'sore' | 'fresh' }
 
 export interface Settings { schemaVersion: 1; timezone: string; weightUnit: 'lb' | 'kg'; foodUnit: 'g' | 'oz'; theme?: 'dark'; defaultRest?: Rest; assistantName?: string; body?: Body; nutritionTargets?: ChosenTargets }
 
@@ -134,6 +135,10 @@ class AppState {
   );
   garminStatus = $derived(this.json<{ garmin?: { lastOkDate?: string; error?: string } }>('sync-state.json')?.garmin);
   checkins = $derived(this.entries('checkin') as Checkin[]);
+  /** "Still sore" and "Feels fresh" reports from the body map. */
+  soreness = $derived(this.checkins.filter((c): c is Checkin & SorenessReport => c.when === 'soreness' && !!c.muscle && !!c.soreness));
+  /** How fast each muscle recovers for this user, learned from those reports. */
+  recoveryTimes = $derived(learnRecovery(this.workouts, this.library, this.soreness, this.now));
   /** Today's numbers from Garmin, plus any the user typed in. */
   garminToday = $derived(withManual(this.garmin.find((d) => d.date === this.today), this.checkins.find((c) => c.date === this.today && c.when === 'morning')?.manual, this.today));
   recovery = $derived(recovery(this.garmin, this.garminToday));

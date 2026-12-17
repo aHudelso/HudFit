@@ -250,7 +250,7 @@ export function garminReport(days: GarminDay[], checkins: Checkin[], handled: st
     yesterdayNumbers: show(at(addDays(today, -1))),
     averages: { last7Days: avg(0, 7), threeWeeksBefore: avg(7, 28) },
     cardio: cardio(days, today),
-    newCheckins: checkins.filter((c) => !seen.has(c.id) && c.when !== 'weekly').map(({ id, date, when, text, manual }) => ({ id, date, when, text, manual })),
+    newCheckins: checkins.filter((c) => !seen.has(c.id) && c.when !== 'weekly' && c.when !== 'soreness').map(({ id, date, when, text, manual }) => ({ id, date, when, text, manual })),
     /** For the weekly summary. */
     newWeeklyCheckins: checkins.filter((c) => !seen.has(c.id) && c.when === 'weekly').map(({ id, date, week, skipped, feel, text, upcoming, answers }) => ({ id, date, week, skipped, feel, text, upcoming, answers })),
   };

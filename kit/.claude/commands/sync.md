@@ -77,7 +77,8 @@ Do this first, because everything else depends on it. Work through the updates f
    - If you can't tell what it is ("the hip machine by the window"), ask through `profile/questions.json`, and leave it out for now.
 2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
 3. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume`. The app works out cardio status by itself.
-4. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
+4. **Soreness:** the report's `recovery` lists the user's "Still sore" and "Feels fresh" taps from the body map (`sorenessLast14Days`), and any muscle whose recovery time HudFit has learned is longer or shorter than where it started (`learnedHalvingHours`). The phone does the learning, so don't change anything for it. Use it when planning: a muscle that's often still sore may need fewer sets or more days between sessions, and one that keeps feeling fresh early can be trained again sooner. Soreness alone isn't a reliable sign of damage, so weigh it with the notes, RPE and how strong they felt. A sore muscle with pain notes follows the pain rule.
+5. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
 
 `logs/` is never edited, even to fix a typo.
 
