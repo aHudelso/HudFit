@@ -137,6 +137,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Goals** (under More): choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under More → Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
 - **Progress** (a tab at the bottom): your weekly check-in and summaries, charts of your training volume, sets per muscle, strength and body weight, and every workout you've logged. See **Progress and the weekly check-in** below.
+- **More** has two sections: **Inboxes** (the Claude inbox, then the Coach inbox) and **Everything else** (Goals, Help, Setup guide, Science, Export my data and Settings).
 - **Coach inbox** (under More): every conversation with Claude about your training, food, goals and life, from any screen. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Claude inbox** (under More, named after your assistant): ideas, bugs and design suggestions for the HudFit app itself. Claude adds them to your backlog, to work out in a planning session.
 - **Setup guide** (under More): how to set up HudFit, for you or someone new.
