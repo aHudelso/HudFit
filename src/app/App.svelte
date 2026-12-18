@@ -44,13 +44,13 @@
     label: { title: 'Scan a label', view: ScanLabel, tab: 'nutrition', parent: 'nutrition' },
     portions: { title: 'Portions', view: Portions, tab: 'nutrition', parent: 'nutrition' },
     meal: { title: 'Meal', view: Meal, tab: 'nutrition', parent: 'nutrition' },
-    goals: { title: 'Goals', view: Goals, tab: 'goals' },
-    about: { title: 'About me', view: AboutMe, tab: 'goals' },
-    questionnaire: { title: 'Tell {assistant} about you', view: Questionnaire, tab: 'goals', parent: 'about' },
+    goals: { title: 'Goals', view: Goals, tab: 'more' },
+    about: { title: 'About me', view: AboutMe, tab: 'more' },
+    questionnaire: { title: 'Tell {assistant} about you', view: Questionnaire, tab: 'more', parent: 'about' },
     more: { title: 'More', view: More, tab: 'more' },
     inbox: { title: '{assistant} inbox', view: Inbox, tab: 'more' },
     coach: { title: 'Coach inbox', view: Coach, tab: 'more' },
-    progress: { title: 'Progress', view: Progress, tab: 'more' },
+    progress: { title: 'Progress', view: Progress, tab: 'progress' },
     help: { title: 'Help', view: Doc, props: { doc: 'help' }, tab: 'more' },
     guide: { title: 'Setup guide', view: Doc, props: { doc: 'guide' }, tab: 'more' },
     science: { title: 'Science', view: Doc, props: { doc: 'science' }, tab: 'more' },
@@ -62,7 +62,7 @@
     { id: 'today', label: 'Today', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
     { id: 'workout', label: 'Workout', icon: 'M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10' },
     { id: 'nutrition', label: 'Nutrition', icon: 'M8 4v6a2 2 0 0 1-4 0V4M6 4v16M18 20v-6h-3V8c0-3 1.5-4 3-4z' },
-    { id: 'goals', label: 'Goals', icon: 'M6 21V4h12l-3 4 3 4H6' },
+    { id: 'progress', label: 'Progress', icon: 'M4 20h16M7 16v-5M12 16V6M17 16v-8' },
     { id: 'more', label: 'More', icon: 'M5 12h.01M12 12h.01M19 12h.01' },
   ];
 
@@ -118,7 +118,7 @@
     {/if}
   </main>
   {#if app.connected}
-    <nav>
+    <nav class="tabbar" aria-label="Tabs">
       {#each tabs as t (t.id)}
         <a href="#/{t.id}" class:on={page.tab === t.id} aria-current={page.tab === t.id ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>

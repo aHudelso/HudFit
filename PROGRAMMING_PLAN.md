@@ -288,7 +288,7 @@ None right now. New ones will be listed here as they come up.
 
 ## 5. Module specifications
 
-All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Goals · More** (Inbox, Help, Progress later, Science, Settings, Export).
+All modules share one interface (`routes`, `views`, `schemas`, `outbox handlers`, optional `todayCard`). Bottom tabs: **Today · Workout · Nutrition · Progress · More** (Goals and About me, Coach inbox, Claude inbox, Help, Setup guide, Science, Export, Settings). Goals moved to More when Progress was built.
 
 **Banners** sit above every screen: "A new version is ready" (the app) and "New Claude instructions, tap to install" (the kit, when `.hudfit/kit.json` differs from the app's).
 

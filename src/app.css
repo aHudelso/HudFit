@@ -31,7 +31,7 @@ label .muted { font-weight: 400; }
 input, textarea, select { font: inherit; width: 100%; min-width: 0; min-height: 48px; padding: 11px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; }
 textarea { resize: vertical; scroll-margin: 24px 0 96px; }
 /* While typing, the iPhone keyboard covers the bottom of the screen. Hide the tab bar so it can't cover the field as well. */
-body:has(textarea:focus) nav { display: none; }
+body:has(textarea:focus) .tabbar { display: none; }
 ::placeholder { color: #7486a6; opacity: 1; }
 button, .button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); background: var(--accent-soft); }
 button.primary, .button.primary { background: var(--accent-strong); color: #fff; }

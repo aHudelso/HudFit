@@ -99,7 +99,7 @@
       <p class="muted"><Jargon text={why(app.suggestion)} /></p>
     {/if}
     {#if app.targetsFrom !== 'claude'}
-      <p class="small muted">{app.goals.phase ? `Your phase is ${PHASES[app.goals.phase].toLowerCase()}.` : 'To lose or gain weight, choose a phase under Goals.'} These are estimates, not medical advice.</p>
+      <p class="small muted">{app.goals.phase ? `Your phase is ${PHASES[app.goals.phase].toLowerCase()}.` : 'To lose or gain weight, choose a phase under More → Goals.'} These are estimates, not medical advice.</p>
     {/if}
     {#if app.targetsFrom !== 'claude' || glp1}{@render health()}{/if}
     {#if other}

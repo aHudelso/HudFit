@@ -31,7 +31,7 @@ Keep messages short, because they may be on a phone. They can stop at any time.
 
 **Workout plan changes** go in `plans/workout-plan.json`, using step 7 of the sync instructions, along with `plans/schedule.json`. Make them once the user agrees, then ask if you should update their calendar too.
 
-**Goal or phase changes** go in `coach/goal-progress.json` as a suggestion. The user makes the change on the Goals tab.
+**Goal or phase changes** go in `coach/goal-progress.json` as a suggestion. The user makes the change on the Goals page (under More in the app).
 
 ## 4. Save as you go
 
