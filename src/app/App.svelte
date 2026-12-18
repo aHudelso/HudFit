@@ -82,6 +82,13 @@
   const View = $derived(page.view);
   const back = $derived(helping ? 'setup' : !app.connected ? '' : (page.parent ?? (page.tab === 'more' && id !== 'more' ? 'more' : '')));
 
+  /** Once the keyboard is up, scroll a text box into the space above it, so you can see what you type. */
+  function showField(e: FocusEvent) {
+    const el = e.target;
+    if (!(el instanceof HTMLTextAreaElement)) return;
+    setTimeout(() => { if (document.activeElement === el) el.scrollIntoView({ block: 'nearest' }); }, 350);
+  }
+
   function onHash() {
     route = parts()[0];
     param = decode(parts()[1] ?? '');
@@ -89,7 +96,7 @@
   }
 </script>
 
-<svelte:window onhashchange={onHash} />
+<svelte:window onhashchange={onHash} onfocusin={showField} />
 <GlossarySheet />
 <Toast />
 
