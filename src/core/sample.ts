@@ -93,7 +93,9 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
       bodyBattery: { high: (recent ? 88 : 80) + wobble, low: 22 + wobble, atWake: (recent ? 84 : 76) + wobble },
       restingHr: (recent ? 55 : 58) + Math.round(wobble / 2),
       ...(n < 0 || now.getHours() >= 12 ? { stressAvg: 30 + wobble, steps: (recent ? 9200 : 8100) + wobble * 600 - (n === 0 ? 4000 : 0), intensityMinutes: run ? 48 : 20 + wobble * 3 } : {}),
+      ...(run || n % 4 === 0 ? { vo2max: Math.round((44 + (n + 34) * 0.04) * 10) / 10 } : {}),
       ...(run ? { activities: [{ id: `sample-${n}`, type: 'running', startedAt: at(n, 7).toISOString(), minutes: 30, distanceMi: 3.1, avgHr: 148, load: 85 }] } : {}),
+      ...(n % 7 === -1 && !run ? { activities: [{ id: `sample-${n}`, type: 'cycling', startedAt: at(n, 9).toISOString(), minutes: 45, distanceMi: 11.5, avgHr: 132, load: 70 }] } : {}),
     });
   }
 
@@ -108,10 +110,14 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
     log('workouts', 'workout', new Date(start.getTime() + 55 * 60_000), {
       startedAt: localIso(start), endedAt: localIso(new Date(start.getTime() + 55 * 60_000)), strengthRating: 4, rest: 'medium',
       ...(n >= -2 ? { plannedSessionId: `${kind}-${date(n)}` } : {}),
-      exercises: LIFTS[kind].exercises.map(([name, lb, reps]) => ({
-        name, exerciseId: slugOf(name), rpe: 8,
-        sets: [{ reps, weightLb: lb - less }, { reps, weightLb: lb - less }, { reps: reps - 1, weightLb: lb - less, ...(name === 'Back squat' && !less ? { note: 'Last rep was slow' } : {}) }],
-      })),
+      exercises: LIFTS[kind].exercises.map(([name, lb, reps]) => {
+        // Lateral raises stay the same weight, so the preview shows a plateau.
+        const w = name === 'Lateral raise' ? lb : lb - less;
+        return {
+          name, exerciseId: slugOf(name), rpe: 8,
+          sets: [{ reps, weightLb: w }, { reps, weightLb: w }, { reps: reps - 1, weightLb: w, ...(name === 'Back squat' && !less ? { note: 'Last rep was slow' } : {}) }],
+        };
+      }),
     });
   }
   const sessions = [
@@ -170,6 +176,10 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
   log('inbox', 'inbox', at(0, 7, 20), { text: 'Is a protein bar a good snack before lifting?', to: 'coach', from: 'nutrition' });
   log('inbox', 'inbox', at(-3, 20), { text: 'It would help to see rest timers on the lock screen.', to: 'app', tag: 'idea' });
 
+  put('coach/observations.json', { schemaVersion: 1, updatedAt: at(-1, 21).toISOString(), items: [
+    { area: 'training', text: 'This is sample text. Squat and rows are up about 10% in 4 weeks, but lateral raises have stayed at 20 lb, so they get a new rep range next week.' },
+    { area: 'cardio', text: 'Runs went from 1 a week to 2, and VO2 max is up 1.3 in a month.' },
+  ] });
   // The weekly check-in: last week's summary, and this week's questions.
   const week = weekOf(date(0));
   const last = addDays(week, -7);

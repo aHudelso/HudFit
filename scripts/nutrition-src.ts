@@ -60,6 +60,7 @@ if (args[0] === '--find') {
     // The user may have filled in what was missing, in the app.
     facts.body = { ...settings?.body, ...facts.body };
     const usual = facts.training?.daysPerWeek;
+    const goals = json<{ phase?: string | null; phaseSince?: string }>('goals.json');
     console.log(JSON.stringify(nutritionReport({
       meals, favorites, library, handled, facts,
       processed: folder<Processed>('processed/meals'),
@@ -68,7 +69,8 @@ if (args[0] === '--find') {
       sessions: json<{ sessions?: PlanSession[] }>('plans/workout-plan.json')?.sessions ?? [],
       targets: json<Targets>('plans/nutrition-targets.json'),
       chosen: settings?.nutritionTargets,
-      phase: json<{ phase?: string | null }>('goals.json')?.phase ?? null,
+      phase: goals?.phase ?? null,
+      phaseSince: goals?.phaseSince,
       trainingDaysPerWeek: usual && (usual.min + usual.max) / 2,
     }, today, args.includes('--full')), null, 1));
   }

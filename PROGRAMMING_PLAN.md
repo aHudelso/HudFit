@@ -404,12 +404,12 @@ These won't be built in v1, but v1 collects the data they need, so they start wi
 
 **Progress module (next after v1)**
 - **Weekly check-in (built):** from Thursday to the next Wednesday, once there's a full week of workouts. How the week felt, what's coming up, and up to 3 questions Claude writes in `coach/weekly-questions.json`. Saved as a check-in log with `when: "weekly"`. The sync writes `coach/weekly/<Thursday>.json` once it's answered or skipped, or the week is over; `training.mjs` reports what's due. The summary opens once as a pop-up.
-- **Weekly report card:** volume per muscle group against target, total weekly volume, PRs, sessions done vs planned, average calories and protein, adherence %, weight trend, sleep and HRV trend, streaks.
+- **Weekly report card (covered):** the weekly summary carries the week's numbers (workouts done vs planned, hard sets, volume, average calories and protein, weight change) with highlights such as PRs and streaks, and the page's charts show sets per muscle against target, volume, strength, weight and cardio.
 - **Strength trends:** estimated 1RM and volume per lift over time.
-- **Stagnation detection:** flags a lift with no progress over 4–6 weeks, taking phase into account. In a cut, holding strength counts as success. In a bulk or maintain phase, a plateau gets a recommended change.
-- **Body composition check:** weight trend against what the phase expects (for example 0.5–1% per week loss in a cut). Flags when it's off.
-- **Cardio:** VO2 max and run volume trends.
-- **AI insights:** a few plain-language observations Claude writes at each full sync ("Upper-body pressing is up 8% in 4 weeks; legs flat, probably because Thursday leg days get skipped").
+- **Stagnation detection (built):** a lift done 3+ times in the last 4 weeks that hasn't beaten its earlier best estimated 1RM (within 6 months) is **stalled**, or **holding** in a cut, where keeping strength counts as success. **Dropping** (5% or more) is flagged in any phase. Low-rated days and deload sessions don't count. The Progress page lists general options, and `training.mjs` reports `plateaus` so Claude changes one thing for each stalled lift in the plan. Science page: "Plateaus".
+- **Body composition check (built):** the weight trend since `phaseSince` against the phase: cut 0.5–1% a week lost, bulk 0.25–0.5% gained, maintain within ±0.25%. Waits until 2 weeks into a phase. Shown under Body weight, and reported to Claude as `phaseCheck` by `nutrition.mjs --full`.
+- **Cardio (built):** VO2 max chart, and weekly run miles or cardio minutes, from the Garmin days the sync keeps.
+- **AI insights (built):** 1–3 plain-language observations Claude writes in `coach/observations.json` at each full sync ("Upper-body pressing is up 8% in 4 weeks; legs flat, probably because Thursday leg days get skipped"), shown at the top of Progress as "What Claude noticed".
 
 **Recovery module**
 - **Recovery timer (built early):** the body map's fatigue fades with a halving time for each muscle (20–32 h to start). "Still sore" and "Feels fresh" taps (check-in logs with `when: "soreness"`) adjust a muscle's time by 10% when they disagree with the map, within 0.6–1.6 times its start, over the last 90 days. `training.mjs` reports them to Claude. Science page: "Muscle recovery map".
@@ -446,7 +446,8 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 | **7. Calendar + schedule** ✅ | **Connector-in-cloud check first.** Calendar read, weekly schedule, travel mode, HudFit calendar writes | Workouts show up as calendar reminders, and the plan moves around travel |
 | **8. Polish (v1 done)** (built, needs your test) | Streaks, export ZIP, science page, tap-to-explain help, look and feel | **v1 complete** |
 | **Progress, part 1** (built, needs your test) | Weekly check-in (Thursday to Wednesday, after a full week of workouts) with Claude's questions, weekly summary pop-up, charts of volume, sets per muscle, strength and weight, every workout | A summary arrives after the first full week, with or without a check-in |
-| **Later** | Rest of the Progress module → Recovery module → Live Ask Claude → competitions | — |
+| **Progress, part 2** (built, needs your test) | Plateaus (stalled, holding in a cut, dropping), weight trend against the phase, cardio charts (VO2 max, weekly run miles or cardio minutes), What Claude noticed (`coach/observations.json`) | A stalled lift gets a change in the plan, and the weight check matches what Claude does with calories |
+| **Later** | Recovery module → Live Ask Claude → competitions | — |
 
 ### Testing
 - **Unit tests** (Vitest): progression engine, volume math, rings, portion calculator, gap suggestions, food matching, rolling weight average, outbox, file naming.
@@ -478,5 +479,5 @@ Each phase ends with something usable on your iPhone, and with `docs/help.md` up
 
 ## 9. Next steps
 
-1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours), the science page's medication and supplement sections, the muscle recovery body map, the yesterday summary on Today, muscle labels on exercises, **Replied - Input Required** in the inbox, the **Coach inbox** and the message box on each screen, reordering exercises, **How do you feel?** before the morning sync, and the **Progress** page with the weekly check-in.
-2. Once that works, **version 1 is done**. Next is the rest of the **Progress module** (Section 5.8).
+1. You test **Phase 8**: streaks, tap-to-explain, the data export and the new settings, plus the nutrition overview, `/inbox` (Send to Claude now), Insights on Today, meal photos, the New Claude instructions banner, the preview, the exercise swap screen, Garmin Connect files with your sets, the sleep streak rule (a sleep score of 80 or more, or over 8 hours), the science page's medication and supplement sections, the muscle recovery body map, the yesterday summary on Today, muscle labels on exercises, **Replied - Input Required** in the inbox, the **Coach inbox** and the message box on each screen, reordering exercises, **How do you feel?** before the morning sync, and the **Progress** page with the weekly check-in, plateaus, the weight check against your phase, cardio charts and What Claude noticed.
+2. Once that works, **version 1 is done**. Next is the **Recovery module** (Section 5.8).

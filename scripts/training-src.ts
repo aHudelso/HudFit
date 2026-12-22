@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LogEntry } from '../src/core/db.ts';
-import { weeklyDue } from '../src/core/progress.ts';
+import { liftChecks, STALL_WEEKS, weeklyDue } from '../src/core/progress.ts';
 import { HALF_LIFE, learnRecovery, type SorenessReport } from '../src/core/recovery-map.ts';
 import { trainingReport } from '../src/core/training.ts';
 import { current, workouts, type LibraryExercise, type WorkoutPlan } from '../src/core/workout.ts';
@@ -49,4 +49,8 @@ const recovery = {
   sorenessLast14Days: soreness.filter((c) => c.date >= since).sort((a, b) => a.loggedAt.localeCompare(b.loggedAt)).map(({ date, muscle, soreness: s }) => ({ date, muscle, soreness: s })),
 };
 
-console.log(JSON.stringify({ ...trainingReport(done, library, plan, today), weekly, recovery }, null, 1));
+// Lifts with no new best in 4 weeks, judged against the phase. The phone shows the same on the Progress page.
+const phase = json<{ phase?: string | null }>(join(root, 'goals.json'))?.phase ?? null;
+const plateaus = { phase, weeks: STALL_WEEKS, lifts: liftChecks(done, library, today, phase).filter((l) => l.state !== 'progressing') };
+
+console.log(JSON.stringify({ ...trainingReport(done, library, plan, today), weekly, recovery, plateaus }, null, 1));

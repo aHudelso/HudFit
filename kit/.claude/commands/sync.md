@@ -4,7 +4,7 @@ description: Read what's new from the phone, count meals, update the bio, plan t
 
 Run a HudFit sync. Follow `CLAUDE.md` throughout.
 
-This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, Garmin data, the calendar, goals, inbox messages and the weekly check-in**.
+This version handles **personal updates, meals, nutrition targets, workouts, weekly workout plans, Garmin data, the calendar, goals, inbox messages, the weekly check-in and what you noticed on the Progress page**.
 
 ## 1. Get the latest
 
@@ -30,11 +30,11 @@ Read `sync-state.json`. An entry is new if its ID isn't in the matching `handled
 
 Ignore entries that a later entry deletes or replaces, but still mark both as handled.
 
-Run `node .hudfit/training.mjs` and keep its report for steps 4 to 7. Run it again if you change `libraries/exercises.json`.
+Run `node .hudfit/training.mjs` and keep its report for steps 4 to 10. Run it again if you change `libraries/exercises.json`.
 
-Run `node .hudfit/nutrition.mjs --full` too, for step 5. It reads the meals and weigh-ins for you, so don't open those logs.
+Run `node .hudfit/nutrition.mjs --full` too, for steps 5 and 10. It reads the meals and weigh-ins for you, so don't open those logs.
 
-Run `node .hudfit/garmin.mjs`. It gets the last 4 weeks of Garmin data, and lists new check-ins as `newCheckins`. Use its report in steps 4 to 7. If `garmin.ok` is false, mention the `problem` in your report and carry on without it.
+Run `node .hudfit/garmin.mjs`. It gets the last 4 weeks of Garmin data, and lists new check-ins as `newCheckins`. Use its report in steps 4 to 10. If `garmin.ok` is false, mention the `problem` in your report and carry on without it.
 
 ### Read the calendar
 
@@ -78,7 +78,11 @@ Do this first, because everything else depends on it. Work through the updates f
 2. **Read every note.** The report's `notes` has the last 14 days. Pain comes first: follow the pain rule in `CLAUDE.md`, and add lasting problems to `profile/facts.json`.
 3. **`coach/training-status.json`:** start from the report's `suggestedStatus`. Choose a different one only if something the numbers can't see, such as an illness, explains them better. Set `updatedAt`, `deloadSuggested` (from the report), and a `reason`: one plain sentence, addressed to the user, with a real number in it. Leave out `muscleVolume`. The app works out cardio status by itself.
 4. **Soreness:** the report's `recovery` lists the user's "Still sore" and "Feels fresh" taps from the body map (`sorenessLast14Days`), and any muscle whose recovery time HudFit has learned is longer or shorter than where it started (`learnedHalvingHours`). The phone does the learning, so don't change anything for it. Use it when planning: a muscle that's often still sore may need fewer sets or more days between sessions, and one that keeps feeling fresh early can be trained again sooner. Soreness alone isn't a reliable sign of damage, so weigh it with the notes, RPE and how strong they felt. A sore muscle with pain notes follows the pain rule.
-5. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
+5. **Plateaus:** the report's `plateaus.lifts` lists each lift done at least 3 times in the last 4 weeks that hasn't beaten its earlier best estimated 1RM. The app shows the same list on the Progress page.
+   - **`stalled`** (bulking, maintaining or no phase): change one thing for that lift in step 7, and say which in `whyThisFits` or the exercise's `note`. Pick from: a different rep range for 4 to 6 weeks, one more set a week for that muscle, or a similar exercise in its place. If several lifts stalled at once, or `deload.signs` has anything, look at sleep, food and recovery first, because a lighter week may be the fix. Don't change a lift that stalled because of pain or missed workouts: say so instead.
+   - **`holding`** (cutting): keeping strength in a deficit is the goal, so don't change anything. Say it's a win.
+   - **`dropping`** (5% or more below the earlier best): check sleep, the calorie deficit (`phaseCheck` in step 5), notes and pain before changing exercises. In a cut, a drop can mean the deficit is too steep.
+6. Mention one specific thing from the workouts in your coach note, such as a `personalRecord`.
 
 `logs/` is never edited, even to fix a typo.
 
@@ -95,7 +99,7 @@ The app works out `suggestedTargets` too, and the user can accept them without a
 |---|---|
 | `currentTargets` is null or empty | Set them from `suggestedTargets` |
 | The phase changed, or body stats did | Set them again from `suggestedTargets` |
-| It's been 2 weeks or more since the last change, `weight.perWeekLb` isn't null, and the trend doesn't suit the phase | Adjust calories by 100 to 200 a day, using carbs first. Cutting should lose 0.5 to 1% a week, maintaining should stay within about 0.25%, and bulking should gain about 0.25 to 0.5%. |
+| It's been 2 weeks or more since the last change, and `phaseCheck.verdict` is `slow`, `fast`, `wrong-way`, `drifting-up` or `drifting-down` | Adjust calories by 100 to 200 a day, using carbs first. Cutting should lose 0.5 to 1% a week, maintaining should stay within about 0.25%, and bulking should gain about 0.25 to 0.5%. `phaseCheck` uses only weigh-ins since the phase started, and the app shows the same verdict on the Progress page. |
 | `weight.warning` is present | Raise calories now |
 | None of these | Leave them alone. They need time to work. |
 
@@ -132,6 +136,7 @@ The plan is `plans/workout-plan.json`. It covers **today and the next 6 days**.
 | New goals, phase, injury, schedule or equipment, or the user asked for a change | Rewrite the days it affects |
 | A missed workout | Fit it into the days left, or drop it. Don't cram two into one day. |
 | New pain | Change the exercises it affects |
+| A lift is `stalled` in the report's `plateaus` | Change one thing for it (step 4) |
 | A trip, or a calendar event in the way | Move or swap the days it affects |
 | None of these | Leave the plan alone. The phone adjusts the weights by itself. |
 
@@ -188,7 +193,7 @@ Write `plans/schedule.json`, which the app shows as the user's week. Run `node .
 
 5. Set `updatedAt`, run `node .hudfit/schedule.mjs` again, and fix its `problems`.
 
-**Don't change the calendar yet.** The user decides that in step 12.
+**Don't change the calendar yet.** The user decides that in step 13.
 
 ### Lighter weeks (deloads)
 
@@ -238,15 +243,26 @@ The app shows a weekly check-in from Thursday to the next Wednesday, once the us
    - `highlights`: wins, such as records, streaks or a target hit most days. `nextWeek`: what changes or to focus on.
    - Mention the summary in your coach note.
 
+## 10. What you noticed (`coach/observations.json`)
 
+The app shows this at the top of the Progress page as "What Claude noticed". Rewrite it at every full sync, replacing what's there, even if nothing else was new.
+
+Write 1 to 3 observations the user wouldn't easily see for themselves, by looking across the reports from this sync: `training.mjs` (weeks, `exercises[].trendPercent`, `hardSetsPerMuscle`, `plateaus`), `nutrition.mjs --full` (`average`, `phaseCheck`), and `garmin.mjs` (`cardio`, sleep and HRV against `averages`). Good ones connect two things, such as "Pressing is up 8% in 4 weeks, but legs are flat, probably because 2 of the last 4 leg days were skipped."
+
+- Give each an `area`: `training`, `nutrition`, `weight`, `cardio`, `recovery` or `habits`.
+- One or two plain sentences, addressed to the user, with a real number from a report. Say "probably" when the reason is a guess. Never invent a number.
+- Mix encouragement with what to work on. Don't repeat the weekly summary or the coach note word for word.
+- Set `updatedAt`. If there isn't enough data yet for anything useful, write one observation saying what you'll be able to tell after a few more weeks of logs.
+
+## 11. Leave a note
 
 If anything was new, add **one** coach note at `coach/notes/YYYY-MM/<new id>.json` with `kind: "coach"`. Say in a sentence or two what you did. Set `showUntil` to 2 days from today. If nothing was new, don't add one.
 
-## 11. Record the sync
+## 12. Record the sync
 
 In `sync-state.json`, set `runs.sync` to `{ "lastRunAt": "<now, with UTC offset>", "ok": true }`. Add every new ID to its `handledLogs` list. Keep everything else. Then run `node .hudfit/nutrition.mjs --handled`, which adds the meal, favorite and weigh-in IDs for you, and `node .hudfit/garmin.mjs --handled` for the check-ins.
 
-## 12. Check, save and report
+## 13. Check, save and report
 
 1. Run `node .hudfit/validate.mjs` and fix any errors.
 2. Commit and push to `main`, as described in `CLAUDE.md`.

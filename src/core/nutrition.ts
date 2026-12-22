@@ -113,6 +113,72 @@ export function weightTrend(weighins: Weighin[], today: string): WeightTrend | n
   return { nowLb, readings: recent.length, perWeekLb: Math.round(slope * 70) / 10 };
 }
 
+// --- Weight against the phase ---
+
+/** How fast weight should change in each phase, in percent of body weight a week (docs/science.md). */
+export const PHASE_RATE = {
+  cutting: { min: -1, max: -0.5 },
+  maintaining: { min: -0.25, max: 0.25 },
+  bulking: { min: 0.25, max: 0.5 },
+} as const;
+type PhaseName = keyof typeof PHASE_RATE;
+export type WeightVerdict = 'on-track' | 'slow' | 'fast' | 'wrong-way' | 'drifting-up' | 'drifting-down' | 'waiting';
+export interface WeightCheck {
+  phase: PhaseName; verdict: WeightVerdict;
+  /** One plain sentence for the user. */
+  text: string;
+  perWeekLb?: number; percentPerWeek?: number;
+  /** The phase's range in pounds a week at today's weight, negative for losing. */
+  expectedLb?: { min: number; max: number };
+}
+
+/**
+ * Whether the weight trend suits the phase. Weigh-ins from before the phase started don't count, and
+ * the check waits until 2 weeks into a phase. Null when no phase is set.
+ */
+export function weightCheck(weighins: Weighin[], today: string, phase: string | null | undefined, phaseSince?: string): WeightCheck | null {
+  if (!phase || !(phase in PHASE_RATE)) return null;
+  const p = phase as PhaseName;
+  const days = phaseSince ? daysBetween(phaseSince, today) : Infinity;
+  if (days < 14) return { phase: p, verdict: 'waiting', text: `Your phase changed ${days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}. This check starts 2 weeks into it.` };
+  const trend = weightTrend(weighins.filter((w) => !phaseSince || w.date >= phaseSince), today);
+  if (trend?.perWeekLb == null) return { phase: p, verdict: 'waiting', text: 'This check needs at least 4 weigh-ins over 2 weeks.' };
+
+  const lb = trend.perWeekLb;
+  const pct = (lb / trend.nowLb) * 100;
+  const r = PHASE_RATE[p];
+  const toLb = (x: number) => Math.round((x * trend.nowLb) / 10) / 10;
+  const expectedLb = { min: toLb(r.min), max: toLb(r.max) };
+  const [lo, hi] = [Math.abs(expectedLb.min), Math.abs(expectedLb.max)].sort((a, b) => a - b);
+  const size = `${Math.abs(lb)} lb a week (${Math.abs(Math.round(pct * 10) / 10)}%)`;
+  const range = `${lo}–${hi} lb`;
+  let verdict: WeightVerdict;
+  let text: string;
+  if (p === 'cutting') {
+    verdict = pct > 0 ? 'wrong-way' : pct > r.max ? 'slow' : pct < r.min ? 'fast' : 'on-track';
+    text = {
+      'wrong-way': `Gaining ${size}. A cut aims to lose ${range} a week.`,
+      slow: lb === 0 ? `Holding steady. A cut aims to lose ${range} a week.` : `Losing ${size}, a little slow. A cut aims for ${range} a week.`,
+      fast: `Losing ${size}, faster than 1%, which risks losing muscle. Eat a little more.`,
+      'on-track': `Losing ${size}, right in the range for a cut.`,
+    }[verdict as 'slow'];
+  } else if (p === 'bulking') {
+    verdict = pct < 0 ? 'wrong-way' : pct < r.min ? 'slow' : pct > r.max ? 'fast' : 'on-track';
+    text = {
+      'wrong-way': `Losing ${size}. A bulk aims to gain ${range} a week.`,
+      slow: lb === 0 ? `Holding steady. A bulk aims to gain ${range} a week.` : `Gaining ${size}, a little slow. A bulk aims for ${range} a week.`,
+      fast: `Gaining ${size}, faster than 0.5%, so more of it is likely fat.`,
+      'on-track': `Gaining ${size}, right in the range for a bulk.`,
+    }[verdict as 'slow'];
+  } else {
+    verdict = pct > r.max ? 'drifting-up' : pct < r.min ? 'drifting-down' : 'on-track';
+    text = verdict === 'on-track'
+      ? (lb === 0 ? 'Holding steady, right where maintaining should be.' : `Steady: ${lb > 0 ? 'up' : 'down'} ${Math.abs(lb)} lb a week, within the ${hi} lb a week that maintaining allows.`)
+      : `${verdict === 'drifting-up' ? 'Gaining' : 'Losing'} ${size}. Maintaining aims to stay within ${hi} lb a week either way.`;
+  }
+  return { phase: p, verdict, text, perWeekLb: lb, percentPerWeek: Math.round(pct * 100) / 100, expectedLb };
+}
+
 // --- Working out targets ---
 
 export interface SuggestedTargets { trainingDay: Macros; restDay: Macros; maintenanceKcal: number; basis: string }
@@ -256,7 +322,7 @@ export function whySuggested(s: SuggestedTargets, phase: string | null, perWeekL
 export interface NutritionData {
   /** Every meal log, including replaced ones. */
   meals: Meal[]; processed: Processed[]; favorites: Favorite[]; weighins: Weighin[]; workouts: Workout[]; sessions: PlanSession[];
-  targets: Targets | null; facts: Facts; phase: string | null; handled: { meals?: string[]; favorites?: string[] }; library: Food[]; chosen?: ChosenTargets | null; trainingDaysPerWeek?: number;
+  targets: Targets | null; facts: Facts; phase: string | null; phaseSince?: string; handled: { meals?: string[]; favorites?: string[] }; library: Food[]; chosen?: ChosenTargets | null; trainingDaysPerWeek?: number;
 }
 
 export function nutritionReport(d: NutritionData, today: string, full = false) {
@@ -305,6 +371,6 @@ export function nutritionReport(d: NutritionData, today: string, full = false) {
     last14Days: days.filter((x) => x.meals),
     average: complete.length ? { fullyLoggedDays: complete.length, kcal: avg('kcal'), proteinG: avg('proteinG'), carbsG: avg('carbsG'), fatG: avg('fatG') } : null,
     weight: trend && { ...trend, percentPerWeek: weeklyPercent, ...(weeklyPercent !== null && weeklyPercent < -1 ? { warning: 'Losing faster than 1% a week. Raise calories.' } : {}) },
-    phase: d.phase, currentTargets: now.targets, targetsSetBy: now.from === 'phone' ? 'the user, in the app' : now.from, suggestedTargets: suggested,
+    phase: d.phase, phaseCheck: weightCheck(d.weighins, today, d.phase, d.phaseSince), currentTargets: now.targets, targetsSetBy: now.from === 'phone' ? 'the user, in the app' : now.from, suggestedTargets: suggested,
   };
 }

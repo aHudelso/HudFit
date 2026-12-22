@@ -22,6 +22,7 @@
 | **Hypertrophy** | Muscle growth. |
 | **Double progression** | Add reps until you reach the top of the range on every set, then add weight and start again at the bottom of the range. |
 | **Deload** | A planned lighter week that lets your body recover. |
+| **Plateau** | When a lift stops improving. HudFit flags one with no new best estimated 1RM in 4 weeks. |
 
 ### Training status (lifting)
 
@@ -136,7 +137,7 @@ The **evening update** runs by itself at about 9 pm.
 - **Nutrition:** log meals, and see your calories and macros against the day's target, with an **Overview** of the last few days under the rings. Use the arrows to see other days.
 - **Goals** (under More): choose your phase, and add goals. Drag a goal by its handle to change its priority, or tap it to edit it, mark it achieved or archive it.
 - **About me** (under More → Goals): tell Claude about changes in your life, answer Claude's questions, and read the bio Claude writes about you.
-- **Progress** (a tab at the bottom): your weekly check-in and summaries, charts of your training volume, sets per muscle, strength and body weight, and every workout you've logged. See **Progress and the weekly check-in** below.
+- **Progress** (a tab at the bottom): what Claude noticed at the last sync, your weekly check-in and summaries, charts of your training volume, sets per muscle, strength, body weight and cardio, lifts that have hit a plateau, your weight trend against your phase, and every workout you've logged. See **Progress and the weekly check-in** below.
 - **More** has two sections: **Inboxes** (the Claude inbox, then the Coach inbox) and **Everything else** (Goals, Help, Setup guide, Science, Export my data and Settings).
 - **Coach inbox** (under More): every conversation with Claude about your training, food, goals and life, from any screen. Replies appear after a sync, or tap **Send to Claude now** to get them sooner. You can **Edit** or **Delete** a message until Claude answers it, and tap **Reply** to answer back.
 - **Claude inbox** (under More, named after your assistant): ideas, bugs and design suggestions for the HudFit app itself. Claude adds them to your backlog, to work out in a planning session.
@@ -171,11 +172,16 @@ Good to know:
 
 **The weekly summary:** at the next sync, Claude writes a summary of the week before the check-in: how training, food, sleep and weight went, highlights, and what changes next week. It opens once by itself, and stays on the Progress page with earlier weeks below it. If you skip the check-in, Claude still writes one from your logs.
 
+**What Claude noticed:** at each full sync, Claude writes 1 to 3 short observations that connect things you might not see yourself, such as "Pressing is up 8% in 4 weeks, but legs are flat, probably because leg days got skipped". They're at the top of the page, with a label for what each is about.
+
 **The charts:**
 - **Training volume:** each bar is 7 days. Switch between volume, hard sets and workouts. Tap or drag across a chart to read a value.
 - **Sets per muscle:** a table of the last 4 weeks. Orange is below 10 hard sets a week, green is 10 to 20, and blue is above.
 - **Strength:** pick an exercise to see its estimated 1RM at each workout. **Every set of** opens its full history.
 - **Body weight:** each weigh-in as a dot, with the 7-day average as a line. Judge the line, not one day.
+- **Plateaus:** lifts you've done at least 3 times in the last 4 weeks that haven't beaten their best estimated 1RM from before. **Stalled** means it needs a change, and Claude picks one for your plan at the next sync (**Ways past a plateau** lists the usual options). **Holding** is shown in a cut instead, and it's a good thing: keeping your strength while eating less means you're keeping muscle. **Dropping** means 5% or more below your earlier best, in any phase, which can mean you need more rest or food. Days you rated low and lighter weeks don't count. Tap a lift to see every set.
+- **Against your phase** (under Body weight): your weight trend since your phase started, compared with what the phase aims for. A cut aims to lose 0.5–1% of your body weight a week, a bulk to gain 0.25–0.5%, and maintaining to stay within 0.25% either way. It starts 2 weeks into a phase and needs at least 4 weigh-ins over 2 weeks. If it's off, Claude adjusts your calories at a sync, once it's been 2 weeks since the last change. Choose your phase on the Goals page, under More.
+- **Cardio** (needs Garmin): your watch's VO2 max over time, and a bar for each week that switches between **Run miles** and **Cardio minutes** (runs, rides, swims, rows, hikes and similar). VO2 max moves slowly, so look at the shape over months.
 - **Every workout:** tap one to see all its sets.
 
 ### Muscle recovery

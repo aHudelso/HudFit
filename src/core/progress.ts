@@ -3,6 +3,8 @@ import { addDays, type Weighin } from './nutrition.ts';
 import { MUSCLES, muscleSets, within, type Muscle } from './training.ts';
 import { current, est1rm, exerciseKey, history, type LibraryExercise, type Workout } from './workout.ts';
 import type { LogEntry } from './db.ts';
+import { isCardio, isRun, type GarminDay } from './garmin.ts';
+import { countsForProgress } from './progression.ts';
 
 const DAY = 864e5;
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
@@ -110,4 +112,64 @@ export function weeklyDue(today: string, workouts: { date: string }[], checkins:
   ];
   const checkinWeek = ready(week) && !given(week) ? week : addDays(week, 7);
   return { checkinWeek, checkinOpen: checkinWeek === week, writeQuestions: ready(checkinWeek) && questionsWeek !== checkinWeek ? checkinWeek : null, summaries };
+}
+
+// --- Plateaus ---
+
+/** A lift with no new best in this many weeks is flagged. */
+export const STALL_WEEKS = 4;
+/** A drop this big, in percent, is flagged in any phase. */
+const DROP = 5;
+export type LiftState = 'progressing' | 'stalled' | 'holding' | 'dropping';
+export interface LiftCheck {
+  key: string; name: string; state: LiftState;
+  /** Best estimated 1RM before the last 4 weeks (within 6 months), and the best since. */
+  beforeLb: number; recentLb: number; changePercent: number;
+  /** Workouts with this lift in the last 4 weeks. */
+  workouts: number;
+}
+const ORDER: LiftState[] = ['dropping', 'stalled', 'holding', 'progressing'];
+
+/**
+ * Lifts done at least 3 times in the last 4 weeks, with earlier history to compare. A lift is progressing
+ * if its best estimated 1RM in those weeks beats the earlier best. Otherwise it's stalled, or holding in a
+ * cut, where keeping strength is the goal. Dropping 5% or more is flagged in any phase. Days rated low
+ * and lighter weeks don't count, as for the progression engine.
+ */
+export function liftChecks(all: Workout[], library: LibraryExercise[], today: string, phase: string | null | undefined): LiftCheck[] {
+  const since = addDays(today, -STALL_WEEKS * 7);
+  const oldest = addDays(today, -182);
+  return lifts(all, library).flatMap(({ key, name }): LiftCheck[] => {
+    const points = history(current(all), library, key).filter(countsForProgress)
+      .flatMap((p) => { const e = est1rm(p.exercise.sets); return e && p.workout.date <= today && p.workout.date > oldest ? [{ date: p.workout.date, value: Math.round(e) }] : []; });
+    const recent = points.filter((p) => p.date > since);
+    const before = points.filter((p) => p.date <= since);
+    if (recent.length < 3 || !before.length) return [];
+    const [beforeLb, recentLb] = [Math.max(...before.map((p) => p.value)), Math.max(...recent.map((p) => p.value))];
+    const changePercent = Math.round(((recentLb - beforeLb) / beforeLb) * 1000) / 10;
+    const state: LiftState = recentLb > beforeLb ? 'progressing' : changePercent <= -DROP ? 'dropping' : phase === 'cutting' ? 'holding' : 'stalled';
+    return [{ key, name, state, beforeLb, recentLb, changePercent, workouts: recent.length }];
+  }).sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || a.name.localeCompare(b.name));
+}
+
+// --- Cardio ---
+
+/** Garmin's VO2 max estimates, oldest first. */
+export const vo2Series = (days: GarminDay[], today: string): Point[] =>
+  days.filter((d) => d.vo2max !== undefined && d.date <= today).map((d) => ({ date: d.date, value: d.vo2max! })).sort((a, b) => a.date.localeCompare(b.date));
+
+/** Run miles and cardio minutes in each 7-day block counting back from today, oldest first, starting with the first block Garmin has days for. */
+export function cardioWeeks(days: GarminDay[], today: string, count: number): { to: string; runMiles: number; cardioMinutes: number }[] {
+  const first = days.reduce<string | null>((min, d) => (!min || d.date < min ? d.date : min), null);
+  if (!first) return [];
+  return Array.from({ length: count }, (_, i) => addDays(today, -i * 7)).reverse()
+    .filter((to) => to >= first)
+    .map((to) => {
+      const acts = days.filter((d) => d.date <= to && d.date > addDays(to, -7)).flatMap((d) => d.activities ?? []);
+      return {
+        to,
+        runMiles: Math.round(acts.filter(isRun).reduce((n, a) => n + (a.distanceMi ?? 0), 0) * 10) / 10,
+        cardioMinutes: Math.round(acts.filter(isCardio).reduce((n, a) => n + (a.minutes ?? 0), 0)),
+      };
+    });
 }

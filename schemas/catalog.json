@@ -116,6 +116,12 @@
       "title": "Weekly summary"
     },
     {
+      "path": "coach/observations.json",
+      "schema": "observations.schema.json",
+      "writer": "claude",
+      "title": "Observations"
+    },
+    {
       "path": "plans/workout-plan.json",
       "schema": "workout-plan.schema.json",
       "writer": "claude",

@@ -26,6 +26,11 @@ Claude follows this page when making recommendations, and says so when your own 
 
 **Evidence: practical.** The exact jumps are common practice and can be changed.
 
+### Plateaus
+**Guidance:** HudFit flags a lift that hasn't beaten its best estimated 1RM in **4 weeks**, with at least 3 workouts of it in that time. In a cut, **holding strength counts as success**, because it suggests you're keeping muscle while eating less. In a bulk or at maintenance, change **one thing** for that lift: a different rep range for 4–6 weeks, one more set a week for that muscle, or a similar exercise in its place. If several lifts stall at once, rest, sleep or food is the more likely cause, and a lighter week may help. A drop of 5% or more is flagged in any phase. Days rated low and lighter weeks don't count.
+
+**Evidence: practical,** with some support. The 4-week window is HudFit's choice, to match the deload rhythm. A review found that changing exercises in a planned way can help strength and muscle growth, but changing them too often or at random can hold gains back. Adding sets works because more sets build more muscle, up to a point. [1][46]
+
 ### Deloads
 **Guidance:** Take a lighter week about **every 4–8 weeks**, or sooner when performance drops or fatigue builds.
 
@@ -52,7 +57,8 @@ Claude follows this page when making recommendations, and says so when your own 
 **Guidance:**
 - **Cutting:** lose about **0.5–1%** of body weight per week.
 - **Bulking:** eat about **10–20% above maintenance**, gaining about **0.25–0.5%** per week.
-- **Maintenance:** estimated from what you eat compared with your weight trend.
+- **Maintenance:** estimated from what you eat compared with your weight trend. HudFit counts staying within about **0.25%** a week, either way, as steady.
+- **HudFit's check:** the Progress page compares your weight trend since your phase started with these ranges. It waits until 2 weeks into a phase, and needs at least 4 weigh-ins over 2 weeks.
 
 **Evidence: moderate.** These rates come from reviews written for bodybuilders. [10][11]
 
@@ -211,3 +217,4 @@ These include **SERMs** (selective estrogen receptor modulators, such as tamoxif
 43. Nosaka et al., 2002. Soreness doesn't reflect how much muscle damage there is. [PubMed 12453160](https://pubmed.ncbi.nlm.nih.gov/12453160/)
 44. McHugh, 2003. The repeated bout effect: muscles adapt to protect against damage (review). [doi:10.1034/j.1600-0838.2003.02477.x](https://doi.org/10.1034/j.1600-0838.2003.02477.x)
 45. Damas et al., 2016. Muscle damage falls over weeks of training (training study). [doi:10.1113/JP272472](https://doi.org/10.1113/JP272472)
+46. Kassiano et al., 2022. Varying exercises for muscle growth and strength (systematic review). [doi:10.1519/JSC.0000000000004258](https://doi.org/10.1519/JSC.0000000000004258)

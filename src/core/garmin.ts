@@ -194,7 +194,7 @@ export const CARDIO = {
 export type Cardio = keyof typeof CARDIO;
 
 export const isRun = (a: Activity) => /run/.test(a.type);
-const isCardio = (a: Activity) => /run|cycl|bik|ride|swim|row|elliptical|stair|cardio|hiit|hik|ski|paddl|skat|soccer|basketball|tennis|box/.test(a.type);
+export const isCardio = (a: Activity) => /run|cycl|bik|ride|swim|row|elliptical|stair|cardio|hiit|hik|ski|paddl|skat|soccer|basketball|tennis|box/.test(a.type);
 
 export function cardio(days: GarminDay[], today: string) {
   const recent = days.filter((d) => d.date <= today && d.date > addDays(today, -28));
