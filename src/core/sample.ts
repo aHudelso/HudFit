@@ -126,6 +126,7 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
       exercises: LIFTS[kind].exercises.map(([name, lb, reps]) => ({
         exerciseId: slugOf(name), name, sets: [0, 1, 2].map(() => ({ reps, weightLb: n >= 0 ? lb + 5 : lb })), targetRpe: 8,
         progression: { rule: 'double-progression', repMin: reps, repMax: reps + 2, incrementLb: 5 },
+        ...(name === 'Back squat' ? { note: 'Brace before each rep, and keep the last rep as smooth as the first.' } : {}),
       })),
     })),
     { id: `run-${date(-1)}`, date: date(-1), kind: 'run', title: 'Easy run', run: { minutes: 30, style: 'easy' } },

@@ -156,6 +156,7 @@ The **evening update** runs by itself at about 9 pm.
 
 Good to know:
 - **It works with no signal,** and the workout in progress is saved if the app closes.
+- **The sets to beat:** under each exercise's name and Claude's note for it, **Last time** lists the reps × weight from the last time you logged it, such as **10×100, 8×100, 8×100 at RPE 8**. Warm-ups are left out, and so is the line for an exercise you've never logged.
 - **Dashed sets aren't saved.** Only blue ones are.
 - **Machine taken?** Tap the exercise's name, then **Swap exercise**. The plan's suggestions are at the top. Below them, search every exercise, or tap **Add new exercise** to type a name and, if you like, take a photo of the equipment. Then log your sets as usual. A swap is for that day only: your plan stays the same, and Claude learns a new exercise's muscles at the next sync.
 - **Dumbbells:** enter the weight of one dumbbell.

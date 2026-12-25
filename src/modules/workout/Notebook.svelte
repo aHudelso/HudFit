@@ -159,6 +159,8 @@
 
   {#each d.exercises as x (x.key)}
     {@const last = lastTime(x)}
+    <!-- The sets to beat, under the coach note: working sets only, and nothing if it's never been logged. -->
+    {@const lastSets = last?.exercise.sets.filter((s) => !s.warmup) ?? []}
     <article class="card exercise" class:dragging={drag?.key === x.key} style:transform={drag?.key === x.key ? `translateY(${drag.dy}px)` : undefined}>
       <div class="top">
         {#if d.exercises.length > 1}
@@ -168,8 +170,8 @@
         {/if}
         <button class="name" aria-expanded={details === x.key} onclick={() => (details = details === x.key ? null : x.key)}>
           <b>{x.name}</b>
-          {#if last}<span class="muted small">Last time: {last.exercise.sets.filter((s) => !s.warmup).map(setText).join(', ')}{last.exercise.rpe ? ` at RPE ${last.exercise.rpe}` : ''}</span>{/if}
           {#if x.planNote}<span class="small">{x.planNote}</span>{/if}
+          {#if lastSets.length}<span class="muted small">Last time: {lastSets.map(setText).join(', ')}{last?.exercise.rpe ? ` at RPE ${last.exercise.rpe}` : ''}</span>{/if}
           {#if x.note && details !== x.key}<span class="small">{x.note}</span>{/if}
         </button>
         <select class="rpe" class:rated={x.rpe} aria-label="RPE for {x.name}" bind:value={x.rpe}>
