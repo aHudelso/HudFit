@@ -61,6 +61,14 @@ describe('validator', () => {
   it('prints usable IDs', () => {
     expect(run('--ulid').out.trim()).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
   });
+  it("prints the session's name, dated in the user's timezone", () => {
+    const day = (timeZone?: string) => new Intl.DateTimeFormat('en-US', { timeZone, month: '2-digit', day: '2-digit', year: '2-digit' }).format(new Date());
+    put('settings.json', JSON.stringify({ schemaVersion: 1, timezone: 'Pacific/Kiritimati' }));
+    expect(run('--session-name', 'Food', 'sync').out.trim()).toBe(`HudFit: ${day('Pacific/Kiritimati')} - Food sync`);
+    expect(day('Pacific/Kiritimati')).toMatch(/^\d\d\/\d\d\/\d\d$/);
+    put('settings.json', JSON.stringify({ schemaVersion: 1, timezone: 'Not/AZone' }));
+    expect(run('--session-name', 'Sync').out.trim()).toBe(`HudFit: ${day()} - Sync`);
+  });
   it('catches bad files from Claude', () => {
     put('coach/streaks.json', '{"schemaVersion":1,"streaks":[],"oops":1}');
     put('coach/notes/2030-01/a.json', '{broken');

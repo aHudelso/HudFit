@@ -127,6 +127,8 @@ On **Today**, tap **Sync**. The Claude app opens with the command ready, so just
 
 The **evening update** runs by itself at about 9 pm.
 
+**Session names:** each command names its Claude session with the date and what it was, such as **HudFit: 01/15/30 - Sync** or **HudFit: 01/15/30 - Food sync**, so you can find it in your list of sessions. The date is in your timezone. If the Claude app asks whether Claude may rename the session, you can allow it. If you say no, the command still works, and the session keeps the name the Claude app gave it.
+
 ### Each part of the app
 - **Banners at the top:** **A new version is ready** updates the app itself. **New Claude instructions** means HudFit has new or improved commands for Claude: tap it to install them in your private repo, before your next sync.
 - **Preview:** before you connect, **Preview with sample data** on the first screen shows the whole app filled with made-up data. Nothing you enter there is saved or uploaded later, and syncing is turned off. Tap **Set up my token** to leave it.

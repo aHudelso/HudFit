@@ -1,6 +1,7 @@
 // Runs inside a private data repo, as .hudfit/validate.mjs (bundled, no install needed).
 //   node .hudfit/validate.mjs           check every data file
 //   node .hudfit/validate.mjs --ulid    print a new ID
+//   node .hudfit/validate.mjs --session-name Sync    print this session's name, such as "HudFit: 01/15/30 - Sync"
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -13,6 +14,27 @@ if (process.argv.includes('--ulid')) {
   let time = '';
   for (let i = 0, t = Date.now(); i < 10; i++, t = Math.floor(t / 32)) time = A[t % 32] + time;
   console.log(time + [...randomBytes(16)].map((b) => A[b % 32]).join(''));
+  process.exit(0);
+}
+
+// The session's name, dated in the user's own timezone from settings.json, because the cloud runs on UTC.
+const nameAt = process.argv.indexOf('--session-name');
+if (nameAt >= 0) {
+  const type = process.argv.slice(nameAt + 1).join(' ').trim() || 'Session';
+  let timeZone;
+  try {
+    timeZone = JSON.parse(readFileSync(join(process.cwd(), 'settings.json'), 'utf8')).timezone;
+  } catch {
+    // No settings yet: use the machine's timezone.
+  }
+  const date = (tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, month: '2-digit', day: '2-digit', year: '2-digit' }).format(new Date());
+  let day;
+  try {
+    day = date(timeZone);
+  } catch {
+    day = date(undefined); // an unknown timezone name
+  }
+  console.log(`HudFit: ${day} - ${type}`);
   process.exit(0);
 }
 

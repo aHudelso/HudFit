@@ -6,22 +6,31 @@ The HudFit app installs and replaces this file, `.claude/commands/` and `.hudfit
 
 ## Commands
 
-| The user sends | Follow |
-|---|---|
-| `/sync` or "sync" | `.claude/commands/sync.md` |
-| `/sync-food` or "sync food" | `.claude/commands/sync-food.md` |
-| `/inbox` or "answer my inbox" | `.claude/commands/inbox.md` |
-| `/backlog` or "backlog summary" | `.claude/commands/backlog.md` |
-| `/backlog-clear` or "clear the backlog" | `.claude/commands/backlog-clear.md` |
-| `/plan-session` or "planning session" | `.claude/commands/plan-session.md` |
-| `/morning` or "morning sync" | `.claude/commands/morning.md`. In this repo, it never means any other kind of morning brief. |
-| `/calendar` or "add it to my calendar" | `.claude/commands/calendar.md` |
-| `/calendar-test` or "test my calendar" | `.claude/commands/calendar-test.md` |
-| `/garmin` or "sync Garmin" | `.claude/commands/garmin.md` |
-| `/garmin-test` or "test Garmin" | `.claude/commands/garmin-test.md` |
-| `/evening` (runs by itself at night) | `.claude/commands/evening.md` |
+| The user sends | Follow | Session type |
+|---|---|---|
+| `/sync` or "sync" | `.claude/commands/sync.md` | Sync |
+| `/sync-food` or "sync food" | `.claude/commands/sync-food.md` | Food sync |
+| `/inbox` or "answer my inbox" | `.claude/commands/inbox.md` | Inbox |
+| `/backlog` or "backlog summary" | `.claude/commands/backlog.md` | Backlog |
+| `/backlog-clear` or "clear the backlog" | `.claude/commands/backlog-clear.md` | Backlog clear |
+| `/plan-session` or "planning session" | `.claude/commands/plan-session.md` | Planning session |
+| `/morning` or "morning sync" | `.claude/commands/morning.md`. In this repo, it never means any other kind of morning brief. | Morning sync |
+| `/calendar` or "add it to my calendar" | `.claude/commands/calendar.md` | Calendar |
+| `/calendar-test` or "test my calendar" | `.claude/commands/calendar-test.md` | Calendar test |
+| `/garmin` or "sync Garmin" | `.claude/commands/garmin.md` | Garmin sync |
+| `/garmin-test` or "test Garmin" | `.claude/commands/garmin-test.md` | Garmin test |
+| `/evening` (runs by itself at night) | `.claude/commands/evening.md` | Evening update |
 
 Follow these even if they aren't recognized as commands. More arrive with later versions of the app.
+
+### Naming the session
+
+When a message starts one of these commands, name this session before anything else, so the user can find it in their list of sessions:
+
+1. Run `node .hudfit/validate.mjs --session-name <session type>`, such as `--session-name Food sync`. It prints the name, such as `HudFit: 01/15/30 - Food sync`, dated in the user's timezone.
+2. Set it as this session's title with the tool for that (in Claude Code on the web, `set_session_title`, with this session's ID from `get_session` called without an ID). These tools may need to be loaded first.
+
+Name it after the command the user sent, even when it follows another command's steps (a planning session starts with a sync). Name a session once, at its first command. If there's no tool for it, or it's refused, skip this and don't mention it.
 
 ## Rules that always apply
 
