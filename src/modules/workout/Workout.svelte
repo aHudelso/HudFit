@@ -104,7 +104,7 @@
   <h2>History</h2>
   {#each all.slice(0, shown) as w (w.id)}
     <a class="past" href="#/past/{w.id}">
-      <span><b>{day(w.date)}</b> <span class="muted small">{minutes(w)} min · {totalVolume(w.exercises).toLocaleString()} lb</span></span>
+      <span><b>{day(w.date)}{app.titleOf(w).by === 'none' ? '' : `: ${app.titleOf(w).text}`}</b> <span class="muted small">{minutes(w)} min · {totalVolume(w.exercises).toLocaleString()} lb</span></span>
       <span class="muted small names">{w.exercises.map((x) => x.name).join(', ')}</span>
     </a>
   {:else}

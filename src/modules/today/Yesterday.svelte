@@ -15,7 +15,6 @@
   const heading = $derived(new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
 
   const workouts = $derived(app.workouts.filter((w) => w.date === date));
-  const title = (id?: string) => app.workoutPlan.sessions.find((s) => s.id === id)?.title ?? 'Workout';
   const garmin = $derived(app.garmin.find((d) => d.date === date));
   const others = $derived((garmin?.activities ?? []).filter((a) => !/strength/.test(a.type)));
   const food = $derived(open ? nutritionDay(date) : null);
@@ -62,7 +61,7 @@
         <h3>Workouts</h3>
         <ul>
           {#each workouts as w (w.id)}
-            <li><a href="#/past/{w.id}" onclick={() => sheet?.close()}>{title(w.plannedSessionId)}</a> <span class="muted small">{minutes(w)} min · {w.exercises.length} {w.exercises.length === 1 ? 'exercise' : 'exercises'} · {totalVolume(w.exercises).toLocaleString()} lb</span></li>
+            <li><a href="#/past/{w.id}" onclick={() => sheet?.close()}>{app.titleOf(w).text}</a> <span class="muted small">{minutes(w)} min · {w.exercises.length} {w.exercises.length === 1 ? 'exercise' : 'exercises'} · {totalVolume(w.exercises).toLocaleString()} lb</span></li>
           {/each}
           {#each others as a (a.id)}
             <li>{a.type.replace(/_/g, ' ')} <span class="muted small">{[a.minutes ? `${a.minutes} min` : '', a.distanceMi ? `${a.distanceMi} mi` : '', a.avgHr ? `avg ${a.avgHr} bpm` : ''].filter(Boolean).join(' · ')}</span></li>

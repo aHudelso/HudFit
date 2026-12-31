@@ -24,6 +24,7 @@ Each schema defines the format of one kind of file in a user's private `hudfit-d
 | `coach/weekly-questions.json` | [weekly-questions.schema.json](weekly-questions.schema.json) | Claude |
 | `coach/weekly/*.json` | [weekly-summary.schema.json](weekly-summary.schema.json) | Claude |
 | `coach/observations.json` | [observations.schema.json](observations.schema.json) | Claude |
+| `coach/workout-titles.json` | [workout-titles.schema.json](workout-titles.schema.json) | Claude |
 | `plans/workout-plan.json` | [workout-plan.schema.json](workout-plan.schema.json) | Claude |
 | `plans/nutrition-targets.json` | [nutrition-targets.schema.json](nutrition-targets.schema.json) | Claude |
 | `plans/meal-ideas.json` | [meal-ideas.schema.json](meal-ideas.schema.json) | Claude |

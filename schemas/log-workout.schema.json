@@ -44,6 +44,18 @@
       "$ref": "common.schema.json#/$defs/slug",
       "description": "Session in workout-plan.json, if it was planned"
     },
+    "plannedTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The planned session's title when the workout started, kept because later plans replace it"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "The user's own name for this workout, set with Rename. It wins over the planned title and Claude's suggestion."
+    },
     "exercises": {
       "type": "array",
       "items": {
@@ -191,6 +203,8 @@
       "endedAt": "2030-01-15T18:28:00-05:00",
       "strengthRating": 4,
       "rest": "medium",
+      "plannedSessionId": "push-2030-01-15",
+      "plannedTitle": "Push",
       "exercises": [
         {
           "name": "Incline DB press",

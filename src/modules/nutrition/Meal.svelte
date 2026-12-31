@@ -3,7 +3,7 @@
   import NewPhotos from '../../app/NewPhotos.svelte';
   import PhotoButton from '../../app/PhotoButton.svelte';
   import Photos from '../../app/Photos.svelte';
-  import type { NewPhoto } from '../../app/photos.ts';
+  import { MAX_PHOTOS, type NewPhoto } from '../../app/photos.ts';
   import { photoPath } from '../../core/sync.ts';
   import ItemsEditor from './ItemsEditor.svelte';
   import { app } from '../../app/state.svelte.ts';
@@ -27,7 +27,6 @@
   /** While editing: the photos it already has, and new ones to add. */
   let kept = $state<string[]>([]);
   let added = $state<NewPhoto[]>([]);
-  const MAX_PHOTOS = 6;
   $effect(() => () => added.forEach((p) => URL.revokeObjectURL(p.url)));
 
   const savedAs = $derived(app.entries('favorite').find((f) => f.mealId === param)?.alias as string | undefined);

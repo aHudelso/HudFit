@@ -4,7 +4,8 @@ import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
 import type { LogEntry } from '../src/core/db.ts';
 import { logPath, wanted } from '../src/core/sync.ts';
-import { current, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, muscleLabel, newPhotos, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
+import { carryOver } from '../src/core/garmin-files.ts';
+import { current, lineage, workoutTitle, draftExercise, draftFromLog, draftFromPlan, draftToEdit, est1rm, muscleLabel, newPhotos, exerciseKey, findExercise, finish, history, isDone, newDraft, num, setText, totalVolume, upcoming, volume, workouts, type Draft, type PlanSession, type Workout } from '../src/core/workout.ts';
 import { nextSets } from '../src/core/progression.ts';
 import { builtIn, mergeLibrary, search } from '../src/modules/workout/library.ts';
 
@@ -164,5 +165,41 @@ describe('muscle labels', () => {
     expect(muscleLabel(lib, { name: 'Plank' })).toEqual({ main: 'Core', secondary: '' });
     expect(muscleLabel(lib, { name: 'Mystery' })).toBeNull();
     expect(muscleLabel(lib, { name: 'Unknown' })).toBeNull();
+  });
+});
+
+describe('workout titles', () => {
+  const session: PlanSession = { id: 'push-2030-01-15', date: '2030-01-15', kind: 'lift', title: 'Push', exercises: [{ exerciseId: 'bench', name: 'Bench press', sets: [{ reps: 8, weightLb: 100 }] }] };
+  const base = (f: Partial<Workout> = {}) => saved({ id: 'A', date: '2030-01-15', startedAt: '2030-01-15T17:00:00-05:00', endedAt: '2030-01-15T18:00:00-05:00', exercises: [{ name: 'Bench press', sets: [{ reps: 8, weightLb: 100 }] }], ...f });
+
+  it('keeps the planned title, and the user\'s own name, in the log', () => {
+    const d = draftFromPlan(session, 'medium', (x) => ({ sets: x.sets }));
+    d.exercises[0].sets[0].done = true;
+    const log = finish(d);
+    expect(log).toMatchObject({ plannedSessionId: 'push-2030-01-15', plannedTitle: 'Push' });
+    valid(saved(log));
+    const edited = draftToEdit(saved({ ...log, title: 'Push and rows' }));
+    expect(finish(edited)).toMatchObject({ plannedTitle: 'Push', title: 'Push and rows', replaces: log.id });
+  });
+  it("follows corrections back to earlier versions", () => {
+    const entries = [base(), base({ id: 'B', replaces: 'A' }), base({ id: 'C', replaces: 'B' }), base({ id: 'X' })];
+    expect(lineage(entries, 'C')).toEqual(['C', 'B', 'A']);
+    expect(lineage(entries, 'X')).toEqual(['X']);
+    expect(lineage([base({ id: 'L', replaces: 'L' })], 'L')).toEqual(['L']); // never loops
+  });
+  it("uses the user's name, then Claude's, then the plan's", () => {
+    const claude = [{ workoutId: 'A', title: 'Push and pull', why: 'Rows were added.', createdAt: '2030-01-15T20:00:00Z' }];
+    expect(workoutTitle(base({ id: 'B', title: 'My day' }), ['B', 'A'], claude)).toEqual({ text: 'My day', by: 'you' });
+    expect(workoutTitle(base({ id: 'B' }), ['B', 'A'], claude)).toEqual({ text: 'Push and pull', by: 'claude', why: 'Rows were added.' });
+    expect(workoutTitle(base({ plannedTitle: 'Push' }), ['A'], [])).toEqual({ text: 'Push', by: 'plan' });
+    expect(workoutTitle(base({ plannedSessionId: 'push-2030-01-15' }), ['A'], [], [session])).toEqual({ text: 'Push', by: 'plan' });
+    expect(workoutTitle(base(), ['A'], [])).toEqual({ text: 'Workout', by: 'none' });
+  });
+  it('keeps a Garmin file when a workout is only renamed', () => {
+    const file = { workoutId: 'A', activityId: '1', date: '2030-01-15', path: 'external/garmin-files/a.fit', name: 'Push', createdAt: '2030-01-15T20:00:00Z', watchSets: 3, hudfitSets: 3, filled: 3 };
+    const renamed = base({ id: 'B', replaces: 'A', title: 'Push and pull' });
+    expect(carryOver({ schemaVersion: 1, files: [file] }, [renamed], [base(), renamed]).files[0].workoutId).toBe('B');
+    const changed = base({ id: 'B', replaces: 'A', exercises: [{ name: 'Bench press', sets: [{ reps: 9, weightLb: 100 }] }] });
+    expect(carryOver({ schemaVersion: 1, files: [file] }, [changed], [base(), changed]).files[0].workoutId).toBe('A');
   });
 });

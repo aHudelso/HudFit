@@ -18,7 +18,7 @@ If nothing is open, offer to review their goals or their week.
 
 For each item:
 
-1. Summarize it in a sentence. If the user has replied to you about it, read the whole thread (messages whose `replyTo` is its ID).
+1. Summarize it in a sentence. If the user has replied to you about it, read the whole thread (messages whose `replyTo` is its ID). Open any `photos` on its messages, as in step 8 of the sync instructions.
 2. Offer 2 or 3 options, and say which you recommend and why, using their goals and bio.
 3. **Wait for their answer.** Discuss as long as they like.
 4. Agree on an outcome, then move to the next.

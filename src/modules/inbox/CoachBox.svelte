@@ -2,6 +2,8 @@
   import { untrack } from 'svelte';
   import { app } from '../../app/state.svelte.ts';
   import { showToast } from '../../app/toast.svelte.ts';
+  import AttachPhotos from '../../app/AttachPhotos.svelte';
+  import { photoFiles, type NewPhoto } from '../../app/photos.ts';
   import ThreadCard from './ThreadCard.svelte';
 
   /**
@@ -19,6 +21,7 @@
   let open = $state(false);
   let text = $state('');
   let sessionId = $state('');
+  let photos = $state<NewPhoto[]>([]);
   let saving = $state(false);
   let error = $state('');
   let sent = $state(false);
@@ -42,7 +45,10 @@
     saving = true;
     error = '';
     try {
-      await app.log('inbox', { text: text.trim(), to: 'coach', from, ...(sessionId ? { sessionId } : {}) });
+      const { files, fields } = photoFiles(photos);
+      await app.log('inbox', { text: text.trim(), to: 'coach', from, ...(sessionId ? { sessionId } : {}), ...fields }, files);
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      photos = [];
       text = '';
       sessionId = '';
       open = from === 'coach';
@@ -61,6 +67,7 @@
     <form onsubmit={send}>
       <label for="coach-{from}" class="sr">Your message</label>
       <textarea id="coach-{from}" bind:value={text} rows="3" placeholder={placeholder ?? 'A question, or something to change…'} aria-describedby="coach-{from}-where"></textarea>
+      <AttachPhotos bind:photos />
       <p class="muted small" id="coach-{from}-where">Goes to your <a href="#/coach">Coach inbox</a>. {app.assistant} replies at the next sync.</p>
       {#if sessions.length}
         <label>About<select bind:value={sessionId}><option value="">Nothing in particular</option>{#each sessions as s (s.id)}<option value={s.id}>{s.label}</option>{/each}</select></label>

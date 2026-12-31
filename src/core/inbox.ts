@@ -12,6 +12,8 @@ export interface InboxMessage extends LogEntry {
   /** For the coach: the screen it was written on. */
   from?: string;
   sessionId?: string;
+  /** Paths of attached photos, in logs/media/. */
+  photos?: string[];
 }
 /** Claude's answer to one message, from coach/inbox-status.json. */
 export interface InboxStatus {

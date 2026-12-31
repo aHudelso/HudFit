@@ -1,7 +1,7 @@
 // Which logged workouts get a Garmin activity file with HudFit's sets in it, and what goes in each.
 import type { Activity, GarminDay } from './garmin.ts';
 import { CATEGORIES, guessCategory, type Category, type FitSet } from './fit.ts';
-import type { LibraryExercise, Workout } from './workout.ts';
+import { lineage, type LibraryExercise, type Workout } from './workout.ts';
 
 export interface GarminFile {
   workoutId: string; activityId: string; date: string; path: string; name: string; createdAt: string;
@@ -35,6 +35,23 @@ export function toMerge(workouts: Workout[], days: GarminDay[], index: GarminFil
     out.push({ workout, activity: candidates[0] });
   }
   return out;
+}
+
+const sameSets = (a: Workout, b: Workout) => JSON.stringify(a.exercises) === JSON.stringify(b.exercises) && a.startedAt === b.startedAt;
+
+/**
+ * Moves each file to the newest version of its workout when only the name or notes changed, such as
+ * after Rename, so the file isn't remade or lost. `entries` are every workout log, replaced ones included.
+ */
+export function carryOver(index: GarminFiles, workouts: Workout[], entries: Workout[]): GarminFiles {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const files = index.files.map((f) => {
+    if (workouts.some((w) => w.id === f.workoutId)) return f;
+    const old = byId.get(f.workoutId);
+    const now = workouts.find((w) => lineage(entries, w.id).includes(f.workoutId));
+    return old && now && Array.isArray(old.exercises) && sameSets(old, now) ? { ...f, workoutId: now.id } : f;
+  });
+  return { ...index, files };
 }
 
 /** Index entries whose workout was since changed or deleted. Their files are out of date. */

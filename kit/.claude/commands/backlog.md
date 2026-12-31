@@ -34,6 +34,7 @@ Describe what the app should do for **any** user, not what happened to this one.
 - Real numbers from their logs: weights, lifts, macros, sleep, heart rate, steps.
 - Dates and times from their life, schedules, routines and trips.
 - IDs from the logs, and quotes from messages.
+- Photos and photo paths. If a photo explains the request, such as a screenshot of a screen, describe in words only the part of the app it shows.
 
 Use general wording ("a meal logged while traveling" rather than where), or a made-up example that's clearly an example. If an item can't be described without personal data, describe the general need instead. If even that isn't possible, leave it out and count it in the note after the summary.
 

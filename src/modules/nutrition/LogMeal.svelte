@@ -5,10 +5,9 @@
   import { num } from '../../core/workout.ts';
   import NewPhotos from '../../app/NewPhotos.svelte';
   import PhotoButton from '../../app/PhotoButton.svelte';
-  import type { NewPhoto } from '../../app/photos.ts';
+  import { MAX_PHOTOS, type NewPhoto } from '../../app/photos.ts';
 
   /** Enough to show a plate from a few sides, without filling the phone while offline. */
-  const MAX_PHOTOS = 6;
 
   let { date }: { date: string } = $props();
 

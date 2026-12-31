@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hudfit.invalid/schemas/workout-titles.schema.json",
+  "title": "Workout titles",
+  "description": "Claude's names for logged workouts whose planned title no longer fits, because exercises were swapped in, added or skipped. The app shows each one in place of the planned title, unless the user renamed the workout themselves.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "titles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workoutId": {
+            "$ref": "common.schema.json#/$defs/ulid",
+            "description": "ID of the workout log. If the user corrected the workout, use the newest version's ID."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Short, in the plan's style, such as \"Back & biceps\""
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "What changed from the plan, in a sentence, such as \"Curls were added and core was skipped.\""
+          },
+          "createdAt": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          }
+        },
+        "required": [
+          "workoutId",
+          "title",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "titles"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "titles": [
+        {
+          "workoutId": "01J00000000000000000000001",
+          "title": "Back & biceps",
+          "why": "Curls were added and the core exercises were skipped.",
+          "createdAt": "2030-01-15T20:00:00-05:00"
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,10 @@ export interface ExerciseLog { name: string; exerciseId?: string; rpe?: number; 
 export interface Workout extends LogEntry {
   startedAt: string; endedAt: string; exercises: ExerciseLog[];
   plannedSessionId?: string; rest?: Rest; strengthRating?: number; note?: string;
+  /** The planned session's title when it started. */
+  plannedTitle?: string;
+  /** The user's own name for it, from Rename. */
+  title?: string;
 }
 
 export interface LibraryExercise { id: string; name: string; aliases?: string[]; primary?: string[]; secondary?: string[]; region?: 'upper' | 'lower' | 'full' }
@@ -30,7 +34,7 @@ export interface DraftExercise { key: string; name: string; exerciseId?: string;
   photos?: { path: string; base64?: string }[] }
 export interface Draft {
   id: string; startedAt: string; lastSetAt?: string; rest: Rest; exercises: DraftExercise[]; strengthRating?: number; note: string;
-  plannedSessionId?: string; weighed?: number;
+  plannedSessionId?: string; plannedTitle?: string; title?: string; weighed?: number;
   /** Set when correcting a saved workout. */
   replaces?: string; endedAt?: string;
 }
@@ -120,7 +124,7 @@ export function draftExercise(x: { name: string; exerciseId?: string }, last?: E
 export function draftFromPlan(s: PlanSession, rest: Rest, next: (x: PlanExercise) => { sets: PlanExercise['sets']; why?: string }): Draft {
   return {
     ...newDraft(rest),
-    plannedSessionId: s.id,
+    plannedSessionId: s.id, plannedTitle: s.title,
     exercises: (s.exercises ?? []).map((x) => {
       const { sets, why } = next(x);
       return {
@@ -139,7 +143,7 @@ export function draftFromLog(w: Workout, rest: Rest): Draft {
 /** Opens a saved workout for correcting. */
 export function draftToEdit(w: Workout): Draft {
   return {
-    ...newDraft(w.rest), startedAt: w.startedAt, endedAt: w.endedAt, replaces: w.id, strengthRating: w.strengthRating, note: w.note ?? '', plannedSessionId: w.plannedSessionId,
+    ...newDraft(w.rest), startedAt: w.startedAt, endedAt: w.endedAt, replaces: w.id, strengthRating: w.strengthRating, note: w.note ?? '', plannedSessionId: w.plannedSessionId, plannedTitle: w.plannedTitle, title: w.title,
     exercises: w.exercises.map((x) => ({
       ...draftExercise(x), rpe: x.rpe, note: x.note ?? '', sets: x.sets.map((s) => ({ ...toDraftSet(s, true), note: s.note ?? '' })),
       ...(x.swappedFrom ? { swappedFrom: x.swappedFrom } : {}), ...(x.photos?.length ? { photos: x.photos.map((path) => ({ path })) } : {}),
@@ -172,8 +176,35 @@ export function finish(d: Draft, now = new Date()): Record<string, unknown> {
     ...(d.strengthRating ? { strengthRating: d.strengthRating } : {}),
     ...(d.note.trim() ? { note: d.note.trim() } : {}),
     ...(d.plannedSessionId ? { plannedSessionId: d.plannedSessionId } : {}),
+    ...(d.plannedTitle ? { plannedTitle: d.plannedTitle } : {}),
+    ...(d.title ? { title: d.title } : {}),
     ...(d.replaces ? { replaces: d.replaces } : {}),
   };
+}
+
+/**
+ * An entry's ID, then the IDs of the earlier versions it corrected, newest first. Things saved
+ * against an earlier version, such as Claude's title or a Garmin file, still belong to it.
+ */
+export function lineage(entries: LogEntry[], id: string): string[] {
+  const earlier = new Map(entries.map((e) => [e.id, typeof e.replaces === 'string' ? e.replaces : undefined]));
+  const ids = [id];
+  for (let r = earlier.get(id); r && !ids.includes(r); r = earlier.get(r)) ids.push(r);
+  return ids;
+}
+
+export interface WorkoutTitle { workoutId: string; title: string; why?: string; createdAt?: string }
+
+/**
+ * What to call a logged workout: the user's own name for it, then Claude's (for this version or an
+ * earlier one), then the planned title, then "Workout".
+ */
+export function workoutTitle(w: Workout, ids: string[], claude: WorkoutTitle[], sessions: { id: string; title: string }[] = []): { text: string; by: 'you' | 'claude' | 'plan' | 'none'; why?: string } {
+  if (w.title?.trim()) return { text: w.title.trim(), by: 'you' };
+  const c = ids.map((id) => claude.find((t) => t.workoutId === id && t.title?.trim())).find(Boolean);
+  if (c) return { text: c.title.trim(), by: 'claude', ...(c.why ? { why: c.why } : {}) };
+  const planned = w.plannedTitle ?? sessions.find((s) => s.id === w.plannedSessionId)?.title;
+  return planned ? { text: planned, by: 'plan' } : { text: 'Workout', by: 'none' };
 }
 
 /** Whether a planned session has been logged. Session IDs can repeat from week to week, so the date has to be close too. */

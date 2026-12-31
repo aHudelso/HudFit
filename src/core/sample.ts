@@ -105,11 +105,12 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
   ] as const;
   // Four earlier weeks too, a little lighter each week back, so Progress has history to show.
   const earlier = [1, 2, 3, 4].flatMap((k) => [{ n: -6 - 7 * k, kind: 'upper', less: 5 * k }, { n: -4 - 7 * k, kind: 'lower', less: 5 * k }] as const);
+  let retitled = '';
   for (const { n, kind, less } of [...plan.filter((p) => p.n < 0).map((p) => ({ ...p, less: 0 })), ...earlier]) {
     const start = at(n, 17, 30);
-    log('workouts', 'workout', new Date(start.getTime() + 55 * 60_000), {
+    const id = log('workouts', 'workout', new Date(start.getTime() + 55 * 60_000), {
       startedAt: localIso(start), endedAt: localIso(new Date(start.getTime() + 55 * 60_000)), strengthRating: 4, rest: 'medium',
-      ...(n >= -2 ? { plannedSessionId: `${kind}-${date(n)}` } : {}),
+      ...(n >= -2 ? { plannedSessionId: `${kind}-${date(n)}` } : {}), plannedTitle: LIFTS[kind].title,
       exercises: LIFTS[kind].exercises.map(([name, lb, reps]) => {
         // Lateral raises stay the same weight, so the preview shows a plateau.
         const w = name === 'Lateral raise' ? lb : lb - less;
@@ -119,7 +120,10 @@ export function sampleData(now: Date, timezone: string, kitVersion: string): Rec
         };
       }),
     });
+    if (n === -13) retitled = id;
   }
+  // One workout Claude renamed, so the preview shows how that looks.
+  put('coach/workout-titles.json', { schemaVersion: 1, titles: [{ workoutId: retitled, title: 'Upper body & arms', why: 'This is sample text. Curls were added after the planned exercises.', createdAt: at(-12, 21).toISOString() }] });
   const sessions = [
     ...plan.filter((p) => p.n >= -2).map(({ n, kind }) => ({
       id: `${kind}-${date(n)}`, date: date(n), kind: 'lift', title: LIFTS[kind].title,

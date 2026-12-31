@@ -268,11 +268,22 @@ describe('the Garmin script', () => {
     it('make a new file when the workout is changed', async () => {
       workout(W1);
       await script();
-      workout(W2, { replaces: W1 });
+      workout(W2, { replaces: W1, exercises: [{ name: 'Bench press', exerciseId: 'bench-press', sets: [{ reps: 9, weightLb: 135 }, { reps: 8, weightLb: 135 }] }] });
       const report = JSON.parse((await script()).out);
       expect(report.garmin.files).toMatchObject({ made: [{ date: today }], removed: 1 });
       expect(read('external/garmin-files.json').files).toMatchObject([{ workoutId: W2, activityId: '456' }]);
       expect(readdirSync(join(dir, 'external/garmin-files'))).toEqual([`${today}-${W2}.fit`]);
+    });
+    it('keep the file when the workout is only renamed, and name new files after the workout', async () => {
+      workout(W1, { title: 'Chest day' });
+      await script();
+      expect(read('external/garmin-files.json').files).toMatchObject([{ workoutId: W1, name: 'Chest day' }]);
+      workout(W2, { replaces: W1, title: 'Chest and arms' });
+      const report = JSON.parse((await script()).out);
+      expect(report.garmin.files).toBeUndefined();
+      expect(read('external/garmin-files.json').files).toMatchObject([{ workoutId: W2, activityId: '456' }]);
+      expect(readdirSync(join(dir, 'external/garmin-files'))).toEqual([`${today}-${W1}.fit`]);
+      expect(downloads).toBe(1);
     });
     it('say so when Garmin won\'t send the file', async () => {
       workout(W1);

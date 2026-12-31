@@ -9,7 +9,7 @@ import { indexFoods, type Food } from '../core/food.ts';
 import { cardio, isRun, recovery, withManual, type GarminDay, type Manual } from '../core/garmin.ts';
 import { activeTargets, favoriteFoods, careReason, habits, isLocked, suggestTargets, viewMeal, worthChanging, type Body, type ChosenTargets, type Facts, type Favorite, type Meal, type Processed, type Targets, type Weighin } from '../core/nutrition.ts';
 import { reference } from '../data/reference.ts';
-import { current, isDone, workouts, type Draft, type LibraryExercise, type PlanSession, type Rest, type WorkoutPlan } from '../core/workout.ts';
+import { current, isDone, lineage, workouts, workoutTitle, type Draft, type LibraryExercise, type PlanSession, type Rest, type Workout, type WorkoutPlan, type WorkoutTitle } from '../core/workout.ts';
 import { collectData } from '../core/export.ts';
 import { forCoach, inboxThreads, type InboxStatus } from '../core/inbox.ts';
 import { streaks, type Night } from '../core/streaks.ts';
@@ -286,6 +286,16 @@ class AppState {
 
   /** Garmin activity files with HudFit's sets in them, made by Claude's Garmin script. */
   garminFiles = $derived(this.json<GarminFiles>('external/garmin-files.json')?.files ?? []);
+  /** Claude's names for workouts whose planned title no longer fits. */
+  workoutTitles = $derived(this.json<{ titles?: WorkoutTitle[] }>('coach/workout-titles.json')?.titles ?? []);
+  /** A workout's ID and its earlier versions' IDs, for things saved against an earlier version. */
+  workoutIds(w: Workout): string[] {
+    return lineage(this.entries('workout'), w.id);
+  }
+  /** What to call a logged workout, and who named it. */
+  titleOf(w: Workout) {
+    return workoutTitle(w, this.workoutIds(w), Array.isArray(this.workoutTitles) ? this.workoutTitles : [], this.workoutPlan.sessions);
+  }
   /** Downloads one of them. Throws if it can't. */
   async garminFile(path: string): Promise<Uint8Array> {
     if (this.preview) throw new Error(TOKEN_NEEDED);

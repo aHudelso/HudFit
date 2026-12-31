@@ -64,7 +64,6 @@
 
   // Every workout
   let shown = $state(8);
-  const title = (id?: string) => app.workoutPlan.sessions.find((s) => s.id === id)?.title ?? 'Workout';
   const day = (d: string) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 </script>
 
@@ -242,7 +241,7 @@
     <h2>Every workout</h2>
     <ul class="list">
       {#each all.slice(0, shown) as w (w.id)}
-        <li><a href="#/past/{w.id}"><span>{title(w.plannedSessionId)}</span><span class="muted small">{day(w.date)} · {minutes(w)} min · {totalVolume(w.exercises).toLocaleString()} lb</span></a></li>
+        <li><a href="#/past/{w.id}"><span>{app.titleOf(w).text}</span><span class="muted small">{day(w.date)} · {minutes(w)} min · {totalVolume(w.exercises).toLocaleString()} lb</span></a></li>
       {/each}
     </ul>
     {#if all.length > shown}<button class="quiet" onclick={() => (shown += 20)}>Show more</button>{/if}

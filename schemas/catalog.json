@@ -122,6 +122,12 @@
       "title": "Observations"
     },
     {
+      "path": "coach/workout-titles.json",
+      "schema": "workout-titles.schema.json",
+      "writer": "claude",
+      "title": "Workout titles"
+    },
+    {
       "path": "plans/workout-plan.json",
       "schema": "workout-plan.schema.json",
       "writer": "claude",

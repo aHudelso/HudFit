@@ -213,7 +213,8 @@
       {#if open?.key === x.key && x.sets[open.i]}
         {@const i = open.i}
         {#key i}
-          <SetEditor set={x.sets[i]} onsave={(s) => saveSet(x, i, s)} onremove={() => removeSet(x, i)} />
+          {@const before = x.sets.slice(0, i).findLastIndex((s) => s.done && s.reps !== null)}
+          <SetEditor set={x.sets[i]} previous={before < 0 ? undefined : { n: before + 1, set: x.sets[before] }} onsave={(s) => saveSet(x, i, s)} onremove={() => removeSet(x, i)} />
         {/key}
       {/if}
       {#if volume(x.sets)}<p class="muted small">{volume(x.sets).toLocaleString()} lb</p>{/if}

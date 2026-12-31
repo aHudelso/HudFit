@@ -152,7 +152,7 @@ The **evening update** runs by itself at about 9 pm.
 1. On **Workout**, tap **Start** next to a planned workout. Or tap **Start empty**, or **Repeat** your last workout.
 2. To add something, tap **Add an exercise**. Search for it, or type your own name for it. Claude will learn your name for it at the next sync.
 3. Your planned sets, or the ones from last time, are filled in with **dashed outlines**. They're only suggestions until you confirm them.
-4. Tap a set, enter your reps and weight, and tap **Set done**. It turns **blue**. Tap **+** to add another set.
+4. Tap a set, enter your reps and weight, and tap **Set done**. It turns **blue**. Tap **+** to add another set. Doing the same again? Tap **Same as set 2: 10×100** (or whichever set came before) to fill in its reps and weight, then **Set done**. Nothing is saved until you tap **Set done**.
 5. Pick the exercise's **RPE** after its last set.
 6. Tap **Finish**, rate how strong you felt, and tap **Save workout**.
 
@@ -166,6 +166,7 @@ Good to know:
 - **Notes:** each set has a note box. Tap an exercise's name to add a note to the whole exercise, or to remove it. An orange dot means a set has a note.
 - **Warm-ups:** check the warm-up box so the set isn't counted in your volume.
 - **Made a mistake?** Open the workout under **History** and tap **Correct this workout**.
+- **Rename a workout:** open it under **History** and tap **Rename**, for example when you swapped or skipped exercises and the plan's name no longer fits. Leave the name blank to go back to the plan's name. If the planned name no longer fits, Claude may rename it at the next sync, shown as **Named by Claude** with what changed. A name you choose always wins. A renamed workout keeps its file for Garmin Connect.
 - **Change the order:** drag an exercise by its handle (the six dots), or tap its name and use **Move up** or **Move down**. The new order is saved for that day's workout only.
 - Tap an exercise's name in a past workout to see its history and estimated 1RM.
 - **What it trains:** the planned workout's list, an exercise's history and its details during a workout show its region and main muscle, such as **Lower - Quads**, with the other muscles it works below. Claude fills these in for your exercise library at each sync.
@@ -314,6 +315,7 @@ Claude answers your messages at each full `/sync`. To keep a conversation going,
 
 - **Reply to decide.** If Claude suggests a change to your plan and you say yes, it makes the change then. You don't have to wait for a planning session. Calendar changes still need your OK in the Claude app.
 - **Fix a typo** with **Edit**, or remove a message with **Delete**. Both go away once Claude has answered.
+- **Add photos:** tap the camera next to any message box or reply, such as a machine, a meal, your form or a screenshot of the app. Up to 6 per message. Claude looks at them when it answers. Photos you've picked but not sent aren't kept if the app closes.
 
 ### Garmin: mornings and evenings
 To connect Garmin, follow **Part 7** of the setup instructions (`setup_instructions.md` in the HudFit repo on GitHub).

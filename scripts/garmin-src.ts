@@ -14,8 +14,8 @@ import { inflateRawSync } from 'node:zlib';
 import type { LogEntry } from '../src/core/db.ts';
 import { FitError, mergeSets, readFit, unzipFit } from '../src/core/fit.ts';
 import { addDays, garminReport, mergeDay, toDays, type Activity, type Checkin, type GarminDay, type Raw } from '../src/core/garmin.ts';
-import { filePath, fitSets, isStrength, outdated, toMerge, type GarminFiles, type GarminLibraryExercise } from '../src/core/garmin-files.ts';
-import { current, workouts as finished, type WorkoutPlan } from '../src/core/workout.ts';
+import { carryOver, filePath, fitSets, isStrength, outdated, toMerge, type GarminFiles, type GarminLibraryExercise } from '../src/core/garmin-files.ts';
+import { current, lineage, workouts as finished, workoutTitle, type Workout, type WorkoutPlan, type WorkoutTitle } from '../src/core/workout.ts';
 
 const root = process.cwd();
 const mode = process.argv[2] ?? '';
@@ -169,8 +169,13 @@ async function activityFile(id: string, auth: string): Promise<Uint8Array | numb
  * with HudFit's exercises, reps and weights in its sets. Only strength activities are downloaded, and GPS positions are removed.
  */
 async function mergeFiles(auth: string) {
-  const index: GarminFiles = json<GarminFiles>(FILES) ?? { schemaVersion: 1, files: [] };
-  const all = finished(folder<LogEntry>('logs/workouts'));
+  const logs = folder<LogEntry>('logs/workouts');
+  const all = finished(logs);
+  // A renamed workout keeps its file.
+  const before = json<GarminFiles>(FILES) ?? { schemaVersion: 1, files: [] };
+  const index: GarminFiles = carryOver(before, all, logs as Workout[]);
+  const moved = index.files.some((f, i) => f.workoutId !== before.files[i]?.workoutId);
+  const titles = json<{ titles?: WorkoutTitle[] }>('coach/workout-titles.json')?.titles ?? [];
   const removed = outdated(index, all);
   for (const f of removed) rmSync(join(root, f.path), { force: true });
   index.files = index.files.filter((f) => !removed.includes(f));
@@ -179,7 +184,8 @@ async function mergeFiles(auth: string) {
   const plan = json<WorkoutPlan>('plans/workout-plan.json');
   const made: unknown[] = [], problems: string[] = [];
   for (const { workout, activity } of toMerge(all, days, index, today).slice(0, 3)) {
-    const name = plan?.sessions.find((s) => s.id === workout.plannedSessionId)?.title ?? 'HudFit workout';
+    const title = workoutTitle(workout, lineage(logs, workout.id), titles, plan?.sessions ?? []);
+    const name = title.by === 'none' ? 'HudFit workout' : title.text;
     try {
       const original = await activityFile(activity.id, auth);
       if (typeof original === 'number') {
@@ -202,7 +208,7 @@ async function mergeFiles(auth: string) {
       problems.push(`Couldn't merge the ${workout.date} workout: ${(e as Error).message}`);
     }
   }
-  if (made.length || removed.length) {
+  if (made.length || removed.length || moved) {
     index.files.sort((a, b) => a.date.localeCompare(b.date));
     save(FILES, index);
   }
